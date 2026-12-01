@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Heart, Search, Zap } from 'lucide-react'
-import { fastDeliveryFor } from '../utils/fastDelivery'
+import { ExternalLink, Heart, Search } from 'lucide-react'
 import ShoeArt from './ShoeArt'
 import GarmentArt from './GarmentArt'
 import { useWishlist } from '../context/WishlistContext'
@@ -21,11 +20,6 @@ export default function ProductCard({ product }) {
   const isPlaceholder = !product.imageUrl || /department-(shoes|clothing|jewelry)/.test(product.imageUrl)
   const useArt = photoFailed || isPlaceholder
   const saved = isSaved(product.id)
-  const fastOption = fastDeliveryFor(product.vendor)
-  // Clothing sizes mean nothing on jewelry and accessories, and an empty list
-  // would just leave a dangling "Listed sizes" label.
-  const sizeList = [product.availableShirtSizes, product.availablePantsSizes].find((sizes) => sizes?.length)
-  const visibleSizes = !['Jewelry', 'Accessories'].includes(product.category) && sizeList ? sizeList : null
   const verifiedDate = product.verifiedAt
     ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${product.verifiedAt}T00:00:00Z`))
     : null
@@ -83,20 +77,19 @@ export default function ProductCard({ product }) {
         </button>
       </div>
       <div className="pt-3">
-        <p className="truncate text-[10px] font-semibold uppercase tracking-[.16em] text-neutral-500">{product.vendor}{showBrand ? ` · ${product.brand}` : ''}</p>
-        <h3 className="mt-1.5 text-[13px] font-medium leading-snug text-neutral-950">{product.name}</h3>
-        <p className="mt-1.5 text-[13px] font-semibold text-neutral-950">{formatPrice(product)} <span className="block text-[10px] font-normal uppercase tracking-wide text-neutral-500 sm:inline sm:pl-1">{shortDate ? `price as of ${shortDate}` : "example price"}</span></p>
-        {product.fitNote && <p className="mt-1 line-clamp-2 text-xs leading-4 text-neutral-500">{product.fitNote}</p>}
-        {visibleSizes && <p className="mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Sizes {visibleSizes.join(' · ')}</p>}
-        {fastOption && <p className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-neutral-700"><Zap size={11} aria-hidden="true" /> Same-day delivery may be available via {fastOption.provider}</p>}
+        <p className="truncate text-[10px] uppercase tracking-[.16em] text-neutral-500">{product.vendor}{showBrand ? ` · ${product.brand}` : ''}</p>
+        <h3 className="mt-1 line-clamp-2 text-[13px] leading-snug text-neutral-950">{product.name}</h3>
+        <p className="mt-1 text-[13px] text-neutral-950">{formatPrice(product)} <span className="text-[10px] uppercase tracking-wide text-neutral-500">· {shortDate ? `as of ${shortDate}` : 'example price'}</span></p>
+        {/* Boutique card: store, name, price with its date and one link. Sizes and delivery notes live on the store's page. */}
         {hasLink ? (
-          <a href={affiliateUrl(linkUrl)} target="_blank" rel={outboundRel(linkUrl)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-neutral-950 underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950">
-            {isExact ? <>View at {product.vendor} <ExternalLink size={12} className="shrink-0" /></> : <>Search at {product.vendor} <Search size={12} className="shrink-0" /></>}
+          <a href={affiliateUrl(linkUrl)} target="_blank" rel={outboundRel(linkUrl)} title={isExact ? (verifiedDate ? `Item page verified ${verifiedDate}. The store confirms live price, size and stock.` : 'The store confirms live price, size and stock.') : `Opens ${product.vendor}’s search for this item.`} className="mt-0.5 inline-flex min-h-10 items-center gap-1.5 text-[10px] uppercase tracking-[.14em] text-neutral-700 underline decoration-neutral-300 underline-offset-[5px] transition hover:text-black hover:decoration-neutral-950">
+            {isExact ? <>View at {product.vendor} <ExternalLink size={11} className="shrink-0" /></> : <>Search at {product.vendor} <Search size={11} className="shrink-0" /></>}
           </a>
         ) : (
-          <span className="mt-1 inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.14em] text-neutral-400">Retailer link coming soon</span>
+          <span className="mt-0.5 inline-flex min-h-10 items-center text-[10px] uppercase tracking-[.14em] text-neutral-400">Retailer link coming soon</span>
         )}
-        {hasLink && <p className="text-[10px] leading-4 text-neutral-500">{isExact ? `${verifiedDate ? `Item page verified ${verifiedDate}. ` : ''}Store confirms live price, size and stock.` : `Opens ${product.vendor}’s search for this item. Confirm price, size and stock there.`}{isAffiliateLink(linkUrl) && ' Affiliate link: we may earn a commission.'}</p>}
+        {hasLink && !isExact && <p className="text-[10px] leading-4 text-neutral-500">Sample listing: opens the store&rsquo;s search, not a specific item.</p>}
+        {hasLink && isAffiliateLink(linkUrl) && <p className="text-[10px] leading-4 text-neutral-500">Affiliate link: we may earn a commission.</p>}
       </div>
     </article>
   )

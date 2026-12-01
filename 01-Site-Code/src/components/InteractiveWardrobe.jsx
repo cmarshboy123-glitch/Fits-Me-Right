@@ -1,4 +1,4 @@
-import { Gem, Search, Shirt, ShoppingBag, Store } from 'lucide-react'
+import { Gem, Shirt, ShoppingBag, Store } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStyle } from '../context/StyleContext'
 
@@ -29,11 +29,8 @@ export default function InteractiveWardrobe() {
       />
       <div className="wardrobe-light" aria-hidden="true" />
 
-      <div className="wardrobe-welcome">
-        <p>Your Fashion Concierge</p>
-        <h1>Your closet.<br />Every store.</h1>
-        <Link to="/shop"><Search size={17} /> SEARCH EVERY STORE</Link>
-      </div>
+      {/* The page's heading for screen readers; the closet picture itself is the welcome. */}
+      <h1 className="sr-only">Fits Me Right, your fashion concierge</h1>
 
       <div className="wardrobe-destinations">
         {destinations.map(({ label, icon: Icon, className, gender, path }) => (
