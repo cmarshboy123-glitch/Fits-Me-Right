@@ -46,8 +46,8 @@ export default function SignIn({ mode = 'sign-in' }) {
       eyebrow="Your account"
       title={creating ? 'Create an account' : 'Sign in'}
       intro={creating
-        ? 'An account keeps your Look Book (your looks, purchases and styling advice) safe and on every device you sign in on.'
-        : 'Welcome back. Sign in to see your Look Book on this device.'}
+        ? 'An account keeps your Look Book (your looks, purchases and styling advice) and your wishlist safe and on every device you sign in on.'
+        : 'Welcome back. Sign in to see your Look Book and wishlist on this device.'}
     >
       <form onSubmit={submit} noValidate className="grid gap-5">
         <FormMessage>{general}</FormMessage>

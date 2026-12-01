@@ -20,7 +20,7 @@ export default function Wishlist() {
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Saved by you</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Your wishlist.</h1>
-          <p className="mt-4 max-w-xl leading-7 text-neutral-600">Everything you’ve hearted across the marketplace, kept in one place on this device.</p>
+          <p className="mt-4 max-w-xl leading-7 text-neutral-600">Everything you’ve hearted across the marketplace, kept in one place on this device (and on your account when you’re signed in).</p>
         </div>
         {items.length > 0 && (
           <button onClick={() => { if (window.confirm(`Remove all ${items.length} saved ${items.length === 1 ? 'item' : 'items'} from your wishlist?`)) clear() }} className="flex items-center gap-2 text-xs font-bold text-neutral-500 hover:text-black">

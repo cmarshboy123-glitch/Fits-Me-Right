@@ -14,7 +14,7 @@ const ADVICE_KEY = 'fits-me-right:advice'
 const MAX_RECORDS = 500
 
 // Only what the page needs to show an item again later, so a look keeps working even if the catalog changes.
-const snapshot = (product) => ({
+export const snapshot = (product) => ({
   id: product.id,
   name: product.name,
   vendor: product.vendor,
