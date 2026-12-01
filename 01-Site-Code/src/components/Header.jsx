@@ -164,6 +164,12 @@ function HeaderSearch({ className = '', autoFocus = false }) {
   const blurTimeout = useRef(null)
   const catalogRequested = useRef(false)
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // On a shop search the box shows what was searched, so it can be changed in place; elsewhere it starts empty.
+  useEffect(() => {
+    setQuery(location.pathname === '/shop' ? new URLSearchParams(location.search).get('q') || '' : '')
+  }, [location.pathname, location.search])
 
   const requestCatalog = () => {
     if (catalogRequested.current) return
