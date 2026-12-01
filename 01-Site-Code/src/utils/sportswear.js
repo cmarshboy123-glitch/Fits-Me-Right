@@ -5,7 +5,7 @@
 // sportswear, or when its own name says it is for sport.
 
 // Stores whose catalogue is sportswear.
-const SPORT_STORES = new Set(['Beyond Yoga', 'Girlfriend Collective', 'Outdoor Voices', 'Ten Thousand', 'Tracksmith', 'Nike', 'Adidas', 'Lululemon', 'Puma', 'Under Armour', 'Vuori', 'Gymshark', 'Fabletics', 'Rhone'])
+const SPORT_STORES = new Set(['Girlfriend Collective', 'Outdoor Voices', 'Ten Thousand', 'Tracksmith', 'Nike', 'Adidas', 'Lululemon', 'Puma', 'Under Armour', 'Vuori', 'Gymshark', 'Fabletics', 'Rhone'])
 
 // Words in a product's name that say it is made for sport.
 const SPORT_WORDS = /\b(legging|leggings|tights?|joggers?|sweatpants?|track ?pants?|track ?jackets?|track ?suits?|sports? ?bras?|sport|sports|athletic|athleisure|training|workout|gym|yoga|pilates|running|runner|marathon|compression|moisture|wicking|dri-?fit|airlift|spacedye|bike ?shorts?|biker ?shorts?|windbreaker|tennis|golf|pickleball|cycling|hiking)\b/i

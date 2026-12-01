@@ -43,7 +43,6 @@ const stores = [
   { name: 'Mack Weldon', base: 'https://mackweldon.com', fallback: 'Men' },
   { name: 'Aimé Leon Dore', base: 'https://www.aimeleondore.com', fallback: 'Men' },
   { name: 'Show Me Your Mumu', base: 'https://www.showmeyourmumu.com', fallback: 'Women' },
-  { name: 'Beyond Yoga', base: 'https://beyondyoga.com' },
   { name: 'Edikted', base: 'https://www.edikted.com', fallback: 'Women' },
   { name: 'White Fox', base: 'https://www.whitefoxboutique.com', fallback: 'Women' },
   { name: 'Meshki', base: 'https://meshki.us', fallback: 'Women' },

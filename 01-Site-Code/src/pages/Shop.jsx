@@ -1,7 +1,8 @@
-import { ArrowRight, ExternalLink, Search, SlidersHorizontal, X, Zap } from 'lucide-react'
+import { ArrowRight, ChevronDown, ExternalLink, SlidersHorizontal, X, Zap } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid'
+import { categoryLabel, SHOP_CATEGORIES } from '../data/navigation'
 import { getProducts, isSampleListing } from '../services/catalogService'
 import { searchLiveWeb } from '../services/liveSearchService'
 import { filterWebResults, intentLabels, productColorFamily, productMatchesIntent, searchCatalog, shoppingCategories, shoppingColors } from '../utils/searchIntent'
@@ -28,17 +29,18 @@ function bodyTypeMatches(product, selected) {
   if (signal && product.fromFeed) return signal.test(product.name || '')
   return Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
 }
-// One-tap starting points for someone who is not sure what to type. Each is checked against the real catalog.
+// One-tap starting points shown when a search finds nothing. Each is checked against the real catalog.
 const popularSearches = [
   ['Tuxedos', '/shop?collection=tuxedos'],
-  ['Sportswear', '/shop?collection=sportswear'],
   ['Black dress', '/shop?q=black+dress'],
   ['Leather jacket', '/shop?q=leather+jacket'],
   ['White sneakers', '/shop?q=white+sneakers'],
   ['Linen shirt', '/shop?q=linen+shirt'],
-  ['On a budget', '/shop?priceTier=budget'],
-  ['Find my match', '/match'],
 ]
+// With no category or search chosen, the shop is laid out in sections, one per category, this many pieces each.
+const SECTION_SIZE = 4
+// The Item filter: the same test the search engine uses, so a category's count and its page always agree.
+const matchesCategory = (product, category) => (category === 'Activewear' ? isSportswear(product) : productMatchesIntent(product, { text: '', color: '', category, maxPrice: null, minPrice: null, size: '', gender: '' }))
 const womenBodyTypes =['Straight', 'Curvy', 'Athletic', 'Petite', 'Tall', 'Plus']
 const menBodyTypes = ['Slim', 'Balanced', 'Athletic', 'Broad', 'Big & Tall', 'Short']
 // Catalog is thousands of items deep now — render a page at a time instead
@@ -72,9 +74,6 @@ export default function Shop() {
 
   const [loaded, setLoaded] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  // The long hint is cut off on a phone, so a phone gets a short one.
-  const [searchHint, setSearchHint] = useState('Try “black leather jacket under $200”')
-  useEffect(() => { setSearchHint(window.matchMedia('(max-width: 639px)').matches ? 'Try “black dress”' : 'Try “purple barrel pants” or “black leather jacket under $200”') }, [])
   useEffect(() => { getProducts().then((items) => { setProducts(items); setLoaded(true) }) }, [])
 
   // The header search (and links like "Women" on the home page) change the URL while
@@ -114,7 +113,7 @@ export default function Shop() {
     (!f.retailer || product.vendor === f.retailer) && (!f.brand || product.brand === f.brand) &&
     (!f.gender || product.gender === f.gender) && bodyTypeMatches(product, f.bodyType) &&
     (!f.priceTier || product.priceTier === f.priceTier) && (!f.market || product.storeTier === f.market) &&
-    (!f.category || (f.category === 'Activewear' ? isSportswear(product) : productMatchesIntent(product, { text: '', color: '', category: f.category, maxPrice: null, minPrice: null, size: '', gender: '' }))) &&
+    (!f.category || matchesCategory(product, f.category)) &&
     (!f.color || productColorFamily(product.color) === f.color) &&
     (!f.fast || fastDeliveryFor(product.vendor)) &&
     (f.collection !== 'tuxedos' || product.tuxedo === true) &&
@@ -160,6 +159,8 @@ export default function Shop() {
     kind && [`Type: ${kind}`, 'kind'],
   ].filter(Boolean)
 
+  const visibleChips = chips.filter(([, key]) => !['gender', 'category', 'collection', 'kind'].includes(key))
+
   // When nothing matches, say which single filter to remove and how many items that would bring back.
   const filterKeyOf = { gender: 'gender', category: 'category', priceTier: 'priceTier', store: 'retailer', brand: 'brand', color: 'color', bodyType: 'bodyType', market: 'market', fast: 'fast', collection: 'collection', kind: 'kind' }
   const relaxations = loaded && filtered.length === 0
@@ -176,6 +177,42 @@ export default function Shop() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   useEffect(() => { setVisibleCount(PAGE_SIZE) }, [filtered])
   const visibleProducts = filtered.slice(0, visibleCount)
+
+  // Browsing (no search, no category, no hand-picked collection) is laid out in sections, one per category in the
+  // shop's order, each with a few pieces and a "View all" link, instead of one long mixed grid.
+  const categoryOrder = SHOP_CATEGORIES[gender] || SHOP_CATEGORIES['']
+  const browsing = !search && !category && !collection
+  const sections = useMemo(() => {
+    if (!browsing) return []
+    const byCategory = new Map()
+    filtered.forEach((product) => {
+      const key = product.category || 'Other'
+      if (!byCategory.has(key)) byCategory.set(key, [])
+      byCategory.get(key).push(product)
+    })
+    const ordered = [...categoryOrder.filter((key) => byCategory.has(key)), ...[...byCategory.keys()].filter((key) => !categoryOrder.includes(key))]
+    return ordered.map((key) => [key, byCategory.get(key)])
+  }, [browsing, filtered, categoryOrder])
+  // How many pieces each category would show with everything else as it is. The category row and the
+  // "View all" links use it, and only offer categories that have something to show.
+  const categoryCounts = useMemo(() => {
+    const pool = (search ? search.results : catalogProducts).filter(makePasses({ ...activeFilters, category: '' }))
+    return Object.fromEntries(categoryOrder.map((key) => [key, pool.filter((product) => matchesCategory(product, key)).length]))
+  }, [categoryOrder,search, catalogProducts, retailer, brand, gender, bodyType, priceTier, market, color, fast, collection, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The page title says where you are.
+  const trimmedQuery = (searchParams.get('q') || '').trim()
+  const possessive = { Women: 'Women’s', Men: 'Men’s', Children: 'Children’s' }[gender]
+  const pageTitle = collection === 'tuxedos' ? 'Tuxedos'
+    : collection === 'sportswear' ? (possessive ? `${possessive} sportswear` : 'Sportswear')
+    : trimmedQuery ? `“${trimmedQuery}”`
+    : category ? (possessive ? `${possessive} ${categoryLabel(category).toLowerCase()}` : categoryLabel(category))
+    : retailer || gender || 'Shop every store'
+  const pageIntro = collection === 'tuxedos' ? 'Men’s tuxedos and tuxedo jackets read from the brands’ own sites, with the price each one listed on Nov 10, 2026.'
+    : collection === 'sportswear' ? 'Leggings, sports bras, shorts, joggers and running gear from the stores in our marketplace.'
+    : trimmedQuery ? 'Search results from every store in the marketplace.'
+    : 'Real pieces from every store in our marketplace. Each one opens on the store’s own site.'
+  const storeCount = new Set(filtered.map((product) => product.vendor)).size
 
   // Real listings from around the web (Google Shopping) for what the catalog
   // can't fully answer. Fetched on its own when our results are thin or only a
@@ -204,13 +241,6 @@ export default function Shop() {
     }, 600)
     return () => { stale = true; clearTimeout(timer) }
   }, [wantLive, liveQuery])
-
-  const syncUrl = (event) => {
-    event?.preventDefault()
-    const params = new URLSearchParams()
-    Object.entries({ q: query, store: retailer, brand, gender, bodyType, priceTier, market, category, color, fast, samples, collection, kind, sort }).forEach(([key, value]) => { if (value) params.set(key, value) })
-    setSearchParams(params)
-  }
 
   // Every filter change goes through here: it updates the address (so the page, the link and the chips agree),
   // keeps whatever is typed in the search box, and applies at once.
@@ -244,95 +274,89 @@ export default function Shop() {
   }, [retailer, liveQuery])
 
   return (
-    <section className="mx-auto min-h-[70vh] max-w-[1440px] px-4 py-14 lg:px-8 lg:py-20">
-      <p className="text-center text-[11px] font-medium uppercase tracking-[.22em] text-neutral-500">The fashion marketplace</p>
-      <h1 className="mt-3 text-center font-serif text-3xl font-normal italic tracking-normal sm:text-4xl">Search the whole closet.</h1>
-      <p className="mx-auto mt-4 max-w-xl text-center text-sm leading-6 text-neutral-600">Search broadly or get precise. Combine clothing type, color, body type, size, price point, store, and brand in one edit.</p>
+    <section className="mx-auto min-h-[70vh] max-w-[1440px] px-4 pb-14 pt-10 lg:px-8 lg:pt-14">
+      {/* Title and a short line, centered, like a boutique's collection page. */}
+      <h1 className="text-center font-serif text-3xl italic sm:text-4xl">{pageTitle}</h1>
+      <p className="mx-auto mt-3 max-w-xl text-center text-[13px] leading-6 text-neutral-600">{pageIntro}</p>
+      {collection === 'tuxedos' && <p className="mt-2 text-center"><button type="button" onClick={() => update({ collection: '' })} className="min-h-10 text-[11px] uppercase tracking-[.16em] underline underline-offset-4">Show everything instead</button></p>}
+      {search?.correctedQuery && <p className="mt-2 text-center text-[13px] text-neutral-600">Showing results for <span className="text-black">“{search.correctedQuery}”</span></p>}
 
-      {collection === 'sportswear' && (
-        <div className="mt-8 border border-neutral-300 bg-white px-5 py-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-neutral-500">Sportswear</p>
-          <p className="mt-2 text-sm leading-6 text-neutral-700">Leggings, sports bras, shorts, joggers, running shoes and gym gear for women, men and children, from the stores in our marketplace. Pick a type:</p>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Sportswear types">
-            <button type="button" onClick={() => update({ kind: '' })} aria-pressed={!kind} className={`min-h-10 px-4 text-[11px] font-medium uppercase tracking-[.1em] ${!kind ? 'bg-black text-white' : 'border border-neutral-300 bg-white hover:border-neutral-900'}`}>All</button>
-            {SPORT_KINDS.map((type) => <button type="button" key={type} onClick={() => update({ kind: type })} aria-pressed={kind === type} className={`min-h-10 px-4 text-[11px] font-medium uppercase tracking-[.1em] ${kind === type ? 'bg-black text-white' : 'border border-neutral-300 bg-white hover:border-neutral-900'}`}>{type}</button>)}
-          </div>
+      {/* One row of categories (or, in Sportswear, of sport types) between two hairlines. */}
+      {collection === 'tuxedos' ? <div className="mt-8 border-b border-neutral-200" /> : <nav aria-label={collection === 'sportswear' ? 'Sportswear types' : 'Categories'} className="mt-8 border-y border-neutral-200">
+        <ul className="clean-scroll -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+          {collection === 'sportswear' ? (
+            [['All', ''], ...SPORT_KINDS.map((type) => [type, type])].map(([label, value]) => (
+              <li key={label} className="shrink-0"><CategoryLink active={kind === value} onClick={() => update({ kind: value })}>{label}</CategoryLink></li>
+            ))
+          ) : (
+            [['All', ''], ...categoryOrder.filter((key) => !loaded || categoryCounts[key] > 0 || key === category).map((key) => [categoryLabel(key), key])].map(([label, value]) => (
+              <li key={label} className="shrink-0"><CategoryLink active={category === value} onClick={() => update({ category: value })}>{label}</CategoryLink></li>
+            ))
+          )}
+        </ul>
+      </nav>}
+
+      {guidedSearch && (
+        <div className="mt-6 flex flex-col justify-between gap-2 border border-neutral-300 px-5 py-4 sm:flex-row sm:items-center">
+          <p className="text-[13px]"><span className="mr-2 text-[10px] uppercase tracking-[.18em] text-neutral-500">Your style edit</span>{gender || 'Everyone'} · {bodyType || 'All body types'} · {priceOptions.find(([, value]) => value === priceTier)?.[0] || 'All prices'}</p>
+          <Link to="/style/shirt-size" className="text-[11px] uppercase tracking-[.16em] underline underline-offset-4">Add size and occasion</Link>
         </div>
       )}
 
-      {collection === 'tuxedos' && (
-        <div className="mt-8 flex flex-col justify-between gap-3 bg-neutral-950 px-5 py-5 text-white sm:flex-row sm:items-center">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[.2em] text-gold-300">Black tie</p>
-            <p className="mt-2 text-sm font-bold">Men&rsquo;s tuxedos and tuxedo jackets from the brands&rsquo; own sites, with the price each one listed on {'Nov 10, 2026'}.</p>
-          </div>
-          <button type="button" onClick={() => { const params = new URLSearchParams(searchParams); params.delete('collection'); setSearchParams(params) }} className="flex min-h-10 shrink-0 items-center gap-1.5 text-xs font-black text-gold-300 underline">SHOW EVERYTHING INSTEAD</button>
-        </div>
-      )}
-
-      {guidedSearch && <div className="mt-8 flex flex-col justify-between gap-5 rounded-2xl border border-gold-200 bg-gold-50 px-5 py-5 sm:flex-row sm:items-center"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-gold-800">Your concierge search is active</p><p className="mt-2 text-sm font-bold">{gender || 'All collections'} · {bodyType || 'All body types'} · {priceOptions.find(([, value]) => value === priceTier)?.[0] || 'All prices'}</p></div><Link to="/style/shirt-size" className="flex shrink-0 items-center gap-2 text-xs font-black">ADD SIZE + OCCASION <ArrowRight size={16} /></Link></div>}
-
-      <form onSubmit={syncUrl} className="mx-auto mt-8 flex max-w-xl border-b border-neutral-900 bg-transparent transition"><input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none sm:px-5" enterKeyHint="search" type="search" placeholder={searchHint} aria-label="Search all products" /><button className="flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-neutral-950 transition hover:text-gold-700"><Search size={18} /><span className="hidden sm:inline">SEARCH</span></button></form>
-      {activeCount === 0 && (
-        <div className="mx-auto mt-3 flex max-w-3xl flex-wrap items-center justify-center gap-x-1 gap-y-0">
-          <span className="mr-2 text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500">Popular</span>
-          {popularSearches.map(([label, to]) => <Link key={label} to={to} className="flex min-h-11 items-center px-2.5 text-[11px] font-medium uppercase tracking-[.14em] text-neutral-800 underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-900">{label}</Link>)}
-        </div>
-      )}
-      {search?.correctedQuery && <p className="mt-3 max-w-4xl text-sm text-neutral-600">Showing results for <span className="font-bold text-black">“{search.correctedQuery}”</span></p>}
-      {query && understood.length > 0 && <div className="mt-3 flex max-w-4xl flex-wrap items-center gap-2"><span className="mr-1 text-[10px] font-black uppercase tracking-[.18em] text-neutral-500">We understood</span>{understood.map((label) => <span key={label} className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-[11px] font-bold">{label}</span>)}</div>}
-
-      {/* The filters people use most stay in view. The rest open under "More filters". Every change applies at once. */}
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <FilterSelect label="For" value={gender} onChange={(value) => update({ gender: value, bodyType: '' })} options={[['Everyone', ''], ['Women', 'Women'], ['Men', 'Men'], ['Children', 'Children']]} />
-        <FilterSelect label="Item" value={category} onChange={(value) => update({ category: value })} options={[['All items', ''], ...shoppingCategories.map((value) => [value, value])]} />
-        <FilterSelect label="Price" value={priceTier} onChange={(value) => update({ priceTier: value })} options={priceOptions} />
-        <FilterSelect label="Sort by" value={sort} onChange={(value) => update({ sort: value })} options={sortOptions} />
+      {/* The filter bar: the few choices people use most, plus "More filters". Every change applies at once. */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-neutral-200 py-2">
+        <span className="hidden text-[11px] uppercase tracking-[.16em] text-neutral-500 sm:inline">Filter by:</span>
+        <InlineSelect label="For" value={gender} onChange={(value) => update({ gender: value, bodyType: '', category: '' })} options={[['Everyone', ''], ['Women', 'Women'], ['Men', 'Men'], ['Children', 'Children']]} />
+        <InlineSelect label="Price" value={priceTier} onChange={(value) => update({ priceTier: value })} options={priceOptions} />
+        <InlineSelect label="Color" value={color} onChange={(value) => update({ color: value })} options={[['All colors', ''], ...shoppingColors.map(({ label, value }) => [label, value])]} />
+        <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="flex min-h-11 items-center gap-1.5 text-[11px] uppercase tracking-[.16em] text-neutral-900">
+          <SlidersHorizontal size={13} strokeWidth={1.5} /> More filters{moreCount > 0 ? ` (${moreCount})` : ''}
+        </button>
+        <span className="ml-auto"><InlineSelect label="Sort" value={sort} onChange={(value) => update({ sort: value })} options={sortOptions} /></span>
       </div>
 
-      {chips.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filters in use">
-          <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500">Showing</span>
-          {chips.map(([label, key]) => <button key={key} type="button" onClick={() => update({ [key]: '' })} aria-label={`Remove filter: ${label}`} className="flex min-h-10 items-center gap-1.5 border border-neutral-900 px-3 text-[11px] font-medium uppercase tracking-[.1em]">{label} <X size={13} /></button>)}
-          <button type="button" onClick={clearAll} className="min-h-10 px-2 text-[11px] font-semibold uppercase tracking-[.14em] underline underline-offset-4">Clear all</button>
-        </div>
-      )}
-
-      <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="mt-5 flex min-h-12 w-full items-center justify-between border-y border-neutral-300 bg-white px-1 text-xs font-semibold uppercase tracking-[.14em]">
-        <span className="flex items-center gap-2"><SlidersHorizontal size={15} /> MORE FILTERS {moreCount > 0 && <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] text-black">{moreCount}</span>}</span>
-        <span>{filtersOpen ? 'HIDE' : 'SHOW'}</span>
-      </button>
-      <div id="shop-filters" className={`${filtersOpen ? 'mt-3' : 'hidden'} border-b border-neutral-200 bg-white py-5 sm:py-7`}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div id="shop-filters" className={`${filtersOpen ? '' : 'hidden'} border-b border-neutral-200 py-6`}>
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <FilterSelect label="Store" value={retailer} onChange={(value) => update({ store: value })} options={[['All stores', ''], ...stores.map((value) => [value, value])]} />
+          <FilterSelect label="Fashion brand" value={brand} onChange={(value) => update({ brand: value })} options={[['All brands', ''], ...brands.map((value) => [value, value])]} />
           <div>
             <FilterSelect label="Body type" value={bodyType} onChange={(value) => update({ bodyType: value })} options={[['All body types', ''], ...bodyTypes.map((value) => [value, value])]} />
             <p className="mt-1.5 text-[11px] leading-4 text-neutral-500">{bodyType && BODY_SIGNALS[bodyType] ? `Showing only items whose name says “${bodyType.toLowerCase()}”.` : 'Most stores don’t say which body types a piece suits, so this narrows only the listings that do. Our Fit Guide has styling tips by body type.'}</p>
           </div>
-          <FilterSelect label="Store" value={retailer} onChange={(value) => update({ store: value })} options={[['All stores', ''], ...stores.map((value) => [value, value])]} />
-          <FilterSelect label="Fashion brand" value={brand} onChange={(value) => update({ brand: value })} options={[['All brands', ''], ...brands.map((value) => [value, value])]} />
-          <FilterSelect label="Color family" value={color} onChange={(value) => update({ color: value })} options={[['All colors', ''], ...shoppingColors.map(({ label, value }) => [label, value])]} />
+          <FilterSelect label="Market" value={market} onChange={(value) => update({ market: value })} options={[['All fashion', ''], ['Luxury', 'Luxury'], ['Asian Market', 'Asian Market'], ['Everyday & Designer', 'Everyday & Designer'], ['Resale & Vintage', 'Resale & Vintage']]} />
         </div>
-        <div className="mt-5"><p className="mb-2 text-[10px] font-black uppercase tracking-[.18em] text-neutral-500">Quick color edit</p><div className="flex flex-wrap gap-2"><button type="button" onClick={() => update({ color: '' })} aria-pressed={!color} className={`min-h-10 rounded-full px-4 text-[11px] font-bold ${!color ? 'bg-black text-white' : 'border border-neutral-300 bg-white'}`}>ALL</button>{shoppingColors.map((option) => <button type="button" key={option.value} onClick={() => update({ color: option.value })} aria-label={`Filter by ${option.label}`} aria-pressed={color === option.value} title={option.label} className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-[11px] font-bold ${color === option.value ? 'bg-black text-white' : 'border border-neutral-300 bg-white'}`}><span className="h-4 w-4 rounded-full border border-black/20" style={{ background: option.swatch }} />{option.label}</button>)}</div></div>
-        <FilterButtons label="Delivery speed" value={fast} onChange={(value) => update({ fast: value })} options={[['Any speed', ''], ['Same-day delivery options', '1']]} />
-        <FilterButtons label="Sample listings" value={samples} onChange={(value) => update({ samples: value })} options={[['Hidden', ''], ['Show them too', '1']]} />
-        <FilterButtons label="Market" value={market} onChange={(value) => update({ market: value })} options={[['All fashion', ''], ['Luxury', 'Luxury'], ['Asian Market', 'Asian Market'], ['Everyday & Designer', 'Everyday & Designer'], ['Resale & Vintage', 'Resale & Vintage']]} />
-        <button type="button" onClick={() => { setFiltersOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="sticky bottom-3 mt-6 flex min-h-12 w-full items-center justify-center gap-2 bg-black px-6 text-xs font-black text-white shadow-lift transition hover:bg-gold-700 sm:w-auto lg:static lg:shadow-none">{loaded ? `SHOW ${filtered.length.toLocaleString()} ITEMS` : 'DONE'}</button>
+        <div className="mt-2 flex flex-wrap gap-x-10">
+          <FilterButtons label="Delivery speed" value={fast} onChange={(value) => update({ fast: value })} options={[['Any speed', ''], ['Same-day options', '1']]} />
+          <FilterButtons label="Sample listings" value={samples} onChange={(value) => update({ samples: value })} options={[['Hidden', ''], ['Show them too', '1']]} />
+        </div>
+        <button type="button" onClick={() => setFiltersOpen(false)} className="mt-6 min-h-11 bg-neutral-950 px-6 text-[11px] uppercase tracking-[.16em] text-white">{loaded ? `Show ${filtered.length.toLocaleString()} pieces` : 'Done'}</button>
       </div>
 
-      <div className="flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-5"><p className="text-xs font-semibold uppercase tracking-[.14em]">{samples ? `${filtered.length.toLocaleString()} ITEMS, ${(filtered.length - realShown).toLocaleString()} OF THEM SAMPLE LISTINGS` : `${filtered.length.toLocaleString()} REAL ${filtered.length === 1 ? 'ITEM' : 'ITEMS'} ACROSS ${[...new Set(filtered.map((product) => product.vendor))].length === 1 ? '1 STORE' : `${[...new Set(filtered.map((product) => product.vendor))].length} STORES`}`}</p><p className="max-w-md text-xs text-neutral-500 sm:text-right">{samples ? 'Real items open the store’s own page; sample listings open the store’s search · ' : 'Every shopping button opens the item on the store’s own site · '}the store confirms live price and stock</p></div>
+      {/* Removable chips for choices not already shown in the title, category row or filter bar. */}
+      {visibleChips.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filters in use">
+          {visibleChips.map(([label, key]) => <button key={key} type="button" onClick={() => update({ [key]: '' })} aria-label={`Remove filter: ${label}`} className="flex min-h-9 items-center gap-1.5 border border-neutral-300 px-3 text-[11px] uppercase tracking-[.1em] transition hover:border-neutral-900">{label} <X size={12} strokeWidth={1.5} /></button>)}
+          <button type="button" onClick={clearAll} className="min-h-9 px-2 text-[11px] uppercase tracking-[.14em] underline underline-offset-4">Clear all</button>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+        <p className="text-[11px] uppercase tracking-[.16em] text-neutral-700" role="status">{!loaded ? 'Loading…' : samples ? `${filtered.length.toLocaleString()} pieces, ${(filtered.length - realShown).toLocaleString()} of them sample listings` : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'piece' : 'pieces'} from ${storeCount === 1 ? '1 store' : `${storeCount} stores`}`}</p>
+        <p className="text-[11px] text-neutral-500">The store confirms live price, size and stock.</p>
+      </div>
 
       {loaded && !samples && hiddenSamples > 0 && (filtered.length < PAGE_SIZE || retailer || market === 'Luxury') && (
-        <div className="mb-8 rounded-2xl border border-gold-200 bg-gold-50 px-5 py-5" role="status">
+        <div className="mb-8 border border-neutral-300 bg-white px-5 py-5" role="status">
           <p className="text-sm font-bold">{filtered.length === 0 ? 'We don’t have real listings for this yet.' : `Only ${filtered.length} real ${filtered.length === 1 ? 'listing matches' : 'listings match'}.`}</p>
           <p className="mt-1 text-sm leading-6 text-neutral-700">{hiddenSamples} sample {hiddenSamples === 1 ? 'listing also matches' : 'listings also match'}. Those show an example name and price, not a specific item in stock, and open the store&rsquo;s search.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-black">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
             {storeSite && <a href={affiliateUrl(storeSite.url)} target="_blank" rel={outboundRel(storeSite.url)} className="inline-flex min-h-10 items-center gap-1.5 underline">Shop {storeSite.name} directly <ExternalLink size={12} /></a>}
             <button type="button" onClick={() => toggleSamples("1")} className="min-h-10 underline">Show the {hiddenSamples} sample {hiddenSamples === 1 ? 'listing' : 'listings'}</button>
           </div>
           {market === 'Luxury' && (
-            <div className="mt-4 border-t border-gold-200 pt-4">
-              <p className="text-[10px] font-black uppercase tracking-[.18em] text-gold-800">Go to the houses themselves</p>
-              <div className="mt-2 flex flex-wrap gap-2">{luxuryRetailers.map((house) => { const link = webSearchDestinations(house).find((destination) => destination.label === house); return link ? <a key={house} href={link.url} target="_blank" rel="noreferrer" className="rounded-full border border-gold-300 bg-white px-3 py-1.5 text-[11px] font-bold">{house}</a> : null })}</div>
+            <div className="mt-4 border-t border-neutral-200 pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500">Go to the houses themselves</p>
+              <div className="mt-2 flex flex-wrap gap-2">{luxuryRetailers.map((house) => { const link = webSearchDestinations(house).find((destination) => destination.label === house); return link ? <a key={house} href={link.url} target="_blank" rel="noreferrer" className="border border-neutral-300 px-3 py-1.5 text-[11px] font-bold">{house}</a> : null })}</div>
             </div>
           )}
         </div>
@@ -342,10 +366,10 @@ export default function Shop() {
       )}
 
       {(fast || urgencyPattern.test(query)) && (
-        <div className="mb-8 rounded-2xl border border-gold-200 bg-gold-50 px-5 py-5">
-          <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-gold-800"><Zap size={13} aria-hidden="true" /> Need it fast?</p>
+        <div className="mb-8 border border-neutral-300 bg-white px-5 py-5">
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.2em] text-neutral-500"><Zap size={13} aria-hidden="true" /> Need it fast?</p>
           <p className="mt-2 text-sm font-bold">{fast ? 'Showing only stores that offer same-day delivery. Availability depends on your address.' : 'In a hurry? Some stores deliver the same day, and many have store pickup.'}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-black">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
             <a href={doorDashSearchUrl(withoutUrgency(liveQuery) || 'clothing')} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1.5 underline">Search DoorDash for “{withoutUrgency(liveQuery) || 'clothing'}” <ExternalLink size={12} /></a>
             <a href={mapsSearchUrl(withoutUrgency(liveQuery))} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1.5 underline">Find it in stores near me <ExternalLink size={12} /></a>
             <Link to="/fast" className="inline-flex min-h-10 items-center gap-1.5 underline">All fast options <ArrowRight size={12} /></Link>
@@ -355,7 +379,7 @@ export default function Shop() {
       )}
 
       {search?.relaxed && filtered.length > 0 && (
-        <div className="mb-8 rounded-2xl border border-gold-200 bg-gold-50 px-5 py-4 text-sm" role="status">
+        <div className="mb-8 border border-neutral-300 bg-white px-5 py-4 text-sm" role="status">
           <p className="font-bold">No exact match for “{search.relaxed.dropped.join('” or “')}”.</p>
           <p className="mt-1 text-neutral-700">Showing the closest in our marketplace{understood.length > 0 ? ` (${understood.filter((label) => !label.startsWith('“')).join(', ').toLowerCase()})` : ''}. Real listings that match your exact words are below.</p>
         </div>
@@ -363,28 +387,45 @@ export default function Shop() {
       {search?.partial && !search.relaxed && filtered.length > 0 && <p className="mb-6 text-sm text-neutral-600">Nothing matched every word, so these match some of them, best matches first.</p>}
       {search?.exactCount > 0 && !search.relaxed && filtered.length > 0 && <p className="mb-6 text-sm text-neutral-600" role="status">{search.exactCount === 1 ? '1 exact match' : `${search.exactCount} exact matches`} for “{(searchParams.get('q') || query).trim()}” come first, followed by the closest other pieces.</p>}
 
-      {filtered.length ? (
+      {filtered.length && browsing ? (
+        // Browsing: one section per category, a few pieces each, with a link to see the whole category.
+        <div className="space-y-16">
+          {sections.map(([key, items]) => (
+            <section key={key} aria-labelledby={`section-${key}`}>
+              <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-3">
+                <h2 id={`section-${key}`} className="font-serif text-2xl sm:text-3xl">{categoryLabel(key)}</h2>
+                <button type="button" onClick={() => update({ category: key })} className="shrink-0 text-[11px] uppercase tracking-[.16em] underline underline-offset-4">View all{categoryCounts[key] ? ` ${categoryCounts[key].toLocaleString()}` : ''}</button>
+              </div>
+              <ProductGrid products={items.slice(0, SECTION_SIZE)} />
+            </section>
+          ))}
+        </div>
+      ) : filtered.length ? (
         <>
           <ProductGrid products={visibleProducts} />
           {visibleCount < filtered.length && (
-            <div className="mt-10 flex flex-col items-center gap-2">
-              <button onClick={() => setVisibleCount((count) => count + PAGE_SIZE)} className="flex min-h-12 items-center gap-2 rounded-full border border-neutral-300 bg-white px-8 text-sm font-bold transition hover:border-gold-400">LOAD MORE</button>
-              <p className="text-xs text-neutral-500">Showing {visibleProducts.length} of {filtered.length}</p>
+            <div className="mt-12 flex flex-col items-center gap-3">
+              <p className="text-[11px] uppercase tracking-[.16em] text-neutral-500">Showing {visibleProducts.length.toLocaleString()} of {filtered.length.toLocaleString()}</p>
+              <button onClick={() => setVisibleCount((count) => count + PAGE_SIZE)} className="min-h-12 border border-neutral-900 px-10 text-[11px] uppercase tracking-[.16em] transition hover:bg-neutral-950 hover:text-white">Load more</button>
             </div>
           )}
         </>
       ) : !loaded ? (
-        <div className="rounded-2xl bg-neutral-100 px-6 py-16 text-center" aria-busy="true"><p className="text-sm font-bold text-neutral-500">Loading the marketplace…</p></div>
+        <div className="bg-[#F3F2EF] px-6 py-16 text-center" aria-busy="true"><p className="text-[11px] uppercase tracking-[.16em] text-neutral-500">Loading the marketplace…</p></div>
       ) : (
-        <div className="rounded-2xl bg-neutral-100 px-6 py-16 text-center">
-          <h2 className="text-2xl font-bold">{hiddenSamples > 0 ? 'No verified items for this yet.' : 'Nothing in our marketplace matched that search.'}</h2>
+        <div className="bg-[#F3F2EF] px-6 py-16 text-center">
+          <h2 className="font-serif text-2xl">{hiddenSamples > 0 ? 'No verified items for this yet.' : 'Nothing in our marketplace matched that search.'}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-neutral-600">{hiddenSamples > 0 ? 'The box above links to the store itself. ' : ''}You can also clear a filter to widen the selection{canSearchWeb ? ', or look below for the wider web.' : '.'}</p>
           {relaxations.length > 0 && (
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {relaxations.map(([label, key, matches]) => <button key={key} type="button" onClick={() => update({ [key]: '' })} className="min-h-11 border border-neutral-900 bg-white px-4 text-[11px] font-medium uppercase tracking-[.1em] transition hover:bg-neutral-950 hover:text-white">Remove “{label}” to see {matches.toLocaleString()}</button>)}
             </div>
           )}
-          <button onClick={clearAll} className="mt-5 text-sm font-bold underline">CLEAR ALL FILTERS</button>
+          <button onClick={clearAll} className="mt-5 min-h-10 text-[11px] uppercase tracking-[.16em] underline underline-offset-4">Clear all filters</button>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4">
+            <span className="text-[10px] uppercase tracking-[.18em] text-neutral-500">Or try</span>
+            {popularSearches.map(([label, to]) => <Link key={label} to={to} className="flex min-h-10 items-center text-[11px] uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] hover:decoration-neutral-900">{label}</Link>)}
+          </div>
         </div>
       )}
 
@@ -398,15 +439,15 @@ export default function Shop() {
 
           {!liveLoading && webListings.length > 0 && (
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-gold-700">Live results from around the web</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-neutral-500">Live results from around the web</p>
               <p className="mt-2 max-w-2xl text-xs leading-5 text-neutral-500">{webListings.length} real listing{webListings.length === 1 ? '' : 's'} for “{liveQuery}” right now via Google Shopping, filtered to match your words. Each opens a comparison page listing every seller — prices and stock are live at the source, not from us.</p>
               <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
                 {webListings.map((result, index) => (
                   <a key={`${result.title}-${index}`} href={result.link} target="_blank" rel="noreferrer" className="group min-w-0">
-                    <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-white shadow-soft transition duration-300 group-hover:shadow-lift">
+                    <div className="aspect-[4/5] overflow-hidden bg-[#F3F2EF]">
                       {result.thumbnail && <img src={result.thumbnail} alt="" className="h-full w-full object-contain p-4 transition duration-500 group-hover:scale-105" loading="lazy" referrerPolicy="no-referrer" />}
                     </div>
-                    <p className="mt-3 truncate text-[10px] font-bold uppercase tracking-[.14em] text-gold-700">{result.source || 'Multiple sellers'}</p>
+                    <p className="mt-3 truncate text-[10px] font-bold uppercase tracking-[.14em] text-neutral-500">{result.source || 'Multiple sellers'}</p>
                     <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{result.title}</h3>
                     {result.priceLabel && <p className="mt-2 text-sm font-bold">{result.priceLabel}</p>}
                     {search.intent.color && !result.colorConfirmed && <p className="mt-1 text-[10px] text-neutral-400">Color not listed by seller</p>}
@@ -419,16 +460,16 @@ export default function Shop() {
           {!liveLoading && !wantLive && (
             <div className="text-center">
               <p className="text-sm text-neutral-600">Don’t see exactly what you’re after?</p>
-              <button onClick={() => setLiveRequested(true)} className="mt-4 min-h-12 rounded-full border border-black px-7 text-xs font-black transition hover:bg-black hover:text-white">SEARCH THE WIDER WEB FOR “{liveQuery.toUpperCase()}”</button>
+              <button onClick={() => setLiveRequested(true)} className="mt-4 min-h-12 border border-black px-7 text-xs font-semibold transition hover:bg-black hover:text-white">SEARCH THE WIDER WEB FOR “{liveQuery.toUpperCase()}”</button>
             </div>
           )}
 
           {webResults.length > 0 && (
             <div className="mx-auto mt-10 max-w-xl border-t border-neutral-300 pt-8 text-center">
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-neutral-500">Or search the stores directly</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-neutral-500">Or search the stores directly</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 {webResults.map(({ label, url }) => (
-                  <a key={label} href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} className="flex items-center gap-2 rounded-full bg-black px-5 py-3 text-xs font-bold text-white transition hover:bg-gold-600">
+                  <a key={label} href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} className="flex items-center gap-2 bg-black px-5 py-3 text-xs font-bold text-white transition hover:bg-neutral-700">
                     SEARCH “{liveQuery}” ON {label.toUpperCase()} <ExternalLink size={13} />
                   </a>
                 ))}
@@ -442,9 +483,26 @@ export default function Shop() {
 }
 
 function FilterSelect({ label, value, onChange, options }) {
-  return <label className="text-xs font-bold"><span className="mb-2 block text-[10px] uppercase tracking-[.18em] text-neutral-500">{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-12 w-full rounded-none border border-neutral-300 bg-white px-3 text-sm font-medium outline-none transition focus:border-neutral-900">{options.map(([name, optionValue]) => <option key={`${label}-${name}`} value={optionValue}>{name}</option>)}</select></label>
+  return <label className="block"><span className="mb-2 block text-[10px] uppercase tracking-[.18em] text-neutral-500">{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 w-full rounded-none border-b border-neutral-300 bg-transparent text-[13px] outline-none transition focus:border-neutral-900">{options.map(([name, optionValue]) => <option key={`${label}-${name}`} value={optionValue}>{name}</option>)}</select></label>
+}
+
+// A quiet dropdown for the filter bar: the label and the current choice in small capitals, no box.
+function InlineSelect({ label, value, onChange, options }) {
+  const current = options.find(([, optionValue]) => optionValue === value)?.[0]
+  return (
+    <label className="relative flex min-h-11 cursor-pointer items-center gap-1.5 text-[11px] uppercase tracking-[.16em] text-neutral-900">
+      <span className={value ? 'text-neutral-500' : ''}>{label}{value ? ':' : ''}</span>
+      {value && <span className="max-w-[9rem] truncate">{current}</span>}
+      <ChevronDown size={13} strokeWidth={1.5} aria-hidden="true" />
+      <select value={value} onChange={(event) => onChange(event.target.value)} aria-label={label} className="absolute inset-0 cursor-pointer opacity-0">{options.map(([name, optionValue]) => <option key={`${label}-${name}`} value={optionValue}>{name}</option>)}</select>
+    </label>
+  )
+}
+
+function CategoryLink({ active, onClick, children }) {
+  return <button type="button" onClick={onClick} aria-pressed={active} className={`flex min-h-12 items-center whitespace-nowrap border-b px-3 text-[11px] uppercase tracking-[.16em] transition ${active ? 'border-neutral-950 text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>{children}</button>
 }
 
 function FilterButtons({ label, value, onChange, options }) {
-  return <div className="mt-5"><p className="mb-2 text-[10px] font-black uppercase tracking-[.18em] text-neutral-500">{label}</p><div className="flex flex-wrap gap-2">{options.map(([name, optionValue]) => <button key={name} onClick={() => onChange(optionValue)} className={`min-h-10 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[.1em] transition ${value === optionValue ? 'bg-black text-white' : 'border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900'}`}>{name.toUpperCase()}</button>)}</div></div>
+  return <div className="mt-5"><p className="mb-2 text-[10px] uppercase tracking-[.18em] text-neutral-500">{label}</p><div className="flex flex-wrap gap-2">{options.map(([name, optionValue]) => <button type="button" key={name} onClick={() => onChange(optionValue)} aria-pressed={value === optionValue} className={`min-h-10 px-4 text-[11px] uppercase tracking-[.12em] transition ${value === optionValue ? 'bg-neutral-950 text-white' : 'border border-neutral-300 text-neutral-700 hover:border-neutral-900'}`}>{name}</button>)}</div></div>
 }

@@ -1,149 +1,82 @@
-import { useState } from 'react'
-import { ArrowRight, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import InteractiveWardrobe from '../components/InteractiveWardrobe'
-import { luxuryRetailers, retailerNames } from '../utils/retailers'
+import ProductCard from '../components/ProductCard'
+import curatedProducts from '../data/curatedProducts'
+import { retailerNames } from '../utils/retailers'
 
-// [label, image, where it goes]. The Tuxedos tile uses a real photo (a men's tuxedo from the Ralph Lauren listing in the catalog); if that photo ever fails to load, the tile draws a black-tie bow tie instead.
-const categories = [
-  ['Everyday Ease', '/assets/unique/home-everyday-ease-v1.webp', '/style/gender'],
-  ['Business Casual', '/assets/unique/home-business-casual-men-v1.webp', '/style/gender'],
-  ['Formal Wear', '/assets/unique/home-after-five-v1.webp', '/style/gender'],
-  // Strictly tuxedos: hand-checked men's tuxedos and tuxedo jackets (no loose trousers, shirts or women's pieces).
-  ['Tuxedos', 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1339421_alternate10?wid=700&fmt=jpeg', '/shop?collection=tuxedos'],
-  ['Made to Move', '/assets/unique/home-made-to-move-men-v1.webp', '/shop?collection=sportswear'],
-  ['Shoes', '/assets/unique/home-shoes-occasion-men-v1.webp', '/style/gender'],
-  ['Accessories', '/assets/unique/home-accessories-occasion-v1.webp', '/style/gender'],
+// The home page follows the boutique pattern: one full-width picture, three category tiles, a short row of
+// pieces, one editorial feature, then three smaller features. Everything else lives in the menus.
+
+// [title, link text, where it goes, photo, photo focus]
+const departments = [
+  ['Women', 'Shop now', '/shop?gender=Women', '/assets/unique/home-everyday-ease-v1.webp', 'center 18%'],
+  ['Men', 'Shop now', '/shop?gender=Men', '/assets/unique/home-business-casual-men-v1.webp', 'center 22%'],
+  ['Shoes', 'Shop all', '/shop?category=Shoes', '/assets/unique/home-shoes-occasion-v1.webp', 'center'],
 ]
 
-// A tile photo; the Tuxedos one comes from the store's own site, so it falls back to the bow tie if it cannot load.
-function TileImage({ image, label, index }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) return <BowTieTile />
-  const remote = image.startsWith('http')
-  return <img src={image} style={{ objectPosition: remote ? 'center top' : `${18 + index * 13}% center` }} alt={remote ? `${label}: a man in a black tuxedo` : ''} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" referrerPolicy={remote ? 'no-referrer' : undefined} onError={() => setFailed(true)} />
-}
+// Hand-checked listings priced in dollars, each read from the brand's own page (see curatedProducts.js).
+const PICK_IDS = [200301, 200015, 200303, 200017]
+const picks = PICK_IDS.map((id) => curatedProducts.find((product) => product.id === id)).filter(Boolean)
 
-function BowTieTile() {
-  return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-neutral-950 text-gold-300 transition duration-500 group-hover:scale-105">
-      <svg viewBox="0 0 120 60" className="w-3/5" fill="currentColor" aria-hidden="true">
-        <path d="M60 30 8 6v48z" />
-        <path d="M60 30 112 6v48z" />
-        <rect x="50" y="18" width="20" height="24" rx="5" />
-      </svg>
-      <p className="mt-5 text-[10px] font-bold uppercase tracking-[.28em] text-white/70">Black tie</p>
-    </div>
-  )
-}
-
-const storeSearch = (retailer) => `/shop?q=${encodeURIComponent(retailer)}`
+const features = [
+  ['Cobbler Corner', 'Shoes across the market', '/cobbler-corner', '/assets/unique/home-cobbler-feature-v1.webp'],
+  ['Just Jewels', 'Fine and everyday jewelry', '/just-jewels', '/assets/unique/just-jewels-hero-v1.webp'],
+  ['Creative Corner', 'Independent by design', '/creative-corner', '/assets/unique/home-creative-feature-v1.webp'],
+]
 
 export default function Home() {
   return (
     <>
-      <div className="bg-paper">
-        <InteractiveWardrobe />
-        <Link to="/fast" className="flex flex-col gap-3 bg-black px-6 py-4 text-white lg:px-8 transition hover:bg-neutral-800 sm:flex-row sm:items-center sm:justify-between">
-          <span className="flex items-center gap-3"><Zap size={22} className="shrink-0 text-gold-300" /><span><span className="font-black">Need it tonight?</span> <span className="text-white/75">Same-day delivery and pickup for last-minute events, tuxedos included.</span></span></span>
-          <span className="flex shrink-0 items-center gap-2 text-xs font-black text-gold-300">SEE FAST OPTIONS <ArrowRight size={15} /></span>
-        </Link>
-      </div>
+      <InteractiveWardrobe />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-14 lg:px-8">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[.25em] text-gold-700">The store directory</p>
-              <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{retailerNames.length} stores. One fitting room.</h2>
-            </div>
-            <Link to="/shop" className="-my-2 flex items-center gap-2 py-3 text-sm font-bold text-gold-700 transition hover:text-gold-800">SHOP THEM ALL <ArrowRight size={16} /></Link>
-          </div>
-          <div className="clean-scroll mt-8 flex gap-2.5 overflow-x-auto pb-3">
-            {retailerNames.filter((retailer) => !luxuryRetailers.includes(retailer)).map((retailer) => (
-              <Link key={retailer} to={storeSearch(retailer)} className="shrink-0 rounded-full border border-neutral-200 bg-white px-5 py-3 text-xs font-bold text-neutral-700 transition hover:border-gold-400 hover:text-gold-700">{retailer}</Link>
-            ))}
-          </div>
-          <p className="mt-6 text-xs text-neutral-500">Fits Me Right is an independent discovery experience. Store names identify where items are sold. Stores we have no real listings for open on their own sites.</p>
-        </div>
-      </section>
-
-      <section className="bg-neutral-950 text-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 lg:px-8">
-          <p className="text-[11px] font-bold uppercase tracking-[.25em] text-gold-300">The luxury room</p>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Twenty iconic houses, together.</h2>
-            <Link to="/shop?market=Luxury" className="-my-2 flex items-center gap-2 py-3 text-sm font-bold text-gold-300 transition hover:text-gold-200">EXPLORE LUXURY <ArrowRight size={16} /></Link>
-          </div>
-          <div className="clean-scroll mt-9 flex gap-2.5 overflow-x-auto pb-3">
-            {luxuryRetailers.map((retailer) => (
-              <Link key={retailer} to={storeSearch(retailer)} className="flex min-h-14 shrink-0 items-center rounded-full border border-white/15 bg-white/[.06] px-6 text-sm font-bold text-white transition hover:border-gold-300 hover:bg-white/10">{retailer}</Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-4 py-20 lg:px-8">
-        <div className="mb-9 flex items-end justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gold-600">Find your moment</p>
-            <h2 className="mt-2 font-serif text-3xl font-normal italic sm:text-4xl">Shop by occasion</h2>
-          </div>
-          <Link to="/style/gender" className="hidden items-center gap-2 text-sm font-bold text-neutral-700 transition hover:text-black sm:flex">START THE EDIT <ArrowRight size={16} /></Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-7">
-          {categories.map(([label, image, to], index) => (
-            <Link key={label} to={to} className="group text-left">
-              <div className="aspect-[3/4] overflow-hidden bg-neutral-100">
-                {image ? <TileImage image={image} label={label} index={index} /> : <BowTieTile />}
-              </div>
-              <p className="mt-3 text-[11px] font-medium uppercase tracking-[.16em]">{label}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="px-4 py-8 lg:px-8">
-        <div className="mx-auto grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-neutral-50 shadow-soft md:grid-cols-2">
-          <div className="flex flex-col justify-center px-7 py-16 md:px-12 lg:px-20">
-            <p className="text-xs font-bold uppercase tracking-widest text-gold-700">Your concierge is ready</p>
-            <h2 className="mt-4 text-4xl font-black leading-tight tracking-tight lg:text-5xl">Great style begins with self love.</h2>
-            <p className="mt-5 max-w-lg leading-7 text-neutral-600">Our guided edit considers your body, budget, and destination—then searches across the marketplace for you.</p>
-            <Link to="/style/gender" className="mt-8 flex w-fit items-center gap-3 rounded-full bg-black px-7 py-4 text-sm font-bold text-white transition hover:bg-gold-700">START YOUR STYLE EDIT <ArrowRight size={17} /></Link>
-          </div>
-          <div className="min-h-[420px]"><img src="/assets/unique/home-self-acceptance-v1.webp" alt="Three friends with varied body types sharing a joyful boutique fitting moment" className="h-full w-full object-cover" loading="lazy" /></div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-4 py-20 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-2">
-          <Link to="/cobbler-corner" className="group relative block min-h-[440px] overflow-hidden rounded-[2rem] text-left text-white shadow-soft transition hover:shadow-lift">
-            <img src="/assets/unique/home-cobbler-feature-v1.webp" alt="Original editorial arrangement of contemporary shoes" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-gold-300">Shoes across the market</p>
-              <h2 className="mt-2 text-3xl font-black">Cobbler Corner</h2>
-              <p className="mt-4 flex items-center gap-2 font-bold">SHOP NOW <ArrowRight size={16} /></p>
-            </div>
+      {/* Three tall tiles, picture edge to edge with a serif title and a small text link. */}
+      <section className="grid gap-1 bg-white pt-1 sm:grid-cols-3" aria-label="Shop by department">
+        {departments.map(([title, linkText, to, image, position]) => (
+          <Link key={title} to={to} className="group relative block aspect-[4/5] overflow-hidden bg-neutral-200 sm:aspect-[3/4]">
+            <img src={image} alt="" style={{ objectPosition: position }} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" />
+            <span className="absolute inset-0 bg-black/15 transition group-hover:bg-black/25" />
+            <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-white">
+              <span className="block font-serif text-4xl">{title}</span>
+              <span className="mt-2 inline-block text-[11px] uppercase tracking-[.18em] underline underline-offset-4">{linkText}</span>
+            </span>
           </Link>
-          <Link to="/creative-corner" className="group relative block min-h-[440px] overflow-hidden rounded-[2rem] text-left text-white shadow-soft transition hover:shadow-lift">
-            <img src="/assets/unique/home-creative-feature-v1.webp" alt="Black independent designer creating a dress in her studio" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-gold-300">Independent by design</p>
-              <h2 className="mt-2 text-3xl font-black">Creative Corner</h2>
-              <p className="mt-4 flex items-center gap-2 font-bold">DISCOVER MORE <ArrowRight size={16} /></p>
-            </div>
-          </Link>
+        ))}
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 pb-6 pt-16 lg:px-8" aria-labelledby="picks-title">
+        <h2 id="picks-title" className="text-center font-serif text-3xl italic">Hand-checked pieces</h2>
+        <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-6 text-neutral-600">Read from each brand&rsquo;s own page, with the price as of that day. The store confirms live price, size and stock.</p>
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
+          {picks.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
-        <Link to="/thrift-corner" className="group mt-5 flex flex-col gap-4 rounded-[2rem] bg-[#F5F0E7] p-8 shadow-soft transition hover:shadow-lift md:flex-row md:items-center md:justify-between lg:p-10">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gold-800">Sell your stuff</p>
-            <h2 className="mt-2 text-3xl font-black">Thrift Corner</h2>
-            <p className="mt-3 max-w-xl leading-7 text-neutral-700">Clear out your closet, give your clothes a second life, and turn what you no longer wear into cash.</p>
-          </div>
-          <p className="flex shrink-0 items-center gap-2 font-bold">START SELLING <ArrowRight size={16} className="transition group-hover:translate-x-1" /></p>
-        </Link>
+        <p className="mt-10 text-center"><Link to="/shop" className="text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Shop every store</Link></p>
+      </section>
+
+      {/* One editorial feature: picture and words side by side. */}
+      <section className="mt-16 grid bg-white md:grid-cols-2" aria-labelledby="edit-title">
+        <div className="aspect-[4/3] md:aspect-auto md:min-h-[560px]"><img src="/assets/unique/home-self-acceptance-v1.webp" alt="Three friends with different body types trying on clothes together" className="h-full w-full object-cover" loading="lazy" /></div>
+        <div className="flex flex-col items-center justify-center px-8 py-16 text-center md:px-16">
+          <p className="text-[11px] uppercase tracking-[.18em] text-neutral-500">Your concierge</p>
+          <h2 id="edit-title" className="mt-4 font-serif text-4xl italic">The Style Edit</h2>
+          <p className="mt-5 max-w-md text-[14px] leading-7 text-neutral-600">Tell us who you&rsquo;re shopping for, your shape and your budget. We search every store in the marketplace and bring back what fits the brief.</p>
+          <Link to="/style/gender" className="mt-8 text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Start your edit</Link>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-[1440px] gap-x-4 gap-y-10 px-4 pt-20 sm:grid-cols-3 lg:px-8" aria-label="Features">
+        {features.map(([title, line, to, image]) => (
+          <Link key={title} to={to} className="group block text-center">
+            <div className="aspect-[4/5] overflow-hidden bg-neutral-100"><img src={image} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" /></div>
+            <p className="mt-5 font-serif text-2xl">{title}</p>
+            <p className="mt-1 text-[11px] uppercase tracking-[.16em] text-neutral-500">{line}</p>
+          </Link>
+        ))}
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 pt-20 text-center lg:px-8">
+        <p className="font-serif text-2xl italic">{retailerNames.length} stores. One search.</p>
+        <p className="mx-auto mt-3 max-w-lg text-[13px] leading-6 text-neutral-600">Fits Me Right is an independent discovery site. Store names show where each piece is sold, and every link opens that store&rsquo;s own page.</p>
+        <p className="mt-6"><Link to="/shop" className="text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Shop every store</Link></p>
       </section>
     </>
   )
