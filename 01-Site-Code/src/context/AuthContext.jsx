@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../services/authService'
 import { readStorage, writeStorage } from '../utils/persist'
-import { useLookBook } from './LookBookContext'
+import { snapshot, useLookBook } from './LookBookContext'
+import { useWishlist } from './WishlistContext'
 
-// Shopper accounts: sign up, sign in, sign out, password reset, and keeping the Look Book on the account.
+// Shopper accounts: sign up, sign in, sign out, password reset, and keeping the Look Book and wishlist on the account.
 // The sign-in token is kept in this browser's localStorage (no cookies) and sent only to our API.
 // Passwords are sent once over HTTPS to the API, which stores only a salted hash; they are never kept here.
 const SESSION_KEY = 'fits-me-right:session'
@@ -14,7 +15,14 @@ const SAVE_DELAY = 1200
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const { data, mergeIn, replaceAll } = useLookBook()
+  const { data: lookBookData, mergeIn: mergeLookBook, replaceAll: replaceLookBook } = useLookBook()
+  const wishlist = useWishlist()
+  const { mergeIn: mergeWishlist, replaceAll: replaceWishlist } = wishlist
+  // What is kept on the account: the Look Book's three lists plus the wishlist (a short snapshot of each item).
+  const data = useMemo(() => ({ ...lookBookData, wishlist: wishlist.items.map(snapshot) }), [lookBookData, wishlist.items])
+  const mergeIn = useCallback((incoming) => { mergeLookBook(incoming); mergeWishlist(incoming?.wishlist) }, [mergeLookBook, mergeWishlist])
+  // A copy saved before the wishlist was synced has no wishlist list: keep this device's wishlist then.
+  const replaceAll = useCallback((incoming) => { replaceLookBook(incoming); if (Array.isArray(incoming?.wishlist)) replaceWishlist(incoming.wishlist) }, [replaceLookBook, replaceWishlist])
   const [session, setSession] = useState(() => readStorage(SESSION_KEY, null))
   const [status, setStatus] = useState(() => (readStorage(SESSION_KEY, null)?.token ? 'checking' : 'signed-out'))
   const [sync, setSync] = useState('idle') // idle | loading | saving | saved | error
@@ -109,12 +117,12 @@ export function AuthProvider({ children }) {
   const resetPassword = useCallback((resetToken, password) => api('/api/auth/reset', { method: 'POST', body: { token: resetToken, password } }).then(begin), [begin])
   const changePassword = useCallback((currentPassword, newPassword) => api('/api/auth/change-password', { method: 'POST', token, body: { currentPassword, newPassword } }), [token])
 
-  // Signing out ends this device's sign-in. Unless the shopper asks to keep it, the Look Book is also cleared
+  // Signing out ends this device's sign-in. Unless the shopper asks to keep it, the Look Book and wishlist are also cleared
   // from this device (it stays on the account), so the next person on a shared computer doesn't see it.
   const signOut = useCallback(async ({ keepOnDevice = false } = {}) => {
     if (token) await api('/api/auth/signout', { method: 'POST', token }).catch(() => {})
     forget()
-    if (!keepOnDevice) replaceAll({})
+    if (!keepOnDevice) replaceAll({ wishlist: [] })
   }, [token, forget, replaceAll])
 
   const deleteAccount = useCallback(async (password) => {

@@ -10,7 +10,8 @@ accountRouter.use(requireUser)
 const LISTS = ['looks', 'purchases', 'advice']
 const MAX_RECORDS = 500
 
-// The Look Book is the shopper's own notes. Only its shape is checked: three lists of records with string ids.
+// The Look Book is the shopper's own notes. Only its shape is checked: three lists of records with string ids,
+// plus the wishlist.
 function cleanLookBook(body) {
   if (!body || typeof body !== 'object') return null
   const clean = {}
@@ -19,6 +20,14 @@ function cleanLookBook(body) {
     if (!Array.isArray(value) || value.length > MAX_RECORDS) return null
     if (!value.every((record) => record && typeof record === 'object' && typeof record.id === 'string' && record.id.length <= 80)) return null
     clean[list] = value
+  }
+  // The wishlist is optional (copies saved before it was synced don't have it). Its items are short snapshots of
+  // catalog listings, whose ids may be numbers or strings.
+  if (body.wishlist !== undefined) {
+    const value = body.wishlist
+    if (!Array.isArray(value) || value.length > MAX_RECORDS) return null
+    if (!value.every((item) => item && typeof item === 'object' && (typeof item.id === 'number' || (typeof item.id === 'string' && item.id.length <= 80)))) return null
+    clean.wishlist = value
   }
   return clean
 }

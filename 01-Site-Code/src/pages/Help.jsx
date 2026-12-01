@@ -48,7 +48,7 @@ const groups = [
     items: [
       {
         q: 'Do I need an account?',
-        a: 'No. Everything works without one: your wishlist, Look Book and saved style profiles are stored in your browser on this device. An account is optional. If you create one (an email address and a password), your Look Book is also kept on your account, so it shows up on any device you sign in on.',
+        a: 'No. Everything works without one: your wishlist, Look Book and saved style profiles are stored in your browser on this device. An account is optional. If you create one (an email address and a password), your Look Book and wishlist are also kept on your account, so they show up on any device you sign in on.',
         link: ['/sign-up', 'Create an account'],
       },
       {
@@ -63,7 +63,7 @@ const groups = [
       },
       {
         q: 'Will my wishlist follow me to another device?',
-        a: 'Not yet — it’s saved locally in this browser only. Clearing your browser data or switching devices will clear it too.',
+        a: 'Yes, if you sign in. Signed out, it’s saved in this browser only, and clearing your browser data clears it. Create a free account (or sign in) and your wishlist is kept on your account too, so it appears on any device you sign in on. Items you hearted before signing in are added to it.',
       },
     ],
   },

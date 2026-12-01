@@ -21,7 +21,7 @@ export const legalPages = {
       {
         h: 'The short version',
         list: [
-          'Accounts are optional. Everything works without one. If you create one, we keep your email address, a scrambled form (hash) of your password, and a copy of your Look Book. Nothing else.',
+          'Accounts are optional. Everything works without one. If you create one, we keep your email address, a scrambled form (hash) of your password, and a copy of your Look Book and wishlist. Nothing else.',
           'No advertising, no tracking pixels, and no analytics tools on the site today.',
           'If we ever add analytics or advertising cookies, they stay switched off until you allow them.',
           'A few small items are kept in your own browser so the site works (your saved items, your sign-in if you have an account, and your cookie choice). They are listed below.',
@@ -32,7 +32,7 @@ export const legalPages = {
         h: 'Cookies and similar storage',
         p: ['Websites remember things in your browser in two main ways: cookies, and a similar feature called browser storage. Fits Me Right uses browser storage, not cookies, for the items below. Our cookie banner and cookie settings cover both, and you choose what is allowed.'],
         list: [
-          'Strictly necessary (always on): your wishlist, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book when you’re signed in (see below), they are never sent to us.',
+          'Strictly necessary (always on): your wishlist, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
           'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
@@ -40,15 +40,15 @@ export const legalPages = {
       },
       {
         h: 'What stays on your own device',
-        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book is also kept on your account, as described below. Your wishlist and style profiles always stay on this device only.',
+        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
         h: 'If you create an account',
-        p: ['An account is optional. It lets your Look Book follow you to other devices. When you create one, our server (hosted on Heroku, with its database) keeps:',
-          'Your email address, which is how you sign in and where we send password reset links. We don’t send marketing emails and don’t share your address. A scrambled form (a salted hash) of your password. We never store the password itself and can’t see or recover it. A copy of your Look Book (your looks, purchases and styling advice, exactly as you typed them), saved each time you change it while signed in. A record of each device you’re signed in on (a scrambled form of its sign-in key and when it expires, after 30 days), and of any password reset links you ask for (a scrambled form of the link’s key and when it expires, after an hour).',
+        p: ['An account is optional. It lets your Look Book and wishlist follow you to other devices. When you create one, our server (hosted on Heroku, with its database) keeps:',
+          'Your email address, which is how you sign in and where we send password reset links. We don’t send marketing emails and don’t share your address. A scrambled form (a salted hash) of your password. We never store the password itself and can’t see or recover it. A copy of your Look Book (your looks, purchases and styling advice, exactly as you typed them) and of your wishlist (for each saved item: its name, store, price and date, photo and link), saved each time you change them while signed in. A record of each device you’re signed in on (a scrambled form of its sign-in key and when it expires, after 30 days), and of any password reset links you ask for (a scrambled form of the link’s key and when it expires, after an hour).',
           'Password reset emails are sent through our email provider, which handles your email address and the message to deliver it. Signing in, signing up and reset requests are limited by IP address for a short time to stop password guessing; those counts are kept only in our server’s memory and are not stored.',
-          'You can change your password from your account page, and sign out at any time (which also clears your Look Book from that device unless you choose to keep it). You can delete your account from your account page: this permanently removes your email address, password hash, sign-in records, reset links and the copy of your Look Book from our database straight away (ordinary database backups held by our host roll over on their own schedule).'],
+          'You can change your password from your account page, and sign out at any time (which also clears your Look Book and wishlist from that device unless you choose to keep them). You can delete your account from your account page: this permanently removes your email address, password hash, sign-in records, reset links and the copy of your Look Book and wishlist from our database straight away (ordinary database backups held by our host roll over on their own schedule).'],
       },
       {
         h: 'What our servers receive',
@@ -76,7 +76,7 @@ export const legalPages = {
       },
       {
         h: 'Your choices',
-        p: ['You can clear your wishlist, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book we keep, from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
+        p: ['You can clear your wishlist, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
       },
       {
         h: 'If this changes',
@@ -104,7 +104,7 @@ export const legalPages = {
       },
       {
         h: 'Your account',
-        p: ['You don’t need an account to use Fits Me Right. If you create one, please use an email address you can read and a password you don’t use anywhere else, and keep it to yourself; you’re responsible for what happens under your account. Tell us at the address below if you think someone else has used it. Your Look Book is your own writing and stays yours; we keep it only so you can see it when you sign in, and we don’t publish or share it.',
+        p: ['You don’t need an account to use Fits Me Right. If you create one, please use an email address you can read and a password you don’t use anywhere else, and keep it to yourself; you’re responsible for what happens under your account. Tell us at the address below if you think someone else has used it. Your Look Book is your own writing and stays yours; we keep it (and your wishlist) only so you can see it when you sign in, and we don’t publish or share it.',
           'You can delete your account at any time from your account page. We may suspend or remove an account that is used to attack or overload the site. We try to keep your saved Look Book safe, but please keep your own copy of anything you can’t afford to lose.'],
       },
       {
