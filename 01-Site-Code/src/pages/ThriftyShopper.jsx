@@ -37,7 +37,7 @@ export default function ThriftyShopper() {
     <>
       <section className="mx-auto mt-6 grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-[#F5F0E7] px-4 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
         <div className="flex flex-col justify-center px-2 py-14 lg:px-10 lg:py-16">
-          <p className="text-[11px] font-black uppercase tracking-[.28em] text-gold-800">Real secondhand finds</p>
+          <p className="text-[11px] font-black uppercase tracking-[.28em] text-neutral-500">Real secondhand finds</p>
           <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Thrifty<br />Shopper.</h1>
           <p className="mt-6 max-w-xl leading-7 text-neutral-700">One-of-one vintage and resale pieces — real sellers, real prices, real photos. Every item is unique, so once it's gone, it's gone.</p>
           <div className="mt-8 flex flex-wrap gap-3">

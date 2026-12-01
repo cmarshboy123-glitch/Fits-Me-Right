@@ -15,8 +15,8 @@
   img { display: block; }
   button, a { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
-  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #D3A11E; outline-offset: 3px; }
-  ::selection { background: #D3A11E; color: white; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+  ::selection { background: #111; color: white; }
 }
 
 .clean-scroll { scrollbar-width: thin; scrollbar-color: #d4d4d4 transparent; }

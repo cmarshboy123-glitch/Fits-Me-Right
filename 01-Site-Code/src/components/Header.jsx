@@ -26,6 +26,11 @@ export default function Header() {
   // Any navigation closes every menu.
   useEffect(() => { setOpenMenu(''); setDrawerOpen(false); setMobileSearch(false) }, [location.pathname, location.search])
   useEffect(() => () => clearTimeout(closeTimer.current), [])
+  // Fetch the three menu photos once the page has settled, so a menu never opens on a blank panel.
+  useEffect(() => {
+    const timer = setTimeout(() => menus.forEach((menu) => { new Image().src = menu.feature.image }), 2000)
+    return () => clearTimeout(timer)
+  }, [])
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') { setOpenMenu(''); setDrawerOpen(false) } }
     window.addEventListener('keydown', onKey)
@@ -154,6 +159,7 @@ export default function Header() {
 function HeaderSearch({ className = '', autoFocus = false }) {
   const [query, setQuery] = useState('')
   const [products, setProducts] = useState([])
+  const [catalogReady, setCatalogReady] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
   const blurTimeout = useRef(null)
   const catalogRequested = useRef(false)
@@ -162,7 +168,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
   const requestCatalog = () => {
     if (catalogRequested.current) return
     catalogRequested.current = true
-    getRealProducts().then(setProducts)
+    getRealProducts().then((items) => { setProducts(items); setCatalogReady(true) }).catch(() => setCatalogReady(true))
   }
   useEffect(() => () => clearTimeout(blurTimeout.current), [])
 
@@ -211,7 +217,9 @@ function HeaderSearch({ className = '', autoFocus = false }) {
       </form>
       {showSuggestions && trimmedQuery.length > 0 && (
         <div id="header-search-suggestions" className="absolute right-0 top-[calc(100%+8px)] z-50 w-full min-w-[320px] border border-neutral-200 bg-white">
-          {suggestions.length > 0 ? (
+          {!catalogReady || (deferredQuery !== trimmedQuery && suggestions.length === 0) ? (
+            <p className="px-4 py-3 text-xs text-neutral-500" role="status">Searching every store…</p>
+          ) : suggestions.length > 0 ? (
             <ul>
               {suggestions.map((product) => (
                 <li key={product.id}>

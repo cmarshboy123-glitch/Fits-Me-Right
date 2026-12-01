@@ -14,6 +14,12 @@ import { parseShoppingIntent, productColorFamily, shoppingColors } from './searc
 
 const STOP = new Set(['a', 'an', 'the', 'with', 'and', 'or', 'of', 'in', 'on', 'for', 'to', 'that', 'has', 'have', 'is', 'are', 'very', 'slightly', 'similar'])
 
+// Words about when or why something is worn. Listings almost never say them, so they are kept out of scoring
+// (they still go into the copyable AI prompt) instead of marking every result as "can't confirm".
+const OCCASION_WORDS = new Set(['summer', 'winter', 'spring', 'autumn', 'fall', 'season', 'seasonal', 'holiday', 'vacation', 'beach', 'travel', 'party', 'wedding', 'office', 'work', 'weekend', 'everyday', 'daily', 'date', 'night', 'evening', 'event', 'occasion', 'something', 'looking', 'want', 'need', 'like', 'nice', 'pair', 'one'])
+// Materials named in the free text are scored as the material, the same as typing them in the Material box.
+const MATERIAL_WORDS = new Set(['linen', 'flax', 'silk', 'satin', 'wool', 'cashmere', 'merino', 'mohair', 'leather', 'suede', 'cotton', 'poplin', 'denim', 'tweed', 'boucle', 'velvet', 'corduroy', 'chiffon', 'lace', 'knit', 'jersey', 'crepe', 'organza', 'tulle', 'nylon', 'polyester', 'viscose', 'rayon', 'modal', 'fleece', 'sherpa'])
+
 const SYNONYMS = {
   cream: ['cream', 'ivory', 'ecru', 'vanilla', 'champagne', 'oatmeal', 'offwhite', 'bone'],
   ivory: ['ivory', 'cream', 'ecru', 'offwhite'],
@@ -47,6 +53,15 @@ const SYNONYMS = {
   boot: ['boot', 'boots', 'bootie'],
   heel: ['heel', 'heels', 'pump', 'stiletto'],
   handbag: ['handbag', 'bag', 'clutch', 'tote', 'purse', 'satchel', 'shoulder'],
+  // Everyday words for the same kind of item, so "trousers" finds a listing called "pant".
+  trouser: ['trouser', 'pant', 'slack', 'chino'],
+  pant: ['pant', 'trouser', 'slack', 'chino'],
+  slack: ['slack', 'trouser', 'pant'],
+  sneaker: ['sneaker', 'trainer'],
+  trainer: ['trainer', 'sneaker'],
+  sweater: ['sweater', 'jumper', 'pullover', 'knit'],
+  jumper: ['jumper', 'sweater', 'pullover'],
+  tee: ['tee', 't-shirt', 'tshirt'],
 }
 
 const stem = (word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word)
@@ -92,8 +107,11 @@ export function buildRequest(form) {
   const colorWords = form.color
     ? tokensOf(form.color).filter((token) => !STOP.has(token) && !['light', 'dark', 'pale', 'deep', 'soft'].includes(token))
     : tokensOf([form.description, form.item].filter(Boolean).join(' ')).filter((token) => familyAliases.has(token))
-  // Words from the free-text description that no other field claimed are treated as design details.
-  const leftover = intent.text ? intent.text : ''
+  // Words from the free-text description that no other field claimed: materials count as the material, words
+  // about the occasion are set aside, and the rest are treated as design details.
+  const leftoverTokens = tokensOf(intent.text || '').filter((token) => !STOP.has(token) && token.length > 1)
+  const textMaterials = leftoverTokens.filter((token) => MATERIAL_WORDS.has(token))
+  const leftover = leftoverTokens.filter((token) => !MATERIAL_WORDS.has(token) && !OCCASION_WORDS.has(token)).join(' ')
   return {
     category,
     itemWord: intent.categoryWord ? stem(norm(intent.categoryWord)) : '',
@@ -102,7 +120,7 @@ export function buildRequest(form) {
     colorLabel: form.color || (colorFamily ? shoppingColors.find((color) => color.value === colorFamily)?.label : '') || '',
     colorWords,
     brand: norm(form.brand).trim(),
-    material: phrasesOf(form.material),
+    material: [...phrasesOf(form.material), ...textMaterials.filter((token) => !norm(form.material).includes(token)).map((token) => [token])],
     fit: phrasesOf(form.fit),
     style: phrasesOf(form.style),
     details: phrasesOf([form.details, leftover].filter(Boolean).join(', ')),
@@ -229,5 +247,13 @@ export function rankProducts(products, request, limit = 12) {
     if (scored && scored.score >= 35) results.push(scored)
   }
   results.sort((a, b) => b.score - a.score || (b.product.verifiedAt || '').localeCompare(a.product.verifiedAt || '') || a.product.price - b.product.price)
-  return results.slice(0, limit).map((result) => ({ ...result, exact: result.score >= 95 && result.differences.length === 0 }))
+  // Stores often list one piece several times (one row per colour or size run). Show each store's piece once.
+  const seen = new Set()
+  const distinct = results.filter(({ product }) => {
+    const key = `${product.vendor}|${norm(product.name).trim()}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return distinct.slice(0, limit).map((result) => ({ ...result, exact: result.score >= 95 && result.differences.length === 0 }))
 }

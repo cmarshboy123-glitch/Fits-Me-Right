@@ -2,20 +2,28 @@ import { Heart, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid'
 import { useWishlist } from '../context/WishlistContext'
+import { isDollar } from '../utils/currency'
+
+const money = (amount) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 export default function Wishlist() {
   const { items, clear } = useWishlist()
+  // Like a basket total: the dollar prices shown on the cards (other currencies are left out, and it says so),
+  // and how many stores the pieces come from, since each is bought on its own store's site.
+  const dollarItems = items.filter((item) => isDollar(item))
+  const dollarTotal = dollarItems.reduce((sum, item) => sum + Number(item.price || 0), 0)
+  const storeCount = new Set(items.map((item) => item.vendor)).size
 
   return (
     <section className="mx-auto min-h-[70vh] max-w-[1440px] px-4 py-14 lg:px-8 lg:py-20">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-7">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-gold-700">Saved by you</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Saved by you</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Your wishlist.</h1>
           <p className="mt-4 max-w-xl leading-7 text-neutral-600">Everything you’ve hearted across the marketplace, kept in one place on this device.</p>
         </div>
         {items.length > 0 && (
-          <button onClick={clear} className="flex items-center gap-2 text-xs font-bold text-neutral-500 hover:text-black">
+          <button onClick={() => { if (window.confirm(`Remove all ${items.length} saved ${items.length === 1 ? 'item' : 'items'} from your wishlist?`)) clear() }} className="flex items-center gap-2 text-xs font-bold text-neutral-500 hover:text-black">
             <Trash2 size={15} /> CLEAR ALL
           </button>
         )}
@@ -23,7 +31,7 @@ export default function Wishlist() {
 
       {items.length > 0 ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-x-6 py-4"><p className="text-sm font-bold">{items.length} SAVED ITEM{items.length === 1 ? '' : 'S'}</p><Link to="/look-book" className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[.14em] underline underline-offset-[6px]">Put them together in your Look Book</Link></div>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 py-4"><p className="text-sm"><span className="font-bold">{items.length} SAVED ITEM{items.length === 1 ? '' : 'S'}</span><span className="text-neutral-600"> · {dollarItems.length === items.length ? '' : 'dollar items '}{money(dollarTotal)} at listed prices · from {storeCount} {storeCount === 1 ? 'store' : 'stores'}</span></p><Link to="/look-book" className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[.14em] underline underline-offset-[6px]">Put them together in your Look Book</Link></div>
           <ProductGrid products={items} />
         </>
       ) : (

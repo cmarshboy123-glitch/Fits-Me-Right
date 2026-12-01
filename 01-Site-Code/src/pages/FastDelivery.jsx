@@ -60,7 +60,7 @@ export default function FastDelivery() {
     <>
       <section className="mx-4 mt-6 overflow-hidden rounded-[2rem] bg-[#1C1711] text-white lg:mx-8">
         <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-12 lg:py-20">
-          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[.24em] text-gold-300"><Zap size={15} /> Need it fast</p>
+          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[.24em] text-neutral-300"><Zap size={15} /> Need it fast</p>
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight sm:text-6xl">Need it today? Here&rsquo;s the fastest way to get it.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">Tuxedo for tonight, a dress for tomorrow&rsquo;s interview. We don&rsquo;t deliver anything ourselves &mdash; we point you to the real same-day delivery and pickup options and tell you honestly what&rsquo;s possible.</p>
 
@@ -75,7 +75,7 @@ export default function FastDelivery() {
               <input id="fast-need" value={need} onChange={(event) => setNeed(event.target.value)} placeholder="tuxedo, black dress, dress shoes…" className="min-h-[54px] w-full bg-transparent text-base outline-none" />
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href={doorDashSearchUrl(query || 'clothing')} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-gold-400 px-6 text-xs font-black text-black transition hover:bg-gold-300">SEARCH DOORDASH{query ? ` FOR “${query.toUpperCase()}”` : ''} <ExternalLink size={14} /></a>
+              <a href={doorDashSearchUrl(query || 'clothing')} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-xs font-black text-black transition hover:bg-neutral-700">SEARCH DOORDASH{query ? ` FOR “${query.toUpperCase()}”` : ''} <ExternalLink size={14} /></a>
               <button type="submit" className="flex min-h-12 items-center gap-2 rounded-full border border-white/40 px-6 text-xs font-black transition hover:bg-white/10">SEE MATCHES FROM FAST-DELIVERY STORES <ArrowRight size={14} /></button>
             </div>
           </form>
@@ -83,7 +83,7 @@ export default function FastDelivery() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-16 lg:px-8">
-        <p className="text-xs font-black uppercase tracking-[.22em] text-gold-700">How soon?</p>
+        <p className="text-xs font-black uppercase tracking-[.22em] text-neutral-500">How soon?</p>
         <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">What&rsquo;s realistic for your deadline</h2>
         <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="When do you need it">
           {timeframes.map((item) => (
@@ -109,14 +109,14 @@ export default function FastDelivery() {
 
       <section className="border-y border-neutral-200 bg-white px-4 py-16 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
-          <p className="text-xs font-black uppercase tracking-[.22em] text-gold-700">Start with an occasion</p>
+          <p className="text-xs font-black uppercase tracking-[.22em] text-neutral-500">Start with an occasion</p>
           <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Shop what the fast stores carry</h2>
           <p className="mt-3 max-w-2xl text-neutral-600">These searches only show items from stores that offer same-day delivery. If none match, you can search DoorDash directly for what&rsquo;s near you.</p>
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {occasions.map(([label, search]) => (
               <Link key={label} to={`/shop?q=${encodeURIComponent(search)}`} className="flex min-h-28 flex-col justify-between rounded-2xl border border-neutral-200 bg-[#FAF9F6] p-4 transition hover:border-black">
                 <span className="font-bold leading-snug">{label}</span>
-                <span className="mt-4 flex items-center gap-1 text-[11px] font-black text-gold-800">SHOP <ArrowRight size={13} /></span>
+                <span className="mt-4 flex items-center gap-1 text-[11px] font-black text-neutral-500">SHOP <ArrowRight size={13} /></span>
               </Link>
             ))}
           </div>
@@ -124,17 +124,17 @@ export default function FastDelivery() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-16 lg:px-8">
-        <p className="text-xs font-black uppercase tracking-[.22em] text-gold-700">Same-day delivery</p>
+        <p className="text-xs font-black uppercase tracking-[.22em] text-neutral-500">Same-day delivery</p>
         <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Stores that deliver through DoorDash</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Object.entries(fastDeliveryRetailers).map(([retailer, info]) => (
             <article key={retailer} className="flex flex-col rounded-2xl border border-neutral-200 bg-white p-6">
-              <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.18em] text-gold-800"><Store size={13} /> {info.provider}</p>
+              <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.18em] text-neutral-500"><Store size={13} /> {info.provider}</p>
               <h3 className="mt-3 text-2xl font-black">{retailer}</h3>
               <p className="mt-2 text-sm text-neutral-600">{info.coverage}, {info.speed}.</p>
               <p className="mt-1 text-xs text-neutral-400">On DoorDash since {info.since}</p>
               <div className="mt-6 flex flex-1 flex-col justify-end gap-2">
-                {storeCounts?.[retailer] > 0 && <Link to={`/shop?store=${encodeURIComponent(retailer)}`} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-black px-4 text-xs font-black text-white transition hover:bg-gold-700">BROWSE {retailer.toUpperCase()} <ArrowRight size={13} /></Link>}
+                {storeCounts?.[retailer] > 0 && <Link to={`/shop?store=${encodeURIComponent(retailer)}`} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-black px-4 text-xs font-black text-white transition hover:bg-neutral-700">BROWSE {retailer.toUpperCase()} <ArrowRight size={13} /></Link>}
                 <a href={doorDashSearchUrl(retailer)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-neutral-300 px-4 text-xs font-black transition hover:border-black">ORDER ON DOORDASH <ExternalLink size={13} /></a>
               </div>
             </article>

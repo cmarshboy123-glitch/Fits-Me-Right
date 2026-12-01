@@ -278,6 +278,10 @@ export default function Shop() {
       {/* Title and a short line, centered, like a boutique's collection page. */}
       <h1 className="text-center font-serif text-3xl italic sm:text-4xl">{pageTitle}</h1>
       <p className="mx-auto mt-3 max-w-xl text-center text-[13px] leading-6 text-neutral-600">{pageIntro}</p>
+      {/* A search for tuxedos also finds tuxedo shirts, trousers and dresses; point to the full suits too. */}
+      {collection !== 'tuxedos' && /\btux/i.test(deferredQuery) && (
+        <p className="mt-2 text-center"><button type="button" onClick={() => { setQuery(''); update({ q: '', collection: 'tuxedos', gender: '', category: '' }) }} className="min-h-11 text-[11px] uppercase tracking-[.16em] underline underline-offset-[6px]">See our hand-checked men&rsquo;s tuxedos</button></p>
+      )}
       {collection === 'tuxedos' && <p className="mt-2 text-center"><button type="button" onClick={() => update({ collection: '' })} className="min-h-10 text-[11px] uppercase tracking-[.16em] underline underline-offset-4">Show everything instead</button></p>}
       {search?.correctedQuery && <p className="mt-2 text-center text-[13px] text-neutral-600">Showing results for <span className="text-black">“{search.correctedQuery}”</span></p>}
 
@@ -338,6 +342,13 @@ export default function Shop() {
           {visibleChips.map(([label, key]) => <button key={key} type="button" onClick={() => update({ [key]: '' })} aria-label={`Remove filter: ${label}`} className="flex min-h-9 items-center gap-1.5 border border-neutral-300 px-3 text-[11px] uppercase tracking-[.1em] transition hover:border-neutral-900">{label} <X size={12} strokeWidth={1.5} /></button>)}
           <button type="button" onClick={clearAll} className="min-h-9 px-2 text-[11px] uppercase tracking-[.14em] underline underline-offset-4">Clear all</button>
         </div>
+      )}
+      {/* Body types other than petite, tall and plus can't narrow store listings, so say so instead of implying it. */}
+      {bodyType && !BODY_SIGNALS[bodyType] && (
+        <p className="mt-3 text-[12px] leading-5 text-neutral-500">
+          Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results.{' '}
+          <Link to={`/fit-guide?gender=${gender === 'Men' ? 'Men' : 'Women'}`} className="underline underline-offset-4">Styling tips for {bodyType.toLowerCase()} shapes</Link>
+        </p>
       )}
 
       <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
