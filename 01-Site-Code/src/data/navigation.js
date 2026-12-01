@@ -48,7 +48,6 @@ export const menus = [
       ['Clothing', [
         ['View all', shop({ gender: 'Men' })],
         ...['Tops', 'Knitwear', 'Pants', 'Jeans', 'Shorts', 'Outerwear', 'Suits'].map((category) => [categoryLabel(category), shop({ gender: 'Men', category })]),
-        ['Tuxedos', shop({ collection: 'tuxedos' })],
       ]],
       ['Shoes & accessories', [
         ['Shoes', shop({ gender: 'Men', category: 'Shoes' })],
@@ -57,6 +56,7 @@ export const menus = [
         ['Cobbler Corner', '/cobbler-corner'],
       ]],
       ['Collections', [
+        ['Tuxedos', shop({ collection: 'tuxedos' })],
         ['Sportswear', shop({ gender: 'Men', collection: 'sportswear' })],
         ['On a budget', shop({ gender: 'Men', priceTier: 'budget' })],
         ['Thrift & vintage', '/thrifty-shopper'],
