@@ -32,7 +32,6 @@ const stores = [
   { name: 'Stüssy', base: 'https://www.stussy.com' },
   { name: 'Princess Polly', base: 'https://us.princesspolly.com', fallback: 'Women' },
   { name: 'Kith', base: 'https://kith.com' },
-  { name: 'Alo Yoga', base: 'https://www.aloyoga.com' },
   { name: 'Outdoor Voices', base: 'https://www.outdoorvoices.com' },
   { name: 'Taylor Stitch', base: 'https://www.taylorstitch.com', fallback: 'Men' },
   { name: 'Faherty', base: 'https://fahertybrand.com' },
@@ -140,10 +139,6 @@ function genderOf(store, product, tags) {
   const type = String(product.product_type || '')
   const has = (pattern) => tags.some((tag) => pattern.test(tag))
   switch (store.name) {
-    case 'Alo Yoga':
-      if (/^women/i.test(type) || has(/^master-woman-all$/i)) return 'Women'
-      if (/^men/i.test(type) || has(/^master-man-all$/i)) return 'Men'
-      return ''
     case 'Culture Kings':
       if (has(/^gender-mens$/i)) return 'Men'
       if (has(/^gender-womens$/i)) return 'Women'
