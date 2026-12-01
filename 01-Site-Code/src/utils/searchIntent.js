@@ -555,7 +555,7 @@ export function searchCatalog(products, rawQuery) {
   return core
 }
 
-// Store and brand names of two or more words ("White Fox", "Rowing Blazers", "Alo Yoga") that real shoppers type whole.
+// Store and brand names of two or more words ("White Fox", "Rowing Blazers", "Beyond Yoga") that real shoppers type whole.
 // Read word by word, "white fox" is the color white and "blazers" is a garment, which filters the store's own pieces
 // out. So a name found whole in the query is kept as one unit and its words are not read as colors or categories.
 const brandNameCache = new WeakMap()
