@@ -79,7 +79,7 @@ function Settings() {
   if (!settingsOpen) return null
 
   const rows = [
-    ['Strictly necessary', 'Keeps your wishlist, Look Book and saved style profiles on this device, and remembers this choice. Always on, and never sent to us.', true, true, () => {}, 'cookie-necessary'],
+    ['Strictly necessary', 'Keeps your wishlist, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
     ['Analytics', 'Would count visits so we can see what to improve. None is in use today. If we add it, it stays off unless you turn it on here.', analytics, false, setAnalytics, 'cookie-analytics'],
     ['Advertising and affiliate', 'Would let store and affiliate partners recognise that you came from us. None is in use today. If we add it, it stays off unless you turn it on here.', marketing, false, setMarketing, 'cookie-marketing'],
   ]

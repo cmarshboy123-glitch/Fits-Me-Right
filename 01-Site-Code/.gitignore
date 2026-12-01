@@ -3,3 +3,6 @@ dist
 
 # Synced from ../02-Public-Assets by scripts/copy-assets.mjs (postinstall/prebuild)
 public/assets
+
+# Local-only settings (for example VITE_API_BASE=http://localhost:3001 to test accounts against a local API)
+*.local

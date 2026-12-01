@@ -3,6 +3,8 @@ import cors from 'cors'
 import compression from 'compression'
 import { productsRouter } from './routes/products.js'
 import { liveSearchRouter } from './routes/liveSearch.js'
+import { createAuthRouter } from './routes/auth.js'
+import { accountRouter } from './routes/account.js'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -15,15 +17,31 @@ app.use(cors({
     if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true)
     callback(new Error(`Origin ${origin} is not allowed.`))
   },
+  // The site sends the sign-in token in this header (no cookies).
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
 }))
+
+// Heroku sits behind a proxy; this makes req.ip the visitor's address, which the sign-in rate limit uses.
+app.set('trust proxy', 1)
 
 // The full catalog is several MB of JSON; gzip cuts it by roughly 90%.
 app.use(compression())
-app.use(express.json())
+// Account routes set their own larger limit where needed (the Look Book), so skip the default parser there.
+app.use((req, res, next) => (req.path === '/api/account/lookbook' ? next() : express.json()(req, res, next)))
 
 app.get('/health', (req, res) => res.json({ ok: true }))
 app.use('/api/products', productsRouter)
 app.use('/api/search/live', liveSearchRouter)
+app.use('/api/auth', createAuthRouter({ allowedOrigins }))
+app.use('/api/account', accountRouter)
+
+// Unexpected errors: log them here, but never send details (or anything from the request) back.
+app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars
+  if (error?.type === 'entity.too.large') return res.status(413).json({ error: 'That is too much to save at once.' })
+  if (error?.type === 'entity.parse.failed') return res.status(400).json({ error: 'That request couldn’t be read.' })
+  console.error(error)
+  res.status(500).json({ error: 'Something went wrong on our side. Please try again.' })
+})
 
 app.listen(port, () => {
   console.log(`Fits Me Right API listening on port ${port}`)

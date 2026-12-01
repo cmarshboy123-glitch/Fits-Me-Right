@@ -16,6 +16,10 @@ const Wishlist = lazy(() => import('./pages/Wishlist'))
 const Profiles = lazy(() => import('./pages/Profiles'))
 const LookBook = lazy(() => import('./pages/LookBook'))
 const Match = lazy(() => import('./pages/Match'))
+const SignIn = lazy(() => import('./pages/SignIn'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Account = lazy(() => import('./pages/Account'))
 const About = lazy(() => import('./pages/About'))
 const Help = lazy(() => import('./pages/Help'))
 const Contact = lazy(() => import('./pages/Contact'))
@@ -45,6 +49,11 @@ export default function App() {
         <Route path="profiles" element={<Profiles />} />
         <Route path="look-book" element={<LookBook />} />
         <Route path="match" element={<Match />} />
+        <Route path="sign-in" element={<SignIn mode="sign-in" />} />
+        <Route path="sign-up" element={<SignIn mode="sign-up" />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="account" element={<Account />} />
         <Route path="about" element={<About />} />
         <Route path="help" element={<Help />} />
         <Route path="contact" element={<Contact />} />

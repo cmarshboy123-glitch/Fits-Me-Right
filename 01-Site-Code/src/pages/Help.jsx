@@ -48,11 +48,17 @@ const groups = [
     items: [
       {
         q: 'Do I need an account?',
-        a: 'No. Wishlist items, your Look Book and saved style profiles are stored in your browser on this device — there’s no sign-up, login, or password.',
+        a: 'No. Everything works without one: your wishlist, Look Book and saved style profiles are stored in your browser on this device. An account is optional. If you create one (an email address and a password), your Look Book is also kept on your account, so it shows up on any device you sign in on.',
+        link: ['/sign-up', 'Create an account'],
+      },
+      {
+        q: 'I’ve forgotten my password. How do I get back in?',
+        a: 'On the sign-in page, choose “Forgotten your password?” and enter the email address you signed up with. We’ll email you a link to choose a new one. The link works once and expires after an hour, and using it signs you out on every other device. We can’t see or send you your old password, because we never store it.',
+        link: ['/forgot-password', 'Reset your password'],
       },
       {
         q: 'What is the Look Book?',
-        a: 'A place to pull items you’ve saved into named looks, like “cousin’s wedding”, and keep your own notes on each piece: the size you chose, how it fits, and how it looks on you. Like the wishlist, it is saved only in this browser. We never see it, and clearing your browser data or switching devices clears it.',
+        a: 'Your own style record, in three parts. Looks: pull items you’ve saved into named outfits, like “cousin’s wedding”, with notes on the size you chose, how it fits and how it looks on you. Purchases: keep a list of what you’ve bought (anywhere), with what you paid, the size and how it worked out. Styling advice: save tips worth remembering, from a stylist, a friend or yourself, and tie them to a piece you own. Signed out, it is saved only in this browser; signed in, it is also kept on your account.',
         link: ['/look-book', 'Open your Look Book'],
       },
       {

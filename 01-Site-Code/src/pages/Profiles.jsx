@@ -13,7 +13,7 @@ export default function Profiles() {
     <section className="mx-auto min-h-[70vh] max-w-4xl px-4 py-14 lg:px-8 lg:py-20">
       <p className="text-xs font-bold uppercase tracking-widest text-gold-700">Your account</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Style profiles.</h1>
-      <p className="mt-4 max-w-xl leading-7 text-neutral-600">Fits Me Right doesn’t need a password — profiles you save during a style edit live here, on this device, ready to reuse.</p>
+      <p className="mt-4 max-w-xl leading-7 text-neutral-600">Profiles you save during a style edit live here, on this device, ready to reuse. No account needed.</p>
 
       {profiles.length > 0 ? (
         <div className="mt-10 grid gap-3">

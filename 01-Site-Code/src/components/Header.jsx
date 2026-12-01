@@ -2,6 +2,7 @@ import { ChevronDown, Heart, Menu, Search, UserRound, X } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
+import { useAuth } from '../context/AuthContext'
 import { getRealProducts } from '../services/catalogService'
 import { searchCatalog } from '../utils/searchIntent'
 import { retailerSearchUrl, webSearchDestinations } from '../utils/retailers'
@@ -11,7 +12,7 @@ import { menus } from '../data/navigation'
 import BrandMark from './BrandMark'
 
 // Boutique header: a thin announcement line, then three menus on the left (each opening a panel of small-caps
-// columns and one photo), the logo in the middle, and search, wishlist and profiles on the right.
+// columns and one photo), the logo in the middle, and search, wishlist and account on the right.
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState('')
@@ -20,6 +21,7 @@ export default function Header() {
   const closeTimer = useRef(null)
   const location = useLocation()
   const { count: wishlistCount } = useWishlist()
+  const { user } = useAuth()
 
   // Any navigation closes every menu.
   useEffect(() => { setOpenMenu(''); setDrawerOpen(false); setMobileSearch(false) }, [location.pathname, location.search])
@@ -71,7 +73,12 @@ export default function Header() {
                 {wishlistCount > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center bg-neutral-950 px-1 text-[9px] font-semibold text-white">{wishlistCount > 9 ? '9+' : wishlistCount}</span>}
               </span>
             </Link>
-            <Link to="/profiles" aria-label="Your style profiles" className="hidden h-11 w-11 place-items-center text-neutral-800 sm:grid"><UserRound size={20} strokeWidth={1.5} /></Link>
+            <Link to={user ? '/account' : '/sign-in'} aria-label={user ? 'Your account' : 'Sign in or create an account'} title={user ? 'Your account' : 'Sign in'} className="hidden h-11 w-11 place-items-center text-neutral-800 sm:grid">
+              <span className="relative block">
+                <UserRound size={20} strokeWidth={1.5} />
+                {user && <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-neutral-950 ring-2 ring-white" aria-hidden="true" />}
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -128,6 +135,7 @@ export default function Header() {
             </div>
           ))}
           <div className="mt-4 grid grid-cols-2 text-[13px] text-neutral-600">
+            <Link className="col-span-2 py-3 font-medium text-neutral-900" to={user ? '/account' : '/sign-in'}>{user ? 'Your account' : 'Sign in / Create account'}</Link>
             <Link className="py-3" to="/wishlist">Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ''}</Link>
             <Link className="py-3" to="/look-book">Look Book</Link>
             <Link className="py-3" to="/profiles">Style profiles</Link>
