@@ -1,115 +1,147 @@
-const womenFigures = {
-  Straight: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M44 38 Q45 54 48 65 L42 108 H78 L72 65 Q75 54 76 38 Q68 34 60 34 Q52 34 44 38 Z',
-    arms: 'M44 40 Q34 62 35 91 M76 40 Q86 62 85 91', legs: 'M51 108 Q50 127 49 149 M69 108 Q70 127 71 149',
-    details: 'M48 65 H72 M52 38 Q60 44 68 38', dress: true,
-  },
-  Curvy: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M42 38 Q45 54 51 64 Q48 72 42 80 L34 108 H86 L78 80 Q72 72 69 64 Q75 54 78 38 Q69 34 60 34 Q51 34 42 38 Z',
-    arms: 'M42 40 Q30 63 33 92 M78 40 Q90 63 87 92', legs: 'M50 108 Q48 128 47 149 M70 108 Q72 128 73 149',
-    details: 'M51 64 Q60 69 69 64 M51 38 Q60 45 69 38', dress: true,
-  },
-  Athletic: {
-    head: [60, 17, 8], neck: 'M60 25 V35',
-    torso: 'M36 38 Q41 53 47 63 L49 68 L43 108 H77 L71 68 L73 63 Q79 53 84 38 Q72 33 60 33 Q48 33 36 38 Z',
-    arms: 'M37 40 Q25 61 30 91 M83 40 Q95 61 90 91', legs: 'M51 108 Q48 128 47 149 M69 108 Q72 128 73 149',
-    details: 'M49 68 H71 M51 38 Q60 44 69 38', dress: true, abs: true,
-  },
-  Petite: {
-    head: [60, 29, 7], neck: 'M60 36 V45',
-    torso: 'M47 47 Q47 61 50 70 L44 105 H76 L70 70 Q73 61 73 47 Q66 43 60 43 Q54 43 47 47 Z',
-    arms: 'M47 49 Q39 69 40 92 M73 49 Q81 69 80 92', legs: 'M52 105 Q51 119 50 136 M68 105 Q69 119 70 136',
-    details: 'M50 70 H70 M53 47 Q60 52 67 47', dress: true,
-  },
-  Tall: {
-    head: [60, 11, 7], neck: 'M60 18 V31',
-    torso: 'M45 33 Q45 54 48 68 L40 113 H80 L72 68 Q75 54 75 33 Q68 29 60 29 Q52 29 45 33 Z',
-    arms: 'M45 35 Q34 64 35 100 M75 35 Q86 64 85 100', legs: 'M50 113 Q48 134 47 155 M70 113 Q72 134 73 155',
-    details: 'M48 68 H72 M52 33 Q60 39 68 33', dress: true,
-  },
-  Plus: {
-    head: [60, 16, 9], neck: 'M60 25 V36',
-    torso: 'M39 39 Q34 56 42 69 Q39 80 30 110 H90 Q81 80 78 69 Q86 56 81 39 Q70 34 60 34 Q50 34 39 39 Z',
-    arms: 'M39 42 Q25 65 30 96 M81 42 Q95 65 90 96', legs: 'M49 110 Q46 130 45 149 M71 110 Q74 130 75 149',
-    details: 'M42 69 Q60 75 78 69 M50 39 Q60 46 70 39', dress: true,
-  },
+import { useId } from 'react'
+
+// Front-view body silhouettes for the Style Edit's body type step.
+// Each figure is drawn from a few real proportions instead of hand-placed lines: overall height (figures share
+// one floor, so Petite, Short, Tall and Big & Tall really are shorter or taller), and half-widths at the neck,
+// shoulders, bust or chest, waist, hips, thighs, knees, calves and ankles. A head is about 1/7.5 of height,
+// as in a fashion croquis. They are starting points, not measurements of anyone.
+
+const FLOOR = 196
+const CX = 60
+
+// Where each landmark sits, as a share of height from the top of the head.
+const LEVELS = {
+  Women: { chin: 0.125, neck: 0.155, trap: 0.172, shoulder: 0.19, underarm: 0.245, bust: 0.285, waist: 0.385, highHip: 0.45, hip: 0.51, crotch: 0.525, thigh: 0.6, knee: 0.73, calf: 0.81, ankle: 0.955 },
+  Men: { chin: 0.125, neck: 0.158, trap: 0.172, shoulder: 0.19, underarm: 0.245, bust: 0.275, waist: 0.4, highHip: 0.46, hip: 0.505, crotch: 0.52, thigh: 0.6, knee: 0.73, calf: 0.81, ankle: 0.955 },
 }
 
-const figures = {
-  Straight: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M43 38 Q42 60 44 88 L47 96 H73 L76 88 Q78 60 77 38 Q69 34 60 34 Q51 34 43 38 Z',
-    arms: 'M43 40 Q35 61 34 89 M77 40 Q85 61 86 89', legs: 'M49 96 Q48 119 47 148 M71 96 Q72 119 73 148',
-  },
-  Curvy: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M42 38 Q44 55 50 66 Q45 78 38 91 Q47 98 60 98 Q73 98 82 91 Q75 78 70 66 Q76 55 78 38 Q69 34 60 34 Q51 34 42 38 Z',
-    arms: 'M42 40 Q31 62 33 91 M78 40 Q89 62 87 91', legs: 'M49 98 Q47 120 46 148 M71 98 Q73 120 74 148',
-  },
-  Athletic: {
-    head: [60, 17, 8], neck: 'M60 25 V35',
-    torso: 'M36 38 Q40 54 46 64 L48 92 Q54 96 60 96 Q66 96 72 92 L74 64 Q80 54 84 38 Q72 33 60 33 Q48 33 36 38 Z',
-    arms: 'M37 40 Q25 61 30 91 M83 40 Q95 61 90 91', legs: 'M49 96 Q46 120 45 148 M71 96 Q74 120 75 148', abs: true,
-  },
-  Petite: {
-    head: [60, 29, 7], neck: 'M60 36 V45',
-    torso: 'M47 47 Q45 64 47 85 L49 94 H71 L73 85 Q75 64 73 47 Q66 43 60 43 Q54 43 47 47 Z',
-    arms: 'M47 49 Q40 67 40 91 M73 49 Q80 67 80 91', legs: 'M51 94 Q50 112 49 135 M69 94 Q70 112 71 135',
-  },
-  Tall: {
-    head: [60, 11, 7], neck: 'M60 18 V31',
-    torso: 'M45 33 Q42 57 46 89 L48 98 H72 L74 89 Q78 57 75 33 Q68 29 60 29 Q52 29 45 33 Z',
-    arms: 'M45 35 Q35 62 35 98 M75 35 Q85 62 85 98', legs: 'M49 98 Q47 124 46 154 M71 98 Q73 124 74 154',
-  },
-  Plus: {
-    head: [60, 16, 9], neck: 'M60 25 V36',
-    torso: 'M39 39 Q31 60 36 79 Q33 92 42 99 Q50 104 60 104 Q70 104 78 99 Q87 92 84 79 Q89 60 81 39 Q70 34 60 34 Q50 34 39 39 Z',
-    arms: 'M39 42 Q25 64 30 96 M81 42 Q95 64 90 96', legs: 'M47 103 Q44 124 44 148 M73 103 Q76 124 76 148',
-  },
-  Slim: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M47 38 Q45 61 48 88 L50 96 H70 L72 88 Q75 61 73 38 Q67 35 60 35 Q53 35 47 38 Z',
-    arms: 'M47 40 Q40 64 40 92 M73 40 Q80 64 80 92', legs: 'M51 96 Q50 121 49 149 M69 96 Q70 121 71 149',
-  },
-  Balanced: {
-    head: [60, 17, 8], neck: 'M60 25 V36',
-    torso: 'M42 38 Q41 61 44 88 L47 96 H73 L76 88 Q79 61 78 38 Q69 34 60 34 Q51 34 42 38 Z',
-    arms: 'M42 40 Q33 64 35 92 M78 40 Q87 64 85 92', legs: 'M49 96 Q48 121 47 149 M71 96 Q72 121 73 149',
-  },
-  Broad: {
-    head: [60, 17, 8], neck: 'M60 25 V35',
-    torso: 'M33 38 Q38 55 43 66 L46 94 Q53 97 60 97 Q67 97 74 94 L77 66 Q82 55 87 38 Q74 33 60 33 Q46 33 33 38 Z',
-    arms: 'M34 40 Q21 63 28 93 M86 40 Q99 63 92 93', legs: 'M48 97 Q46 121 45 149 M72 97 Q74 121 75 149',
-  },
-  'Big & Tall': {
-    head: [60, 10, 9], neck: 'M60 19 V31',
-    torso: 'M37 33 Q29 56 34 78 Q32 94 41 103 Q49 108 60 108 Q71 108 79 103 Q88 94 86 78 Q91 56 83 33 Q72 28 60 28 Q48 28 37 33 Z',
-    arms: 'M37 36 Q22 65 28 105 M83 36 Q98 65 92 105', legs: 'M46 107 Q42 130 42 155 M74 107 Q78 130 78 155',
-  },
-  Short: {
-    head: [60, 31, 8], neck: 'M60 39 V48',
-    torso: 'M42 50 Q40 67 44 87 L47 96 H73 L76 87 Q80 67 78 50 Q69 46 60 46 Q51 46 42 50 Z',
-    arms: 'M42 52 Q34 70 36 94 M78 52 Q86 70 84 94', legs: 'M49 96 Q48 112 47 133 M71 96 Q72 112 73 133',
-  },
+// h: height; neck, shoulder, bust, waist, hip, thigh, knee, calf, ankle: half-widths; arm: upper-arm half-width.
+const women = {
+  Straight: { h: 176, neck: 4.2, shoulder: 16, bust: 14.2, waist: 12.8, hip: 14.8, thigh: 13.2, knee: 9.6, calf: 9.4, ankle: 6.4, arm: 3.4 },
+  Curvy: { h: 176, neck: 4.2, shoulder: 16.2, bust: 16.4, waist: 10.4, hip: 17.6, thigh: 15.4, knee: 10.2, calf: 9.8, ankle: 6.4, arm: 3.6 },
+  Athletic: { h: 178, neck: 4.6, shoulder: 18.4, bust: 15.2, waist: 12.2, hip: 14.4, thigh: 13.6, knee: 9.8, calf: 10.2, ankle: 6.6, arm: 3.9 },
+  Petite: { h: 150, neck: 3.8, shoulder: 14.2, bust: 13, waist: 10, hip: 14, thigh: 12.4, knee: 8.8, calf: 8.6, ankle: 5.8, arm: 3.1 },
+  Tall: { h: 192, neck: 4.3, shoulder: 16.4, bust: 14.6, waist: 11.2, hip: 15.6, thigh: 13.8, knee: 9.8, calf: 9.6, ankle: 6.4, arm: 3.5 },
+  Plus: { h: 174, neck: 5.4, shoulder: 19, bust: 20.4, waist: 18, hip: 22, thigh: 20.8, knee: 13.8, calf: 12.6, ankle: 7.6, arm: 5.2 },
+}
+
+const men = {
+  Slim: { h: 182, neck: 4.6, shoulder: 17.4, bust: 14.4, waist: 12, hip: 13.6, thigh: 12.6, knee: 9.4, calf: 9.2, ankle: 6.4, arm: 3.5 },
+  Balanced: { h: 182, neck: 5, shoulder: 19.4, bust: 16.6, waist: 14, hip: 15, thigh: 14, knee: 10.2, calf: 10, ankle: 6.8, arm: 4.1 },
+  Athletic: { h: 184, neck: 5.6, shoulder: 22.4, bust: 19, waist: 13.6, hip: 14.6, thigh: 14.6, knee: 10.4, calf: 10.8, ankle: 7, arm: 5 },
+  Broad: { h: 182, neck: 6, shoulder: 23, bust: 21, waist: 17.6, hip: 17, thigh: 16, knee: 11.2, calf: 11, ankle: 7.4, arm: 5.4 },
+  'Big & Tall': { h: 194, neck: 6.2, shoulder: 22.6, bust: 22.4, waist: 21.6, hip: 21, thigh: 19.2, knee: 13.2, calf: 12.4, ankle: 7.8, arm: 5.8 },
+  Short: { h: 158, neck: 4.8, shoulder: 17.8, bust: 15.6, waist: 13.4, hip: 14.4, thigh: 13.4, knee: 9.8, calf: 9.6, ankle: 6.4, arm: 3.9 },
+}
+// The shop's men's list says "Regular" in one place; it is the same proportion as Balanced.
+men.Regular = men.Balanced
+
+const fmt = (n) => Math.round(n * 10) / 10
+
+// A smooth curve through points (Catmull-Rom turned into cubic Béziers), starting from the first point.
+function through(points) {
+  let d = ''
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i - 1] || points[i]
+    const p1 = points[i]
+    const p2 = points[i + 1]
+    const p3 = points[i + 2] || p2
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C${fmt(c1[0])} ${fmt(c1[1])} ${fmt(c2[0])} ${fmt(c2[1])} ${fmt(p2[0])} ${fmt(p2[1])}`
+  }
+  return d
+}
+
+function figurePaths(f, levels) {
+  const top = FLOOR - f.h
+  const y = (share) => top + share * f.h
+  const L = levels
+  const headH = f.h / 7.5
+
+  // One side of the body, from the neck down the outside to the foot, then up the inside of the leg.
+  const outer = (side) => [
+    [CX + side * f.neck, y(L.chin + 0.01)],
+    [CX + side * f.neck, y(L.neck)],
+    [CX + side * (f.neck + (f.shoulder - f.neck) * 0.55), y(L.trap)],
+    [CX + side * f.shoulder, y(L.shoulder + 0.012)],
+    [CX + side * (f.shoulder - f.arm * 0.9), y(L.underarm)],
+    [CX + side * f.bust, y(L.bust)],
+    [CX + side * f.waist, y(L.waist)],
+    [CX + side * (f.waist + (f.hip - f.waist) * 0.7), y(L.highHip)],
+    [CX + side * f.hip, y(L.hip)],
+    [CX + side * f.thigh, y(L.thigh)],
+    [CX + side * f.knee, y(L.knee)],
+    [CX + side * f.calf, y(L.calf)],
+    [CX + side * f.ankle, y(L.ankle)],
+    [CX + side * (f.ankle + 1.2), y(0.995)],
+  ]
+  const legGap = Math.max(1, (f.hip - f.thigh) * 0.6 + 0.8)
+  const inner = (side) => [
+    [CX + side * 2.2, y(0.995)],
+    [CX + side * 2.4, y(L.ankle)],
+    [CX + side * (legGap + 1.2), y(L.calf)],
+    [CX + side * legGap, y(L.knee)],
+    [CX + side * Math.max(0.6, legGap - 1), y(L.thigh)],
+    [CX, y(L.crotch)],
+  ]
+
+  const left = outer(-1)
+  const right = outer(1).reverse()
+  const leftInner = inner(-1)
+  const rightInner = inner(1).reverse()
+  const body = `M${fmt(left[0][0])} ${fmt(left[0][1])}${through(left)} L${fmt(leftInner[0][0])} ${fmt(leftInner[0][1])}${through(leftInner)}${through(rightInner)} L${fmt(right[0][0])} ${fmt(right[0][1])}${through(right)} Z`
+
+  // Arms hang just clear of the widest point of the torso and hips, tapering to the wrist, with a simple hand.
+  const arm = (side) => {
+    const widest = Math.max(f.hip, f.waist + 1, f.bust - 1)
+    const wristX = Math.max(widest + f.arm * 0.7 + 1.4, f.shoulder + 0.5)
+    const elbowX = (f.shoulder + wristX) / 2 + 1
+    const yTop = y(L.shoulder + 0.008)
+    const yElbow = y(0.375)
+    const yWrist = y(0.5)
+    const yHand = y(0.575)
+    const wrist = Math.max(1.8, f.arm * 0.5)
+    const pts = [
+      [CX + side * (f.shoulder - f.arm * 0.4), yTop - 0.8],
+      [CX + side * (f.shoulder + f.arm * 0.55), yTop + 4],
+      [CX + side * (elbowX + f.arm * 0.85), yElbow],
+      [CX + side * (wristX + wrist), yWrist],
+      [CX + side * (wristX + wrist * 0.8), yHand - 2],
+      [CX + side * (wristX - 0.2), yHand],
+      [CX + side * (wristX - wrist * 1.1), yHand - 2.5],
+      [CX + side * (wristX - wrist), yWrist],
+      [CX + side * (elbowX - f.arm * 0.85), yElbow],
+      [CX + side * (f.shoulder - f.arm * 1.6), y(L.underarm + 0.01)],
+    ]
+    return `M${fmt(pts[0][0])} ${fmt(pts[0][1])}${through([...pts, pts[0]])} Z`
+  }
+
+  const head = { cx: CX, cy: top + headH / 2, rx: headH * 0.36, ry: headH / 2 }
+  return { body, arms: [arm(-1), arm(1)], head }
 }
 
 export default function BodyShape({ type, gender }) {
   const isWomen = gender === 'Women'
-  const figure = (isWomen ? womenFigures[type] : figures[type]) ?? figures.Balanced
-  const [cx, cy, radius] = figure.head
+  const set = isWomen ? women : men
+  const figure = set[type] ?? (isWomen ? women.Straight : men.Balanced)
+  const { body, arms, head } = figurePaths(figure, LEVELS[isWomen ? 'Women' : 'Men'])
+  // The arms hang in front of the body: the mask hides the body's outline wherever an arm covers it.
+  const maskId = `arms-${useId().replace(/:/g, '')}`
 
   return (
-    <svg viewBox="0 0 120 160" className="h-32 w-24" role="img" aria-label={`${type} ${isWomen ? 'dress and body proportion' : 'body proportion'} illustration`}>
-      <g fill="none" stroke="currentColor" strokeWidth="3.25" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx={cx} cy={cy} r={radius} />
-        <path d={figure.neck} />
-        <path d={figure.torso} fill="currentColor" fillOpacity="0.06" />
-        {figure.details && <path d={figure.details} strokeWidth="2" />}
-        <path d={figure.arms} />
-        <path d={figure.legs} />
-        {figure.abs && <g strokeWidth="2"><path d="M60 53 V82" /><path d="M52 59 H68 M51 68 H69 M51 77 H69" /></g>}
+    <svg viewBox="0 0 120 200" className="h-44 w-[6.6rem]" role="img" aria-label={`${type} body proportion illustration${isWomen ? '' : ' (men)'}`}>
+      <line x1="14" x2="106" y1={FLOOR + 0.5} y2={FLOOR + 0.5} stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" />
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="200">
+          <rect width="120" height="200" fill="white" />
+          {arms.map((d) => <path key={d} d={d} fill="black" stroke="black" strokeWidth="0.6" />)}
+        </mask>
+      </defs>
+      <g fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d={body} mask={`url(#${maskId})`} />
+        {arms.map((d) => <path key={d} d={d} />)}
+        <ellipse cx={head.cx} cy={head.cy} rx={head.rx} ry={head.ry} />
       </g>
     </svg>
   )
