@@ -58,3 +58,42 @@ model LiveSearchCache {
   results   Json
   createdAt DateTime @default(now())
 }
+
+// Shopper accounts (sign up, sign in, password reset). Passwords are never stored: only a salted scrypt hash
+// (src/lib/passwords.js). Sign-in sessions and reset links are random tokens; only their SHA-256 hash is stored,
+// so a copy of the database can't be used to sign in or reset a password.
+model User {
+  id                Int             @id @default(autoincrement())
+  email             String          @unique
+  passwordHash      String
+  // The shopper's Look Book (looks, purchases, styling advice), kept so it follows them between devices.
+  lookBook          Json?
+  lookBookUpdatedAt DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  sessions          Session[]
+  passwordResets    PasswordReset[]
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId])
+}

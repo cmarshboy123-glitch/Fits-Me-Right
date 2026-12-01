@@ -34,7 +34,7 @@ export default function About() {
 
       <div className="mt-14 rounded-[2rem] bg-black p-8 text-white lg:p-12">
         <h2 className="text-2xl font-black">No account required</h2>
-        <p className="mt-4 max-w-2xl leading-7 text-white/70">Wishlist items and saved style profiles live in your browser on this device — there’s no sign-up, no password, and nothing shared with us or anyone else.</p>
+        <p className="mt-4 max-w-2xl leading-7 text-white/70">Wishlist items and saved style profiles live in your browser on this device, and everything works without signing up. An account is optional: it only keeps your Look Book on every device you sign in on, and we never share it with anyone.</p>
         <Link to="/style/gender" className="mt-7 inline-flex items-center gap-3 rounded-full bg-gold-400 px-7 py-4 text-sm font-black text-black">START YOUR STYLE EDIT <ArrowRight size={17} /></Link>
       </div>
     </section>

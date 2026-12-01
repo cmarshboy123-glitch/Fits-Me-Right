@@ -1,36 +1,21 @@
-import { BookOpen, ExternalLink, Plus, Star, Trash2, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { BookOpen, ExternalLink, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
+import { useAuth } from '../context/AuthContext'
 import { affiliateUrl, outboundRel } from '../utils/affiliate'
 import { formatPrice, isDollar } from '../utils/currency'
-
-const occasions = ['Everyday', 'Work', 'Weekend', 'Date night', 'Wedding guest', 'Black tie', 'Travel', 'Other']
-const fitOptions = [['', 'How does it fit?'], ['true', 'True to size'], ['small', 'Runs small'], ['large', 'Runs large'], ['unsure', 'Not sure yet']]
-const ratingWords = ['Not rated', 'Not for me', 'It’s okay', 'Good', 'Great', 'Love it']
+import Purchases from '../components/lookbook/Purchases'
+import Advice from '../components/lookbook/Advice'
+import { Rating, field, fitOptions, occasions, smallLabel } from '../components/lookbook/shared'
 
 const money = (item) => formatPrice(item)
 const dateOf = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : null)
 
-const field = 'min-h-11 w-full border border-neutral-300 bg-white px-3 text-sm outline-none transition focus:border-neutral-900'
-const smallLabel = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500'
-
-function Rating({ value, onChange, label }) {
-  return (
-    <div role="group" aria-label={label} className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" onClick={() => onChange(value === n ? 0 : n)} aria-pressed={value >= n} aria-label={`${n} of 5: ${ratingWords[n]}`} className="grid h-11 w-9 place-items-center">
-          <Star size={20} strokeWidth={1.4} fill={value >= n ? '#111' : 'none'} stroke="#111" />
-        </button>
-      ))}
-      <span className="ml-2 text-xs text-neutral-500">{ratingWords[value]}</span>
-    </div>
-  )
-}
-
 function LookItem({ item, lookId }) {
-  const { removeItem, updateItem } = useLookBook()
+  const { removeItem, updateItem, purchases, addPurchaseFromProduct } = useLookBook()
+  const bought = purchases.some((purchase) => purchase.productId === item.product.id)
   const { product } = item
   const date = dateOf(product.verifiedAt)
   const patch = (changes) => updateItem(lookId, product.id, changes)
@@ -56,6 +41,9 @@ function LookItem({ item, lookId }) {
         </div>
         <div><span className={smallLabel}>How it looks on me</span><Rating value={item.rating} onChange={(rating) => patch({ rating })} label={`How ${product.name} looks on me`} /></div>
         <label><span className={smallLabel}>My notes</span><textarea value={item.note} onChange={(event) => patch({ note: event.target.value })} rows={3} maxLength={500} placeholder="Colour, length, what to wear it with…" className={`${field} py-2.5`} /></label>
+        {bought
+          ? <p className="flex min-h-11 items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-neutral-500"><ShoppingBag size={14} /> In your purchases</p>
+          : <button type="button" onClick={() => addPurchaseFromProduct({ ...product })} className="flex min-h-11 items-center gap-2 text-left text-[11px] font-semibold uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] hover:decoration-neutral-950"><ShoppingBag size={14} /> I bought this</button>}
       </div>
     </article>
   )
@@ -153,11 +141,12 @@ function Look({ look }) {
   )
 }
 
-export default function LookBook() {
+const TABS = [['looks', 'Looks'], ['purchases', 'Purchases'], ['advice', 'Styling advice']]
+
+function Looks() {
   const { looks, createLook } = useLookBook()
   const [name, setName] = useState('')
   const [occasion, setOccasion] = useState('')
-  const sorted = useMemo(() => looks, [looks])
 
   const submit = (event) => {
     event.preventDefault()
@@ -167,14 +156,8 @@ export default function LookBook() {
   }
 
   return (
-    <section className="mx-auto min-h-[70vh] max-w-[1440px] px-4 py-14 lg:px-8 lg:py-20">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-medium uppercase tracking-[.22em] text-neutral-500">Saved by you</p>
-        <h1 className="mt-3 text-3xl sm:text-4xl">Your Look Book.</h1>
-        <p className="mt-4 text-sm leading-6 text-neutral-600">Pull the pieces you love into looks, then keep your own notes on each one: the size you chose, how it fits, and how it looks on you. It all stays on this device. We never see it.</p>
-      </div>
-
-      <form onSubmit={submit} className="mx-auto mt-10 grid max-w-3xl gap-3 border border-neutral-300 bg-white p-4 sm:grid-cols-[1fr_200px_auto] sm:items-end sm:p-5">
+    <>
+      <form onSubmit={submit} className="mx-auto grid max-w-3xl gap-3 border border-neutral-300 bg-white p-4 sm:grid-cols-[1fr_200px_auto] sm:items-end sm:p-5">
         <label><span className={smallLabel}>New look</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder="e.g. Cousin’s wedding" className={field} /></label>
         <label><span className={smallLabel}>Occasion</span>
           <select value={occasion} onChange={(event) => setOccasion(event.target.value)} className={field}>
@@ -185,7 +168,7 @@ export default function LookBook() {
         <button type="submit" className="flex min-h-11 items-center justify-center gap-2 bg-black px-6 text-xs font-semibold uppercase tracking-[.14em] text-white transition hover:bg-neutral-800"><Plus size={16} /> Start look</button>
       </form>
 
-      {sorted.length === 0 ? (
+      {looks.length === 0 ? (
         <div className="mx-auto mt-12 max-w-md text-center">
           <BookOpen size={36} strokeWidth={1.2} className="mx-auto text-neutral-400" />
           <h2 className="mt-4 text-2xl">No looks yet.</h2>
@@ -193,8 +176,47 @@ export default function LookBook() {
           <Link to="/shop" className="mt-5 inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[.14em] underline underline-offset-[6px]">Browse the shop</Link>
         </div>
       ) : (
-        <div className="mt-12">{sorted.map((look) => <Look key={look.id} look={look} />)}</div>
+        <div className="mt-12">{looks.map((look) => <Look key={look.id} look={look} />)}</div>
       )}
+    </>
+  )
+}
+
+export default function LookBook() {
+  const { looks, purchases, advice } = useLookBook()
+  const { user } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const [preselect, setPreselect] = useState(null)
+  const tab = TABS.some(([key]) => key === params.get('tab')) ? params.get('tab') : 'looks'
+  const counts = { looks: looks.length, purchases: purchases.length, advice: advice.length }
+  const go = (key) => setParams(key === 'looks' ? {} : { tab: key }, { replace: true })
+
+  return (
+    <section className="mx-auto min-h-[70vh] max-w-[1440px] px-4 py-14 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[.22em] text-neutral-500">Saved by you</p>
+        <h1 className="mt-3 text-3xl sm:text-4xl">Your Look Book.</h1>
+        <p className="mt-4 text-sm leading-6 text-neutral-600">Put saved pieces together into looks, keep a record of what you&rsquo;ve bought and how it fit, and hold on to the styling advice worth remembering.</p>
+        <p className="mt-2 text-[12px] leading-5 text-neutral-500">
+          {user
+            ? <>Signed in as {user.email}: your Look Book is kept on your account so it follows you to other devices. <Link to="/account" className="underline underline-offset-4">Account</Link></>
+            : <>It stays on this device. <Link to="/sign-in" className="underline underline-offset-4">Sign in</Link> or <Link to="/sign-up" className="underline underline-offset-4">create an account</Link> to keep it on other devices too.</>}
+        </p>
+      </div>
+
+      <div role="tablist" aria-label="Look Book sections" className="mx-auto mb-10 mt-10 flex max-w-3xl justify-center gap-x-6 border-b border-neutral-200 sm:gap-x-10">
+        {TABS.map(([key, label]) => (
+          <button key={key} type="button" role="tab" id={`tab-${key}`} aria-selected={tab === key} aria-controls={`panel-${key}`} onClick={() => { if (key !== tab) { setPreselect(null); go(key) } }} className={`-mb-px min-h-12 border-b-2 px-1 text-[11px] uppercase tracking-[.16em] ${tab === key ? 'border-neutral-950 font-semibold' : 'border-transparent text-neutral-500 hover:text-black'}`}>
+            {label}{counts[key] > 0 && <span className="ml-1.5 text-neutral-400">{counts[key]}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'looks' && <Looks />}
+        {tab === 'purchases' && <Purchases onAddAdvice={(purchaseId) => { setPreselect(purchaseId); go('advice') }} />}
+        {tab === 'advice' && <Advice key={preselect || 'none'} preselectPurchase={preselect} />}
+      </div>
     </section>
   )
 }

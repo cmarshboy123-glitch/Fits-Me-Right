@@ -7,7 +7,7 @@ import { OPERATOR_NAME } from '../data/legalPages'
 const columns = [
   ['Shop', [['Women', '/shop?gender=Women'], ['Men', '/shop?gender=Men'], ['Shoes', '/shop?category=Shoes'], ['Tuxedos', '/shop?collection=tuxedos'], ['Sportswear', '/shop?collection=sportswear'], ['Every store', '/shop'], ['Need it fast', '/fast']]],
   ['Edits', [['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrifty Shopper', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
-  ['Yours', [['Wishlist', '/wishlist'], ['Look Book', '/look-book'], ['Style profiles', '/profiles'], ['Thrift Corner: sell your stuff', '/thrift-corner'], ['Our fit promise', '/about']]],
+  ['Yours', [['Wishlist', '/wishlist'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Thrift Corner: sell your stuff', '/thrift-corner'], ['Our fit promise', '/about']]],
   ['Customer care', [['Contact us', '/contact'], ['Help & FAQs', '/help'], ['Delivery & returns', '/delivery-returns'], ['Accessibility', '/accessibility']]],
   ['The small print', [['How our listings work', '/disclosures'], ['Privacy', '/privacy'], ['Terms', '/terms']]],
 ]

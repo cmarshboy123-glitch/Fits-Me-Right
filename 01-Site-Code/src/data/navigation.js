@@ -84,6 +84,7 @@ export const menus = [
       ['Yours', [
         ['Wishlist', '/wishlist'],
         ['Look Book', '/look-book'],
+        ['Your account', '/account'],
         ['Style profiles', '/profiles'],
         ['Thrift Corner: sell your stuff', '/thrift-corner'],
       ]],

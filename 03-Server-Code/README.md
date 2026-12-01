@@ -56,6 +56,32 @@ catalog — it's safe to re-run any time the source data changes.
 
 ## API
 
+### Accounts (sign up, sign in, password reset)
+
+Optional shopper accounts whose only job is to keep the Look Book on every device. Passwords are hashed
+with Node's built-in scrypt (`src/lib/passwords.js`); sign-in sessions (30 days) and reset links (1 hour,
+single use) are random tokens of which only a SHA-256 hash is stored. The site sends the token as
+`Authorization: Bearer …` (no cookies). Sign-in, sign-up and reset are rate limited per IP, and reset
+emails per address (`src/middleware/rateLimit.js`).
+
+- `POST /api/auth/signup` `{ email, password }` → `{ token, user }`
+- `POST /api/auth/signin` `{ email, password }` → `{ token, user }`
+- `GET /api/auth/me`, `POST /api/auth/signout` (signed in)
+- `POST /api/auth/forgot` `{ email }` → always `{ ok: true }` (never says whether the email has an account);
+  emails a link to `<site>/reset-password#token=…`
+- `POST /api/auth/reset` `{ token, password }` → new password, every other device signed out, `{ token, user }`
+- `POST /api/auth/change-password` `{ currentPassword, newPassword }` (signed in; signs out other devices)
+- `GET` / `PUT /api/account/lookbook` (signed in): the shopper's looks, purchases and styling advice
+- `DELETE /api/account` `{ password }` (signed in): deletes the account and everything stored with it
+
+Settings (Heroku config vars; see `.env.example`): `SMTP_URL` and `MAIL_FROM` to send reset emails
+(without `SMTP_URL`, production refuses reset requests with a clear message, and development prints the
+email to the console instead), and `APP_URL`, the site address used in reset links when the request
+doesn't come from a site on `CORS_ORIGINS`. The three new tables (User, Session, PasswordReset) are created
+by the `release` phase's `prisma db push` on the next deploy.
+
+### Catalog
+
 - `GET /health` — liveness check
 - `GET /api/products` — the full catalog, as a JSON array. Deliberately
   unfiltered: all of today's search/filter logic already lives in the

@@ -5,6 +5,7 @@ import App from './App'
 import { StyleProvider } from './context/StyleContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { LookBookProvider } from './context/LookBookContext'
+import { AuthProvider } from './context/AuthContext'
 import { ConsentProvider } from './context/ConsentContext'
 import '@fontsource-variable/inter'
 import './index.css'
@@ -25,7 +26,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <StyleProvider>
         <WishlistProvider>
           <LookBookProvider>
-            <App />
+            <AuthProvider>
+              <App />
+            </AuthProvider>
           </LookBookProvider>
         </WishlistProvider>
       </StyleProvider>

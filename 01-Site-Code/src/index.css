@@ -19,10 +19,6 @@
   ::selection { background: #D3A11E; color: white; }
 }
 
-.route-loader {
-  contain: strict;
-}
-
 .clean-scroll { scrollbar-width: thin; scrollbar-color: #d4d4d4 transparent; }
 
 .literal-wardrobe {
@@ -142,7 +138,6 @@
 .runway-snippet.is-paused .runway-progress { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-loader { transition: none; }
   .guided-step-enter { animation: none; }
   .runway-snippet-image,
   .runway-scan,
