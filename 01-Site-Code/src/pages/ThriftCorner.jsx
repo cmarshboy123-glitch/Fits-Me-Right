@@ -29,7 +29,7 @@ export default function ThriftCorner() {
     <>
       <section className="mx-auto mt-6 grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-[#F5F0E7] px-4 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
         <div className="flex flex-col justify-center px-2 py-14 lg:px-10 lg:py-16">
-          <p className="text-[11px] font-black uppercase tracking-[.28em] text-gold-800">Sell your stuff</p>
+          <p className="text-[11px] font-black uppercase tracking-[.28em] text-neutral-500">Sell your stuff</p>
           <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Thrift<br />Corner.</h1>
           <p className="mt-6 max-w-xl leading-7 text-neutral-700">Give your clothes a second life and clear space for what you love. Pick a marketplace below, follow a few simple steps, and turn what you no longer wear into cash.</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -47,15 +47,15 @@ export default function ThriftCorner() {
       </section>
 
       <section id="where-to-sell" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 py-16 lg:px-8 lg:py-20">
-        <p className="text-xs font-black uppercase tracking-[.22em] text-gold-700">Where to sell</p>
+        <p className="text-xs font-black uppercase tracking-[.22em] text-neutral-500">Where to sell</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Pick the marketplace that fits what you’re selling.</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {marketplaces.map(([name, url, bestFor, about]) => (
             <article key={name} className="flex flex-col rounded-2xl border border-neutral-200 bg-white p-6">
-              <p className="text-[10px] font-black uppercase tracking-[.18em] text-gold-700">{bestFor}</p>
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-neutral-500">{bestFor}</p>
               <h3 className="mt-3 text-xl font-black">{name}</h3>
               <p className="mt-3 flex-1 text-sm leading-6 text-neutral-600">{about}</p>
-              <a href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-[11px] font-bold text-white transition hover:bg-gold-600">START SELLING AT {name.toUpperCase()} <ExternalLink size={13} /></a>
+              <a href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-[11px] font-bold text-white transition hover:bg-neutral-700">START SELLING AT {name.toUpperCase()} <ExternalLink size={13} /></a>
             </article>
           ))}
         </div>
@@ -66,12 +66,12 @@ export default function ThriftCorner() {
 
       <section className="bg-neutral-950 text-white">
         <div className="mx-auto max-w-[1440px] px-4 py-16 lg:px-8 lg:py-20">
-          <p className="text-xs font-black uppercase tracking-[.22em] text-gold-300">How to sell</p>
+          <p className="text-xs font-black uppercase tracking-[.22em] text-neutral-300">How to sell</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Five steps from closet to sold.</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             {steps.map(([Icon, title, copy], index) => (
               <li key={title} className="rounded-2xl border border-white/15 bg-white/[.05] p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gold-400 text-black"><Icon size={20} /></div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white"><Icon size={20} /></div>
                 <p className="mt-5 text-[10px] font-black uppercase tracking-[.2em] text-white/50">Step {index + 1}</p>
                 <h3 className="mt-2 text-lg font-black">{title}</h3>
                 <p className="mt-3 text-sm leading-6 text-white/70">{copy}</p>
@@ -82,7 +82,7 @@ export default function ThriftCorner() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-16 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-gold-50 p-8 md:flex-row md:items-center lg:p-12">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-neutral-100 p-8 md:flex-row md:items-center lg:p-12">
           <div>
             <h2 className="text-2xl font-black sm:text-3xl">Want to buy secondhand instead?</h2>
             <p className="mt-2 max-w-xl leading-7 text-neutral-700">Browse one-of-one vintage and resale pieces in Thrifty Shopper.</p>

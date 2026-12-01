@@ -18,7 +18,7 @@ export default function FitGuide() {
     <>
       <section className="mx-4 mt-6 overflow-hidden rounded-[2rem] bg-[#1C1711] text-white lg:mx-8">
         <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-12 lg:py-20">
-          <p className="text-xs font-black uppercase tracking-[.24em] text-gold-300">Fit guide</p>
+          <p className="text-xs font-black uppercase tracking-[.24em] text-neutral-300">Fit guide</p>
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight sm:text-6xl">What stylists suggest for your build.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">We read published advice from stylists and fashion editors and boiled it down to short tips for each body type on the site, each with a shortcut into the shop. It&rsquo;s opinion, not science: wear what makes you feel good.</p>
         </div>
@@ -32,30 +32,30 @@ export default function FitGuide() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Body type">
           {entries.map((item) => (
-            <button key={item.type} role="tab" aria-selected={entry.type === item.type} onClick={() => select(gender, item.type)} className={`min-h-11 rounded-full px-5 text-sm font-bold transition ${entry.type === item.type ? 'bg-gold-400 text-black' : 'border border-neutral-300 bg-white hover:border-black'}`}>{item.type}</button>
+            <button key={item.type} role="tab" aria-selected={entry.type === item.type} onClick={() => select(gender, item.type)} className={`min-h-11 rounded-full px-5 text-sm font-bold transition ${entry.type === item.type ? 'bg-black text-white' : 'border border-neutral-300 bg-white hover:border-black'}`}>{item.type}</button>
           ))}
         </div>
 
         <article className="mt-8 grid gap-8 rounded-3xl border border-neutral-200 bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr]" aria-live="polite">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[.22em] text-gold-800">{gender} &middot; {entry.also}</p>
+            <p className="text-[11px] font-black uppercase tracking-[.22em] text-neutral-500">{gender} &middot; {entry.also}</p>
             <h2 className="mt-3 text-4xl font-black tracking-tight">{entry.type}</h2>
             <p className="mt-4 leading-7 text-neutral-700">{entry.blurb}</p>
-            <p className="mt-6 rounded-2xl bg-[#FBF3E4] p-4 text-sm leading-6 text-neutral-800"><span className="font-black">Good to know: </span>{entry.tip}</p>
+            <p className="mt-6 rounded-2xl bg-neutral-100 p-4 text-sm leading-6 text-neutral-800"><span className="font-black">Good to know: </span>{entry.tip}</p>
 
             <h3 className="mt-8 text-[11px] font-black uppercase tracking-[.2em] text-neutral-500">Shop the ideas</h3>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {entry.shop.map(([label, search]) => (
-                <Link key={label} to={shopLink(search)} className="flex min-h-12 items-center justify-between gap-3 rounded-full border border-neutral-300 px-5 text-sm font-bold transition hover:border-black hover:bg-[#FFF1C7]">{label} <ArrowRight size={15} aria-hidden="true" /></Link>
+                <Link key={label} to={shopLink(search)} className="flex min-h-12 items-center justify-between gap-3 rounded-full border border-neutral-300 px-5 text-sm font-bold transition hover:border-black hover:bg-neutral-100">{label} <ArrowRight size={15} aria-hidden="true" /></Link>
               ))}
             </div>
           </div>
 
           <div className="grid content-start gap-6">
             <div>
-              <h3 className="text-[11px] font-black uppercase tracking-[.2em] text-gold-800">Often suggested</h3>
+              <h3 className="text-[11px] font-black uppercase tracking-[.2em] text-neutral-500">Often suggested</h3>
               <ul className="mt-3 grid gap-3">
-                {entry.lookFor.map((line) => <li key={line} className="flex gap-3 text-[15px] leading-6"><Check size={18} className="mt-0.5 shrink-0 text-gold-700" aria-hidden="true" />{line}</li>)}
+                {entry.lookFor.map((line) => <li key={line} className="flex gap-3 text-[15px] leading-6"><Check size={18} className="mt-0.5 shrink-0 text-neutral-500" aria-hidden="true" />{line}</li>)}
               </ul>
             </div>
             <div>
@@ -87,7 +87,7 @@ export default function FitGuide() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link to="/style/gender" className="flex min-h-12 items-center gap-2 rounded-full bg-black px-6 text-xs font-black text-white transition hover:bg-gold-700">BUILD MY STYLE EDIT <ArrowRight size={14} /></Link>
+          <Link to="/style/gender" className="flex min-h-12 items-center gap-2 rounded-full bg-black px-6 text-xs font-black text-white transition hover:bg-neutral-700">BUILD MY STYLE EDIT <ArrowRight size={14} /></Link>
           <Link to={`/shop?gender=${collection}`} className="flex min-h-12 items-center gap-2 rounded-full border border-neutral-300 px-6 text-xs font-black transition hover:border-black">BROWSE ALL {collection.toUpperCase()}&rsquo;S</Link>
         </div>
       </section>
