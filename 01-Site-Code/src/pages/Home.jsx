@@ -7,10 +7,12 @@ import { retailerNames } from '../utils/retailers'
 // The home page follows the boutique pattern: one full-width picture, three category tiles, a short row of
 // pieces, one editorial feature, then three smaller features. Everything else lives in the menus.
 
-// [title, link text, where it goes, photo, photo focus]
+// [title, link text, where it goes, photo, photo focus]. The Tuxedos photo is a men's tuxedo from the Ralph Lauren
+// listing in the catalog, loaded from the store's own site; if it ever fails, the tile shows plain black instead.
 const departments = [
   ['Women', 'Shop now', '/shop?gender=Women', '/assets/unique/home-everyday-ease-v1.webp', 'center 18%'],
   ['Men', 'Shop now', '/shop?gender=Men', '/assets/unique/home-business-casual-men-v1.webp', 'center 22%'],
+  ['Tuxedos', 'Shop now', '/shop?collection=tuxedos', 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1339421_alternate10?wid=700&fmt=jpeg', 'center 20%'],
   ['Shoes', 'Shop all', '/shop?category=Shoes', '/assets/unique/home-shoes-occasion-v1.webp', 'center'],
 ]
 
@@ -29,14 +31,14 @@ export default function Home() {
     <>
       <InteractiveWardrobe />
 
-      {/* Three tall tiles, picture edge to edge with a serif title and a small text link. */}
-      <section className="grid gap-1 bg-white pt-1 sm:grid-cols-3" aria-label="Shop by department">
+      {/* Four tall tiles, picture edge to edge with a serif title and a small text link. */}
+      <section className="grid grid-cols-2 gap-1 bg-white pt-1 lg:grid-cols-4" aria-label="Shop by department">
         {departments.map(([title, linkText, to, image, position]) => (
-          <Link key={title} to={to} className="group relative block aspect-[4/5] overflow-hidden bg-neutral-200 sm:aspect-[3/4]">
-            <img src={image} alt="" style={{ objectPosition: position }} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" />
+          <Link key={title} to={to} className="group relative block aspect-[3/4] overflow-hidden bg-neutral-900">
+            <img src={image} alt="" style={{ objectPosition: position }} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" referrerPolicy={image.startsWith('http') ? 'no-referrer' : undefined} onError={(event) => { event.currentTarget.style.visibility = 'hidden' }} />
             <span className="absolute inset-0 bg-black/15 transition group-hover:bg-black/25" />
             <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-white">
-              <span className="block font-serif text-4xl">{title}</span>
+              <span className="block font-serif text-2xl sm:text-4xl">{title}</span>
               <span className="mt-2 inline-block text-[11px] uppercase tracking-[.18em] underline underline-offset-4">{linkText}</span>
             </span>
           </Link>
