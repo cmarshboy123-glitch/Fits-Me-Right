@@ -1,10 +1,11 @@
-import { Outlet, useLocation } from 'react-router-dom'
-import { Suspense, useEffect } from 'react'
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import ErrorBoundary from './ErrorBoundary'
 import Header from './Header'
 import Footer from './Footer'
 import CookieConsent from './CookieConsent'
 import HelpButton from './HelpButton'
+import WishlistToast from './WishlistToast'
 import { getPageMeta } from '../utils/pageTitle'
 
 function setMeta(name, content) {
@@ -19,14 +20,65 @@ function setMeta(name, content) {
 
 export default function Layout() {
   const location = useLocation()
+  const navigationType = useNavigationType()
+  const lastPath = useRef(location.pathname)
+  // Which history entry is on screen now, so a scroll caused by moving to a new page is never saved as the old one's.
+  const activeEntry = useRef(location.key)
+
+  // Scrolling, handled by the site rather than the browser so it works with pages that fill in after loading:
+  // - each history entry remembers where it was scrolled to;
+  // - Back and Forward return to that spot (waiting briefly for the page to be tall enough);
+  // - following a link to a different page starts at the top (instantly, not with the smooth-scroll animation);
+  // - changing filters near the top of the same page leaves the scroll where it is.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+  }, [])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [location.pathname])
+    // location.key is "default" for the first page after a full load, so the address is part of the key too.
+    const key = `fits-me-right:scroll:${location.key}:${location.pathname}${location.search}`
+    let frame = 0
+    const entry = location.key
+    const onScroll = () => {
+      if (frame || activeEntry.current !== entry) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        if (activeEntry.current !== entry) return
+        try { window.sessionStorage.setItem(key, String(Math.round(window.scrollY))) } catch { /* storage unavailable */ }
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); if (frame) window.cancelAnimationFrame(frame) }
+  }, [location.key])
+
+  useLayoutEffect(() => {
+    activeEntry.current = location.key
+    const pathChanged = lastPath.current !== location.pathname
+    lastPath.current = location.pathname
+    if (navigationType === 'POP') {
+      let target = 0
+      try { target = Number(window.sessionStorage.getItem(`fits-me-right:scroll:${location.key}:${location.pathname}${location.search}`)) || 0 } catch { /* storage unavailable */ }
+      let tries = 0
+      let timer = 0
+      const attempt = () => {
+        const room = document.documentElement.scrollHeight - window.innerHeight
+        if (room >= target - 2 || tries >= 40) { window.scrollTo({ top: target, behavior: 'instant' }); return }
+        tries += 1
+        timer = window.setTimeout(attempt, 50)
+      }
+      attempt()
+      return () => window.clearTimeout(timer)
+    }
+    // A new page starts at the top. On the same page (a new filter or category), go back up only if the visitor
+    // was well down the old results, so a fresh list doesn't open in the middle.
+    if (pathChanged || window.scrollY > 600) window.scrollTo({ top: 0, behavior: 'instant' })
+    return undefined
+  }, [location.key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const { title, description, noindex } = getPageMeta(location.pathname)
-    document.title = title
+    // The shop sets its own tab title from what's being browsed ("Women’s dresses", "Search: linen").
+    if (!/^\/shop\b/.test(location.pathname)) document.title = title
     setMeta('description', description)
     setMeta('robots', noindex ? 'noindex, follow' : 'index, follow')
   }, [location.pathname])
@@ -44,6 +96,7 @@ export default function Layout() {
       </main>
       <Footer />
       <HelpButton />
+      <WishlistToast />
       <CookieConsent />
     </>
   )

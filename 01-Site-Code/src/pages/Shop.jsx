@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronDown, ExternalLink, SlidersHorizontal, X, Zap } from 'lucide-react'
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid'
 import { categoryLabel, SHOP_CATEGORIES } from '../data/navigation'
 import { getProducts, isSampleListing } from '../services/catalogService'
@@ -171,11 +171,25 @@ export default function Shop() {
   // Only the Style Edit sends all three (collection, body type and budget), so a plain budget filter doesn't show its banner.
   const guidedSearch = Boolean(searchParams.get('gender') && searchParams.get('bodyType') && searchParams.get('priceTier'))
 
-  // Reset back to the first page whenever the result set itself changes —
-  // otherwise switching to a narrower filter could leave visibleCount past
-  // the end of the new (shorter) list.
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-  useEffect(() => { setVisibleCount(PAGE_SIZE) }, [filtered])
+  // How many results are showing. Each visit (history entry) remembers its own count, so after "Load more",
+  // going to another page and pressing Back brings back the same pieces (and the scroll position with them).
+  // A new search or filter starts again from the first page.
+  const location = useLocation()
+  // location.key is "default" for the first page after a full load, so the address is part of the key too.
+  const shownKey = `fits-me-right:shown:${location.key}:${location.search}`
+  const [visibleCount, setVisibleCount] = useState(() => {
+    try { return Number(window.sessionStorage.getItem(shownKey)) || PAGE_SIZE } catch { return PAGE_SIZE }
+  })
+  const [countFor, setCountFor] = useState(location.key)
+  if (countFor !== location.key) {
+    setCountFor(location.key)
+    let saved = 0
+    try { saved = Number(window.sessionStorage.getItem(shownKey)) || 0 } catch { /* storage unavailable */ }
+    setVisibleCount(saved || PAGE_SIZE)
+  }
+  useEffect(() => {
+    try { window.sessionStorage.setItem(shownKey, String(visibleCount)) } catch { /* storage unavailable */ }
+  }, [shownKey, visibleCount])
   const visibleProducts = filtered.slice(0, visibleCount)
 
   // Browsing (no search, no category, no hand-picked collection) is laid out in sections, one per category in the
@@ -207,7 +221,12 @@ export default function Shop() {
     : collection === 'sportswear' ? (possessive ? `${possessive} sportswear` : 'Sportswear')
     : trimmedQuery ? `“${trimmedQuery}”`
     : category ? (possessive ? `${possessive} ${categoryLabel(category).toLowerCase()}` : categoryLabel(category))
-    : retailer || gender || 'Shop every store'
+    : [retailer || gender, { budget: 'under $60', treat: '$60 to $180', splurge: '$180 and up' }[priceTier]].filter(Boolean).join(' ') || 'Shop every store'
+  // The browser tab and history say where you are too (Layout leaves the shop's tab title to this page).
+  useEffect(() => {
+    const where = trimmedQuery ? `Search: ${trimmedQuery}` : pageTitle === 'Shop every store' ? 'Shop every store' : pageTitle
+    document.title = `${where} | Fits Me Right`
+  }, [pageTitle, trimmedQuery])
   const pageIntro = collection === 'tuxedos' ? 'Men’s tuxedos and tuxedo jackets read from the brands’ own sites, with the price each one listed on Nov 10, 2026.'
     : collection === 'sportswear' ? 'Leggings, sports bras, shorts, joggers and running gear from the stores in our marketplace.'
     : trimmedQuery ? 'Search results from every store in the marketplace.'
@@ -510,8 +529,18 @@ function InlineSelect({ label, value, onChange, options }) {
   )
 }
 
+// On a phone the category row scrolls sideways; the current category is brought into view so you can see where
+// you are (only the row moves, never the page).
 function CategoryLink({ active, onClick, children }) {
-  return <button type="button" onClick={onClick} aria-pressed={active} className={`flex min-h-12 items-center whitespace-nowrap border-b px-3 text-[11px] uppercase tracking-[.16em] transition ${active ? 'border-neutral-950 text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>{children}</button>
+  const ref = useRef(null)
+  useEffect(() => {
+    const button = ref.current
+    const row = button?.closest('ul')
+    if (!active || !row || row.scrollWidth <= row.clientWidth) return
+    const offset = button.getBoundingClientRect().left - row.getBoundingClientRect().left
+    row.scrollLeft = Math.max(0, row.scrollLeft + offset - (row.clientWidth - button.offsetWidth) / 2)
+  }, [active])
+  return <button ref={ref} type="button" onClick={onClick} aria-pressed={active} className={`flex min-h-12 items-center whitespace-nowrap border-b px-3 text-[11px] uppercase tracking-[.16em] transition ${active ? 'border-neutral-950 text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>{children}</button>
 }
 
 function FilterButtons({ label, value, onChange, options }) {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { readStorage, writeStorage } from '../utils/persist'
 
 // The wishlist lives in this browser's localStorage. When the shopper is signed in, AuthContext also keeps a
@@ -16,15 +16,30 @@ export function WishlistProvider({ children }) {
 
   useEffect(() => { writeStorage(WISHLIST_KEY, items) }, [items])
 
+  // A short confirmation after a heart is tapped ("Saved to your wishlist" / "Removed"), shown by WishlistToast.
+  const [notice, setNotice] = useState(null)
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const noticeTimer = useRef(0)
+  const announce = useCallback((next) => {
+    window.clearTimeout(noticeTimer.current)
+    setNotice({ ...next, id: Date.now() })
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 4000)
+  }, [])
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
+  const dismissNotice = useCallback(() => { window.clearTimeout(noticeTimer.current); setNotice(null) }, [])
+
   const isSaved = useCallback((id) => items.some((item) => keyOf(item) === String(id)), [items])
 
   const toggle = useCallback((product) => {
+    const wasSaved = itemsRef.current.some((item) => keyOf(item) === keyOf(product))
+    announce({ saved: !wasSaved, name: product?.name || 'This piece' })
     setItems((current) => (
       current.some((item) => keyOf(item) === keyOf(product))
         ? current.filter((item) => keyOf(item) !== keyOf(product))
         : [...current, product]
     ))
-  }, [])
+  }, [announce])
 
   const remove = useCallback((id) => setItems((current) => current.filter((item) => keyOf(item) !== String(id))), [])
   const clear = useCallback(() => setItems([]), [])
@@ -43,7 +58,7 @@ export function WishlistProvider({ children }) {
     setItems(Array.isArray(incoming) ? incoming.filter((item) => item && item.id != null).slice(0, MAX_ITEMS) : [])
   }, [])
 
-  const value = useMemo(() => ({ items, count: items.length, isSaved, toggle, remove, clear, mergeIn, replaceAll }), [items, isSaved, toggle, remove, clear, mergeIn, replaceAll])
+  const value = useMemo(() => ({ items, count: items.length, isSaved, toggle, remove, clear, mergeIn, replaceAll, notice, dismissNotice }), [items, isSaved, toggle, remove, clear, mergeIn, replaceAll, notice, dismissNotice])
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>
 }
