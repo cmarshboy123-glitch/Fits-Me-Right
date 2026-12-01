@@ -124,7 +124,7 @@ export default function GuidedFlow() {
         </aside>
         <div className="grid grid-cols-2 sm:grid-cols-3">
           {bodyTypes.map((value) => <button key={value} onClick={() => choose('bodyType', value)} className={`group flex min-h-64 flex-col items-center justify-between border-b border-r border-neutral-300 p-5 text-center transition-colors ${selections.bodyType === value ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100'}`}>
-            <BodyShape type={value} gender={selections.gender} />
+            <BodyShape type={value} gender={selections.gender === 'Men' ? 'Men' : 'Women'} />
             <span><span className="block text-base font-black">{value}</span><span className={`mt-1 block text-xs leading-5 ${selections.bodyType === value ? 'text-neutral-300' : 'text-neutral-600 group-hover:text-neutral-800'}`}>{bodyTypeDetails[value]}</span></span>
           </button>)}
         </div>
