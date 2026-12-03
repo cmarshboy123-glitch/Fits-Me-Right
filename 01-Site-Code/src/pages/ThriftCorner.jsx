@@ -29,8 +29,8 @@ export default function ThriftCorner() {
     <>
       <section className="mx-auto mt-6 grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-[#F5F0E7] px-4 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
         <div className="flex flex-col justify-center px-2 py-14 lg:px-10 lg:py-16">
-          <p className="text-[11px] font-black uppercase tracking-[.28em] text-neutral-500">Sell your stuff</p>
-          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Thrift<br />Corner.</h1>
+          <p className="text-[11px] font-black uppercase tracking-[.28em] text-neutral-500">Give clothes a second life</p>
+          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Sell your<br />clothes.</h1>
           <p className="mt-6 max-w-xl leading-7 text-neutral-700">Give your clothes a second life and clear space for what you love. Pick a marketplace below, follow a few simple steps, and turn what you no longer wear into cash.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#where-to-sell" className="flex items-center gap-3 rounded-full bg-black px-6 py-4 text-xs font-black text-white">WHERE TO SELL <ArrowRight size={16} /></a>
@@ -85,9 +85,9 @@ export default function ThriftCorner() {
         <div className="flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-neutral-100 p-8 md:flex-row md:items-center lg:p-12">
           <div>
             <h2 className="text-2xl font-black sm:text-3xl">Want to buy secondhand instead?</h2>
-            <p className="mt-2 max-w-xl leading-7 text-neutral-700">Browse one-of-one vintage and resale pieces in Thrifty Shopper.</p>
+            <p className="mt-2 max-w-xl leading-7 text-neutral-700">Browse one-of-one vintage and resale pieces in Thrift &amp; Vintage.</p>
           </div>
-          <Link to="/thrifty-shopper" className="flex min-h-12 shrink-0 items-center gap-3 rounded-full bg-black px-7 text-xs font-black text-white">GO TO THRIFTY SHOPPER <ArrowRight size={16} /></Link>
+          <Link to="/thrifty-shopper" className="flex min-h-12 shrink-0 items-center gap-3 rounded-full bg-black px-7 text-xs font-black text-white">GO TO THRIFT &amp; VINTAGE <ArrowRight size={16} /></Link>
         </div>
       </section>
     </>

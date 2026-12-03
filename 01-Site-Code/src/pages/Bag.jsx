@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, ExternalLink, ShoppingBag, X } from 'lucide-react'
 import { storeBasketUrl, useBag } from '../context/BagContext'
@@ -6,6 +6,7 @@ import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
 import { formatPrice, isDollar } from '../utils/currency'
 import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { fetchStoreOptions, optionLabel, prefilledCheckoutUrl } from '../utils/storeVariants'
 
 const money = (amount) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : null)
@@ -18,7 +19,7 @@ function totals(lines) {
   return { amount: dollar.reduce((sum, line) => sum + Number(line.product.price || 0) * qtyOf(line), 0), allDollar: dollar.length === lines.length }
 }
 
-function BagLine({ line }) {
+function BagLine({ line, options }) {
   const { update, remove } = useBag()
   const { addPurchaseFromProduct, updatePurchase } = useLookBook()
   const { product } = line
@@ -51,10 +52,22 @@ function BagLine({ line }) {
         <h3 className="mt-0.5 text-[14px] leading-snug">{product.name}</h3>
         <p className="mt-1 text-[13px]">{formatPrice(product)}{qtyOf(line) > 1 ? ` × ${qtyOf(line)}` : ''} <span className="text-[10px] uppercase tracking-wide text-neutral-500">· {date ? `as of ${date}` : 'listed price'}</span></p>
         <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
-          <label className="block">
-            <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Your size</span>
-            <input value={line.size} onChange={(event) => update(product.id, { size: event.target.value.slice(0, 20) })} placeholder="e.g. M or 32x30" className="mt-1 h-10 w-36 border border-neutral-300 px-2 text-[13px] focus:border-neutral-950 focus:outline-none" />
-          </label>
+          {options?.variants.length > 1 ? (
+            <label className="block">
+              <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Your size <span className="normal-case tracking-normal">(live from {product.vendor})</span></span>
+              <select value={line.variantId || ''} onChange={(event) => { const chosen = options.variants.find((variant) => variant.id === event.target.value); update(product.id, { variantId: chosen?.id || '', size: chosen ? optionLabel(chosen.title) : '' }) }} className="mt-1 h-10 max-w-[16rem] border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
+                <option value="">Choose your size</option>
+                {options.variants.map((variant) => <option key={variant.id} value={variant.id} disabled={!variant.available && variant.id !== line.variantId}>{optionLabel(variant.title)}{variant.available ? '' : ' (sold out)'}</option>)}
+              </select>
+            </label>
+          ) : options?.variants.length === 1 ? (
+            <p className="text-[13px] text-neutral-700"><span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Size</span>{optionLabel(options.variants[0].title)}</p>
+          ) : (
+            <label className="block">
+              <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Your size</span>
+              <input value={line.size} onChange={(event) => update(product.id, { size: event.target.value.slice(0, 20) })} placeholder={options === undefined ? 'Checking sizes…' : 'e.g. M or 32x30'} className="mt-1 h-10 w-36 border border-neutral-300 px-2 text-[13px] focus:border-neutral-950 focus:outline-none" />
+            </label>
+          )}
           <label className="block">
             <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Qty</span>
             <select value={qtyOf(line)} onChange={(event) => update(product.id, { qty: Number(event.target.value) })} className="mt-1 h-10 border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
@@ -62,6 +75,8 @@ function BagLine({ line }) {
             </select>
           </label>
         </div>
+        {options && !options.available && <p className="mt-2 text-[12px] font-medium text-red-800" role="status">Sold out at {product.vendor} right now.</p>}
+        {options?.available && line.variantId && options.variants.find((variant) => variant.id === line.variantId)?.available === false && <p className="mt-2 text-[12px] font-medium text-red-800" role="status">Your size has sold out. Choose another or check the store.</p>}
         <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2.5 text-[13px]">
           <input type="checkbox" checked={Boolean(line.added)} onChange={(event) => update(product.id, { added: event.target.checked })} className="h-4 w-4 accent-neutral-950" />
           Added to my basket at {product.vendor}
@@ -82,8 +97,29 @@ function BagLine({ line }) {
 }
 
 function StoreGroup({ store, lines }) {
+  const { update } = useBag()
   const { amount, allDollar } = totals(lines)
   const basket = storeBasketUrl(lines[0].product.productUrl)
+  // Live sizes from the store itself (Shopify-style stores only), keyed by piece. undefined = still asking,
+  // null = the store didn't answer (the type-your-size box stays).
+  const [options, setOptions] = useState({})
+  const ids = lines.map((line) => line.product.id).join(',')
+  useEffect(() => {
+    if (!basket) return undefined
+    let live = true
+    lines.forEach((line) => {
+      fetchStoreOptions(line.product.productUrl).then((result) => {
+        if (!live) return
+        setOptions((current) => ({ ...current, [line.product.id]: result }))
+        // A one-option piece (one size) needs no choice.
+        if (result?.variants.length === 1 && line.variantId !== result.variants[0].id) update(line.product.id, { variantId: result.variants[0].id, size: optionLabel(result.variants[0].title) })
+      })
+    })
+    return () => { live = false }
+  }, [basket, ids]) // eslint-disable-line react-hooks/exhaustive-deps
+  const liveSizes = basket && lines.some((line) => options[line.product.id])
+  const checkout = basket ? prefilledCheckoutUrl(lines[0].product.productUrl, lines) : null
+  const needSize = lines.filter((line) => options[line.product.id] && !line.variantId).length
   const added = lines.filter((line) => line.added).length
   const pieces = lines.reduce((sum, line) => sum + qtyOf(line), 0)
 
@@ -94,15 +130,22 @@ function StoreGroup({ store, lines }) {
         <p className="text-[13px] text-neutral-600">{pieces} {pieces === 1 ? 'piece' : 'pieces'}{amount > 0 ? ` · ${allDollar ? '' : 'dollar items '}${money(amount)}` : ''}</p>
       </div>
       <ol className="mb-4 space-y-1 text-[13px] leading-5 text-neutral-700">
-        <li><span className="font-medium text-neutral-950">1.</span> Open each piece and add it to your basket at {store} in your size{lines.length > 1 ? ` (${added} of ${lines.length} done)` : ''}.</li>
-        <li><span className="font-medium text-neutral-950">2.</span> {basket ? <>Open <a href={basket} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">your basket at {store}</a> and check out there.</> : <>Check out on {store}&rsquo;s site.</>} Their checkout shows the final price, delivery and tax.</li>
+        {checkout ? (
+          <li><span className="font-medium text-neutral-950">1.</span> Sizes chosen. &ldquo;Check out at {store}&rdquo; opens {store}&rsquo;s own checkout with {lines.length === 1 ? 'this piece' : `these ${lines.length} pieces`} and sizes already in. It replaces what&rsquo;s in a basket you started there.</li>
+        ) : liveSizes ? (
+          <li><span className="font-medium text-neutral-950">1.</span> Choose your size for each piece{needSize ? ` (${needSize} still to choose)` : ''}. Then the button below opens {store}&rsquo;s checkout with them filled in.</li>
+        ) : (
+          <li><span className="font-medium text-neutral-950">1.</span> Open each piece and add it to your basket at {store} in your size{lines.length > 1 ? ` (${added} of ${lines.length} done)` : ''}.</li>
+        )}
+        <li><span className="font-medium text-neutral-950">2.</span> {checkout ? <>Pay on {store}&rsquo;s site.</> : basket ? <>Open <a href={basket} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">your basket at {store}</a> and check out there.</> : <>Check out on {store}&rsquo;s site.</>} Their checkout shows the final price, delivery and tax.</li>
       </ol>
       <ul>
-        {lines.map((line) => <BagLine key={line.product.id} line={line} />)}
+        {lines.map((line) => <BagLine key={line.product.id} line={line} options={basket ? options[line.product.id] : null} />)}
       </ul>
       {basket && (
         <div className="border-t border-neutral-200 py-4 text-right">
-          <a href={basket} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 bg-neutral-950 px-5 text-[11px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-neutral-800">Check out at {store} <ExternalLink size={12} /></a>
+          <a href={checkout || basket} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 bg-neutral-950 px-5 text-[11px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-neutral-800">{checkout ? `Check out at ${store}` : `Open your ${store} basket`} <ExternalLink size={12} /></a>
+          {!checkout && liveSizes && <p className="mt-2 text-[11px] text-neutral-500">Choose every size above to have them filled in for you.</p>}
         </div>
       )}
     </section>
@@ -146,7 +189,7 @@ export default function Bag() {
           <div className="mt-8 space-y-8">
             {groups.map(([store, storeLines]) => <StoreGroup key={store} store={store} lines={storeLines} />)}
           </div>
-          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed on the date shown. Sizes, stock and the final price are confirmed by the store. Your bag is kept in this browser only.</p>
+          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed on the date shown. Sizes, stock and the final price are confirmed by the store. Where a store allows it, your browser asks that store for live sizes and stock while this page is open (no cookies are sent). Your bag is kept in this browser only.</p>
         </>
       ) : (
         <div className="mt-10 grid place-items-center bg-[#F3F2EF] px-6 py-20 text-center">

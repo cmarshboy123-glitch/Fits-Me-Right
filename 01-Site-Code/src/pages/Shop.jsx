@@ -1,8 +1,9 @@
 import { ArrowRight, ChevronDown, ExternalLink, SlidersHorizontal, X, Zap } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import ProductGrid from '../components/ProductGrid'
+import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { categoryLabel, SHOP_CATEGORIES } from '../data/navigation'
+import { fitGuide } from '../data/fitGuide'
 import { getProducts, isSampleListing } from '../services/catalogService'
 import { searchLiveWeb } from '../services/liveSearchService'
 import { filterWebResults, intentLabels, productColorFamily, productMatchesIntent, searchCatalog, shoppingCategories, shoppingColors } from '../utils/searchIntent'
@@ -29,6 +30,32 @@ function bodyTypeMatches(product, selected) {
   if (signal && product.fromFeed) return signal.test(product.name || '')
   return Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
 }
+// Body types without a word stores use (Curvy, Straight, Slim, Broad and so on) don't narrow anything. Instead the
+// shapes our Fit Guide suggests for that body type (its "shop" searches, for example pencil skirts for Curvy) come
+// first. A piece counts when its name has every word of one of those searches.
+const shapeWords = (term) => term.toLowerCase().replace(/-/g, ' ').replace(/\bsize \S+/g, '').split(/\s+/).filter(Boolean).map((word) => word.replace(/s$/, ''))
+function shapeGuide(gender, selected) {
+  if (!selected || BODY_SIGNALS[selected]) return null
+  const entry = (fitGuide[gender] || []).find((item) => item.type === selected) || [...fitGuide.Women, ...fitGuide.Men].find((item) => item.type === selected)
+  if (!entry) return null
+  return { labels: entry.shop.map(([label]) => label), terms: entry.shop.map(([, words]) => shapeWords(words)), gender: fitGuide.Women.includes(entry) ? 'Women' : 'Men' }
+}
+function suitsShape(product, guide) {
+  const words = ` ${(product.name || '').toLowerCase().replace(/[-/]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).map((word) => word.replace(/s$/, '')).join(' ')} `
+  return guide.terms.some((term) => term.every((word) => words.includes(` ${word} `)))
+}
+
+// The Size filter. Sizes come from the store feeds (the sizes a store listed as in stock on the feed date),
+// so a piece with no size list is left out while a size is chosen. XXL and 2XL are the same size.
+const SIZE_OPTIONS = [['All sizes', ''], ...['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].map((size) => [size, size.toLowerCase()]), ...['0', '2', '4', '6', '8', '10', '12', '14', '16'].map((size) => [`Size ${size}`, size]), ['One size', 'one size']]
+const sizeKey = (size) => String(size).trim().toLowerCase().replace(/^0+(?=\d)/, '').replace(/^xxxl$/, '3xl').replace(/^xxl$/, '2xl').replace(/^os$|^o\/s$|^one size fits all$/, 'one size')
+function sizeMatches(product, size) {
+  if (!size) return true
+  return [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].some((listed) => sizeKey(listed) === size)
+}
+// Words in a search that ask for a fit stores do name (a petite blazer, tall jeans, plus-size dresses).
+const FIT_WORDS = [['petite', /\bpetites?\b/i], ['tall', /\btall\b/i], ['plus size', /\bplus(?:[- ]size)?\b|\bcurve\b/i]]
+
 // One-tap starting points shown when a search finds nothing. Each is checked against the real catalog.
 const popularSearches = [
   ['Tuxedos', '/shop?collection=tuxedos'],
@@ -71,6 +98,7 @@ export default function Shop() {
   // Inside the Sportswear collection: leggings, sports bras, shorts and so on.
   const [kind, setKind] = useState(searchParams.get('kind') || '')
   const [sort, setSort] = useState(searchParams.get('sort') || '')
+  const [size, setSize] = useState(searchParams.get('size') || '')
 
   const [loaded, setLoaded] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -93,6 +121,7 @@ export default function Shop() {
     setCollection(searchParams.get('collection') || '')
     setKind(searchParams.get('kind') || '')
     setSort(searchParams.get('sort') || '')
+    setSize(searchParams.get('size') || '')
   }, [searchParams])
 
   const realProducts = useMemo(() => products.filter((product) => !isSampleListing(product)), [products])
@@ -118,19 +147,30 @@ export default function Shop() {
     (!f.fast || fastDeliveryFor(product.vendor)) &&
     (f.collection !== 'tuxedos' || product.tuxedo === true) &&
     (f.collection !== 'sportswear' || isSportswear(product)) &&
-    (!f.kind || sportKind(product) === f.kind)
+    (!f.kind || sportKind(product) === f.kind) &&
+    sizeMatches(product, f.size)
   )
-  const activeFilters = { retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind }
-  const passesFilters = useMemo(() => makePasses(activeFilters), [retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  const activeFilters = { retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind, size }
+  const passesFilters = useMemo(() => makePasses(activeFilters), [retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind, size]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shape = useMemo(() => shapeGuide(gender, bodyType), [gender, bodyType])
+  // A search that asks for petite, tall or plus: stores don't tag those, so pieces whose name says it come first.
+  const fitWord = search ? FIT_WORDS.find(([, pattern]) => pattern.test(deferredQuery)) : null
   const filtered = useMemo(() => {
-    const matching = (search ? search.results : catalogProducts).filter(passesFilters)
+    let matching = (search ? search.results : catalogProducts).filter(passesFilters)
+    // Stable "these first" reordering: the Fit Guide's shapes for the chosen body type, and named fits in a search.
+    const first = (test) => { const yes = []; const no = []; matching.forEach((product) => (test(product) ? yes : no).push(product)); matching = [...yes, ...no] }
+    if (fitWord) first((product) => fitWord[1].test(product.name || ''))
     if (sort === 'low') return [...matching].sort((a, b) => roughUsd(a) - roughUsd(b))
     if (sort === 'high') return [...matching].sort((a, b) => roughUsd(b) - roughUsd(a))
+    if (shape) first((product) => suitsShape(product, shape))
     // Search results are already in order of relevance. Otherwise keep the store mix but put everyday clothing first.
     if (search) return matching
     const rank = (product) => CATEGORY_RANK[product.category] ?? 1
-    return matching.map((product, index) => [product, index]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([product]) => product)
-  }, [catalogProducts, search, passesFilters, sort])
+    const shapeRank = (product) => (shape && suitsShape(product, shape) ? 0 : 1)
+    return matching.map((product, index) => [product, index]).sort((a, b) => shapeRank(a[0]) - shapeRank(b[0]) || rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([product]) => product)
+  }, [catalogProducts, search, passesFilters, sort, shape, fitWord?.[0]]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shapeCount = useMemo(() => (shape ? filtered.filter((product) => suitsShape(product, shape)).length : 0), [filtered, shape])
+  const fitCount = useMemo(() => (fitWord ? filtered.filter((product) => fitWord[1].test(product.name || '')).length : 0), [filtered, fitWord?.[0]]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // How many hidden sample listings would match the same search and filters.
   const hiddenSamples = useMemo(() => {
@@ -140,7 +180,7 @@ export default function Shop() {
   }, [samples, loaded, deferredQuery, sampleProducts, passesFilters])
   const realShown = samples ? filtered.filter((product) => !isSampleListing(product)).length : filtered.length
 
-  const activeCount = [query, retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection].filter(Boolean).length
+  const activeCount = [query, retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, size].filter(Boolean).length
   // The filters tucked under "More filters", counted for its badge.
   const moreCount = [retailer, brand, color, bodyType, market, fast, samples].filter(Boolean).length
   const chips = [
@@ -148,6 +188,7 @@ export default function Shop() {
     gender && [`For: ${gender}`, 'gender'],
     category && [`Item: ${category}`, 'category'],
     priceTier && [priceOptions.find(([, value]) => value === priceTier)?.[0], 'priceTier'],
+    size && [`Size: ${SIZE_OPTIONS.find(([, value]) => value === size)?.[0].replace(/^Size /, '') || size}`, 'size'],
     retailer && [`Store: ${retailer}`, 'store'],
     brand && [`Brand: ${brand}`, 'brand'],
     color && [`Color: ${shoppingColors.find((option) => option.value === color)?.label || color}`, 'color'],
@@ -162,7 +203,7 @@ export default function Shop() {
   const visibleChips = chips.filter(([, key]) => !['gender', 'category', 'collection', 'kind'].includes(key))
 
   // When nothing matches, say which single filter to remove and how many items that would bring back.
-  const filterKeyOf = { gender: 'gender', category: 'category', priceTier: 'priceTier', store: 'retailer', brand: 'brand', color: 'color', bodyType: 'bodyType', market: 'market', fast: 'fast', collection: 'collection', kind: 'kind' }
+  const filterKeyOf = { gender: 'gender', category: 'category', priceTier: 'priceTier', store: 'retailer', brand: 'brand', color: 'color', bodyType: 'bodyType', market: 'market', fast: 'fast', collection: 'collection', kind: 'kind', size: 'size' }
   const relaxations = loaded && filtered.length === 0
     ? chips.filter(([, key]) => filterKeyOf[key])
       .map(([label, key]) => [label, key, (search ? search.results : catalogProducts).filter(makePasses({ ...activeFilters, [filterKeyOf[key]]: '' })).length])
@@ -212,7 +253,7 @@ export default function Shop() {
   const categoryCounts = useMemo(() => {
     const pool = (search ? search.results : catalogProducts).filter(makePasses({ ...activeFilters, category: '' }))
     return Object.fromEntries(categoryOrder.map((key) => [key, pool.filter((product) => matchesCategory(product, key)).length]))
-  }, [categoryOrder,search, catalogProducts, retailer, brand, gender, bodyType, priceTier, market, color, fast, collection, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [categoryOrder, search, catalogProducts, retailer, brand, gender, bodyType, priceTier, market, color, fast, collection, kind, size]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The page title says where you are.
   const trimmedQuery = (searchParams.get('q') || '').trim()
@@ -221,7 +262,7 @@ export default function Shop() {
     : collection === 'sportswear' ? (possessive ? `${possessive} sportswear` : 'Sportswear')
     : trimmedQuery ? `“${trimmedQuery}”`
     : category ? (possessive ? `${possessive} ${categoryLabel(category).toLowerCase()}` : categoryLabel(category))
-    : [retailer || gender, { budget: 'under $60', treat: '$60 to $180', splurge: '$180 and up' }[priceTier]].filter(Boolean).join(' ') || 'Shop every store'
+    : [retailer || gender, { budget: 'under $60', treat: '$60 to $179', splurge: '$180 and up' }[priceTier]].filter(Boolean).join(' ') || 'Shop every store'
   // The browser tab and history say where you are too (Layout leaves the shop's tab title to this page).
   useEffect(() => {
     const where = trimmedQuery ? `Search: ${trimmedQuery}` : pageTitle === 'Shop every store' ? 'Shop every store' : pageTitle
@@ -274,7 +315,7 @@ export default function Shop() {
   }
 
   const clearAll = () => {
-    setQuery(''); setRetailer(''); setBrand(''); setGender(''); setBodyType(''); setPriceTier(''); setMarket(''); setCategory(''); setColor(''); setFast(''); setSamples(''); setCollection(''); setKind(''); setSort(''); setSearchParams({})
+    setQuery(''); setRetailer(''); setBrand(''); setGender(''); setBodyType(''); setPriceTier(''); setMarket(''); setCategory(''); setColor(''); setFast(''); setSamples(''); setCollection(''); setKind(''); setSort(''); setSize(''); setSearchParams({})
   }
 
   // Turning samples on or off keeps every other search and filter as it is.
@@ -331,6 +372,7 @@ export default function Shop() {
         <span className="hidden text-[11px] uppercase tracking-[.16em] text-neutral-500 sm:inline">Filter by:</span>
         <InlineSelect label="For" value={gender} onChange={(value) => update({ gender: value, bodyType: '', category: '' })} options={[['Everyone', ''], ['Women', 'Women'], ['Men', 'Men'], ['Children', 'Children']]} />
         <InlineSelect label="Price" value={priceTier} onChange={(value) => update({ priceTier: value })} options={priceOptions} />
+        <InlineSelect label="Size" value={size} onChange={(value) => update({ size: value })} options={SIZE_OPTIONS} />
         <InlineSelect label="Color" value={color} onChange={(value) => update({ color: value })} options={[['All colors', ''], ...shoppingColors.map(({ label, value }) => [label, value])]} />
         <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="flex min-h-11 items-center gap-1.5 text-[11px] uppercase tracking-[.16em] text-neutral-900">
           <SlidersHorizontal size={13} strokeWidth={1.5} /> More filters{moreCount > 0 ? ` (${moreCount})` : ''}
@@ -344,7 +386,7 @@ export default function Shop() {
           <FilterSelect label="Fashion brand" value={brand} onChange={(value) => update({ brand: value })} options={[['All brands', ''], ...brands.map((value) => [value, value])]} />
           <div>
             <FilterSelect label="Body type" value={bodyType} onChange={(value) => update({ bodyType: value })} options={[['All body types', ''], ...bodyTypes.map((value) => [value, value])]} />
-            <p className="mt-1.5 text-[11px] leading-4 text-neutral-500">{bodyType && BODY_SIGNALS[bodyType] ? `Showing only items whose name says “${bodyType.toLowerCase()}”.` : 'Most stores don’t say which body types a piece suits, so this narrows only the listings that do. Our Fit Guide has styling tips by body type.'}</p>
+            <p className="mt-1.5 text-[11px] leading-4 text-neutral-500">{bodyType && BODY_SIGNALS[bodyType] ? `Showing only items whose name says “${bodyType.toLowerCase()}”.` : 'Stores don’t say which body types a piece suits. Petite, tall and plus show pieces named that way; other body types put the shapes our Fit Guide suggests first.'}</p>
           </div>
           <FilterSelect label="Market" value={market} onChange={(value) => update({ market: value })} options={[['All fashion', ''], ['Luxury', 'Luxury'], ['Asian Market', 'Asian Market'], ['Everyday & Designer', 'Everyday & Designer'], ['Resale & Vintage', 'Resale & Vintage']]} />
         </div>
@@ -362,13 +404,24 @@ export default function Shop() {
           <button type="button" onClick={clearAll} className="min-h-9 px-2 text-[11px] uppercase tracking-[.14em] underline underline-offset-4">Clear all</button>
         </div>
       )}
-      {/* Body types other than petite, tall and plus can't narrow store listings, so say so instead of implying it. */}
-      {bodyType && !BODY_SIGNALS[bodyType] && (
+      {/* Body types other than petite, tall and plus can't narrow store listings: the Fit Guide's suggested shapes come first instead, and the page says so. */}
+      {bodyType && !BODY_SIGNALS[bodyType] && loaded && (
         <p className="mt-3 text-[12px] leading-5 text-neutral-500">
-          Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results.{' '}
-          <Link to={`/fit-guide?gender=${gender === 'Men' ? 'Men' : 'Women'}`} className="underline underline-offset-4">Styling tips for {bodyType.toLowerCase()} shapes</Link>
+          {shape && shapeCount > 0
+            ? <>Shapes our Fit Guide suggests for {bodyType.toLowerCase()} figures ({shape.labels.join(', ').toLowerCase()}) come first: {shapeCount.toLocaleString()} {shapeCount === 1 ? 'piece' : 'pieces'} here. Stores don&rsquo;t say which body types a piece suits, so nothing else is hidden.{' '}</>
+            : <>Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results{shape ? ', and none of them is a shape our Fit Guide suggests for it' : ''}.{' '}</>}
+          <Link to={`/fit-guide?gender=${shape?.gender || (gender === 'Men' ? 'Men' : 'Women')}`} className="underline underline-offset-4">Styling tips for {bodyType.toLowerCase()} shapes</Link>
         </p>
       )}
+      {/* A search for a petite, tall or plus piece: stores don't tag fit, so say how many names say it. */}
+      {fitWord && loaded && (
+        <p className="mt-3 text-[12px] leading-5 text-neutral-500" role="status">
+          {fitCount > 0
+            ? `${fitCount.toLocaleString()} ${fitCount === 1 ? 'piece says' : 'pieces say'} “${fitWord[0]}” in the name and ${fitCount === 1 ? 'comes' : 'come'} first. Stores rarely tag fit, so the rest are close matches that may not be cut for ${fitWord[0]} figures.`
+            : `No piece here says “${fitWord[0]}” in its name, so these are close matches that may not be cut for ${fitWord[0]} figures. Check the store’s own size guide.`}
+        </p>
+      )}
+      {size && loaded && <p className="mt-3 text-[12px] leading-5 text-neutral-500">Size {SIZE_OPTIONS.find(([, value]) => value === size)?.[0].replace(/^Size /, '') || size}: pieces whose store listed it in stock when our product list was last updated. Stock changes, so the store&rsquo;s page has the final word.</p>}
 
       <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
         <p className="text-[11px] uppercase tracking-[.16em] text-neutral-700" role="status">{!loaded ? 'Loading…' : samples ? `${filtered.length.toLocaleString()} pieces, ${(filtered.length - realShown).toLocaleString()} of them sample listings` : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'piece' : 'pieces'} from ${storeCount === 1 ? '1 store' : `${storeCount} stores`}`}</p>
@@ -441,7 +494,7 @@ export default function Shop() {
           )}
         </>
       ) : !loaded ? (
-        <div className="bg-[#F3F2EF] px-6 py-16 text-center" aria-busy="true"><p className="text-[11px] uppercase tracking-[.16em] text-neutral-500">Loading the marketplace…</p></div>
+        <ProductGridSkeleton label="Loading the marketplace…" />
       ) : (
         <div className="bg-[#F3F2EF] px-6 py-16 text-center">
           <h2 className="font-serif text-2xl">{hiddenSamples > 0 ? 'No verified items for this yet.' : 'Nothing in our marketplace matched that search.'}</h2>

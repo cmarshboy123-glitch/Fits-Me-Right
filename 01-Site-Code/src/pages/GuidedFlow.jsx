@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import BodyShape from '../components/BodyShape'
-import ProductGrid from '../components/ProductGrid'
+import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { useStyle } from '../context/StyleContext'
-import { getRecommendedWithFallbacks, getTopStoresByTier } from '../services/catalogService'
+import { getRealProducts, getRecommendedWithFallbacks, getTopStoresByTier } from '../services/catalogService'
 import { summarizeSelections } from '../utils/summarizeSelections'
 
 const steps = ['gender', 'body-type', 'price', 'shirt-size', 'pants-size', 'dress-code', 'save-profile', 'results']
@@ -40,7 +40,7 @@ export default function GuidedFlow() {
   const { selections, profiles, updateSelection, resetSelections, saveProfile, loadProfile, deleteProfile } = useStyle()
   const [results, setResults] = useState([])
   const [alternatives, setAlternatives] = useState([])
-  const [tierStores, setTierStores] = useState({})
+  const [tierStores, setTierStores] = useState(null)
   const [visibleCount, setVisibleCount] = useState(24)
   const [loading, setLoading] = useState(step === 'results')
   const [profileName, setProfileName] = useState('')
@@ -55,7 +55,13 @@ export default function GuidedFlow() {
     ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${latestVerifiedAt}T00:00:00Z`))
     : null
 
-  useEffect(() => { if (step === 'price') getTopStoresByTier().then(setTierStores) }, [step])
+  // Start loading the catalog as soon as the edit begins, so the store names on the budget step are ready by then.
+  useEffect(() => { getRealProducts().catch(() => {}) }, [])
+  useEffect(() => {
+    if (step !== 'price') return
+    setTierStores(null)
+    getTopStoresByTier(4, selections.gender === 'Men' ? 'Men' : 'Women').then(setTierStores).catch(() => setTierStores({}))
+  }, [step, selections.gender])
   useEffect(() => { if (index === -1) navigate('/style/gender', { replace: true }) }, [index, navigate])
   useEffect(() => {
     if (step === 'results') {
@@ -89,6 +95,7 @@ export default function GuidedFlow() {
           <button onClick={restart} className="flex min-h-11 items-center gap-2 text-sm font-bold"><RotateCcw size={16} /> START AGAIN</button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-6"><p className="text-sm font-bold">{loading ? 'CURATING…' : `${results.length} MATCH${results.length === 1 ? '' : 'ES'}`}</p><div className="flex items-center gap-5"><button onClick={() => navigate('/style/save-profile')} className="flex min-h-11 items-center gap-2 text-sm font-bold"><BookmarkPlus size={17} /> SAVE PROFILE</button><button onClick={() => navigate('/style/dress-code')} className="flex min-h-11 items-center gap-2 text-sm font-bold"><SlidersHorizontal size={17} /> EDIT FILTERS</button></div></div>
+        {loading && <ProductGridSkeleton label="Curating your edit…" />}
         {!loading && results.length > 0 && <><div className="mb-7 border-y border-black py-5"><p className="text-[10px] font-black uppercase tracking-[.24em] text-neutral-500">Verified direct matches</p><div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">{[...new Set(results.map((product) => product.vendor))].map((vendor) => <span key={vendor}>{vendor}</span>)}</div><p className="mt-3 max-w-2xl text-xs leading-5 text-neutral-500">Each button opens that exact retailer product page. Prices and size availability {latestVerifiedLabel ? `were checked ${latestVerifiedLabel}` : 'are a snapshot'} and can change at the store.</p></div><ProductGrid products={results.slice(0, visibleCount)} />{visibleCount < results.length && <div className="mt-10 flex flex-col items-center gap-2"><button onClick={() => setVisibleCount((count) => count + 24)} className="flex min-h-12 items-center gap-2 rounded-full border border-neutral-300 bg-white px-8 text-sm font-bold transition hover:border-black">LOAD MORE</button><p className="text-xs text-neutral-500">Showing {Math.min(visibleCount, results.length)} of {results.length}</p></div>}</>}
         {!loading && alternatives.map((group) => <div key={group.title} className="mt-12 border-t border-black pt-8"><h2 className="text-2xl">{group.title}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">{group.note}</p><div className="mt-6"><ProductGrid products={group.products} /></div></div>)}
         {!loading && results.length === 0 && alternatives.length === 0 && <div className="grid place-items-center rounded-3xl bg-neutral-100 px-6 py-24 text-center"><div><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">The edit is still in progress</p><h2 className="mt-3 text-3xl font-black">Nothing matches that combination yet.</h2><p className="mx-auto mt-3 max-w-md text-neutral-600">We only show real products, so when none fit every choice we say so. Try changing the occasion or the price level.</p><button onClick={() => navigate('/style/dress-code')} className="mt-7 rounded-full bg-black px-7 py-4 text-sm font-bold text-white">CHANGE DRESS CODE</button></div></div>}
@@ -107,23 +114,23 @@ export default function GuidedFlow() {
   }
 
   return (
-    <section className="mx-auto min-h-[70vh] max-w-6xl px-4 py-10 lg:px-8 lg:py-16">
-      <div className="mb-12"><div className="mb-6 flex items-center justify-between text-xs font-bold"><span>YOUR STYLE EDIT</span><span>{index < 3 ? `Step ${index + 1} of 3` : 'Optional details'}</span></div><div className="h-1 overflow-hidden rounded-full bg-neutral-200"><div className="h-full bg-neutral-900 transition-all" style={{ width: `${index < 3 ? ((index + 1) / 3) * 100 : 100}%` }} /></div></div>
-      <button onClick={back} className="mb-4 flex min-h-11 items-center gap-2 text-sm font-bold"><ArrowLeft size={17} /> BACK</button>
-      <div className="mb-10 max-w-2xl"><h1 className="text-4xl font-black tracking-tight sm:text-5xl">{titles[step]?.[0]}</h1><p className="mt-4 leading-7 text-neutral-600">{titles[step]?.[1]}</p></div>
+    <section className="mx-auto min-h-[70vh] max-w-6xl px-4 py-8 lg:px-8 lg:py-10">
+      <div className="mb-6"><div className="mb-4 flex items-center justify-between text-xs font-bold"><span>YOUR STYLE EDIT</span><span>{index < 3 ? `Step ${index + 1} of 3` : 'Optional details'}</span></div><div className="h-1 overflow-hidden rounded-full bg-neutral-200"><div className="h-full bg-neutral-900 transition-all" style={{ width: `${index < 3 ? ((index + 1) / 3) * 100 : 100}%` }} /></div></div>
+      <button onClick={back} className="mb-2 flex min-h-11 items-center gap-2 text-sm font-bold"><ArrowLeft size={17} /> BACK</button>
+      <div className="mb-6 max-w-2xl"><h1 className="text-3xl font-black tracking-tight sm:text-4xl">{titles[step]?.[0]}</h1><p className="mt-2 leading-7 text-neutral-600">{titles[step]?.[1]}</p></div>
 
       <div key={step} className="guided-step-enter">
       {step === 'gender' && <div className="grid gap-4 sm:grid-cols-2">{['Women', 'Men'].map((value) => <button key={value} onClick={() => choose('gender', value)} className="group relative min-h-[440px] overflow-hidden rounded-[2rem] text-left text-white"><img src={value === 'Women' ? '/assets/fit-women-diverse-v4.webp' : '/assets/fit-men-diverse-v4.webp'} alt={`${value} from diverse backgrounds with varied builds`} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent" /><div className="absolute bottom-0 flex w-full items-center justify-between p-7"><span className="font-serif text-3xl">{value}</span><ArrowRight /></div></button>)}</div>}
 
       {step === 'body-type' && <div className="grid border-y border-black lg:grid-cols-[260px_1fr]">
-        <aside className="border-b border-black bg-[#F4EEE2] p-6 lg:border-b-0 lg:border-r lg:p-8">
+        <aside className="order-last border-t border-black bg-[#F4EEE2] p-6 lg:order-none lg:border-r lg:border-t-0 lg:p-8">
           <p className="text-[11px] font-bold uppercase tracking-[.22em] text-neutral-500">A note on fit</p>
           <h2 className="mt-5 text-2xl font-black tracking-tight">Bodies are individual. These are simply starting points.</h2>
           <p className="mt-4 text-sm leading-6 text-neutral-700">Choose the proportion closest to yours. Next, set a spending range to see which stores belong in your edit.</p>
           <Link to={`/fit-guide?gender=${selections.gender === 'Men' ? 'Men' : 'Women'}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-black underline">WHAT STYLISTS SUGGEST FOR EACH <ArrowRight size={14} /></Link>
         </aside>
         <div className="grid grid-cols-2 sm:grid-cols-3">
-          {bodyTypes.map((value) => <button key={value} onClick={() => choose('bodyType', value)} className={`group flex min-h-64 flex-col items-center justify-between border-b border-r border-neutral-300 p-5 text-center transition-colors ${selections.bodyType === value ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100'}`}>
+          {bodyTypes.map((value) => <button key={value} onClick={() => choose('bodyType', value)} className={`group flex min-h-56 flex-col items-center justify-between border-b border-r border-neutral-300 p-4 text-center transition-colors ${selections.bodyType === value ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100'}`}>
             <BodyShape type={value} gender={selections.gender === 'Men' ? 'Men' : 'Women'} />
             <span><span className="block text-base font-black">{value}</span><span className={`mt-1 block text-xs leading-5 ${selections.bodyType === value ? 'text-neutral-300' : 'text-neutral-600 group-hover:text-neutral-800'}`}>{bodyTypeDetails[value]}</span></span>
           </button>)}
@@ -132,7 +139,7 @@ export default function GuidedFlow() {
 
       {step === 'shirt-size' && <SizeGrid icon={<Shirt size={28} />} sizes={shirtSizes} selected={selections.shirtSize} onChoose={(value) => choose('shirtSize', value)} />}
       {step === 'pants-size' && <SizeGrid icon={<Ruler size={28} />} sizes={pantsSizes} selected={selections.pantsSize} onChoose={(value) => choose('pantsSize', value)} />}
-      {step === 'price' && <div className="grid border-l border-t border-black md:grid-cols-3">{prices.map((price, index) => <button key={price.value} onClick={() => choosePriceAndSearch(price.value)} className="group flex min-h-80 flex-col items-start gap-8 border-b border-r border-black p-7 text-left transition-colors hover:bg-neutral-100"><span aria-hidden="true" className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-[.22em]"><span>Price edit</span><span>0{index + 1}</span></span><span className="block"><span className="block font-serif text-3xl">{price.title}</span><span className="mt-2 block text-neutral-600 group-hover:text-black">{price.detail}</span><span className="mt-7 block border-t border-black/25 pt-4 text-[10px] font-black uppercase tracking-[.18em]">Stores you may see</span><span className="mt-2 block text-xs leading-6 text-neutral-600 group-hover:text-black">{(tierStores[price.value] || []).join(' · ')}</span><span className="mt-5 block text-[10px] font-black uppercase tracking-[.18em]">Search this edit</span></span><ArrowRight className="mt-auto" /></button>)}</div>}
+      {step === 'price' && <div className="grid border-l border-t border-black md:grid-cols-3">{prices.map((price, index) => <button key={price.value} onClick={() => choosePriceAndSearch(price.value)} className="group flex min-h-80 flex-col items-start gap-8 border-b border-r border-black p-7 text-left transition-colors hover:bg-neutral-100"><span aria-hidden="true" className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-[.22em]"><span>Price edit</span><span>0{index + 1}</span></span><span className="block"><span className="block font-serif text-3xl">{price.title}</span><span className="mt-2 block text-neutral-600 group-hover:text-black">{price.detail}</span><span className="mt-7 block border-t border-black/25 pt-4 text-[10px] font-black uppercase tracking-[.18em]">Stores you may see</span><span className="mt-2 block text-xs leading-6 text-neutral-600 group-hover:text-black">{tierStores ? ((tierStores[price.value] || []).join(' · ') || 'Stores from across the marketplace') : <span className="inline-block animate-pulse text-neutral-400">Finding stores…</span>}</span><span className="mt-5 block text-[10px] font-black uppercase tracking-[.18em]">Search this edit</span></span><ArrowRight className="mt-auto" /></button>)}</div>}
       {step === 'dress-code' && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{dressCodes.map((value, i) => <button key={value} onClick={() => choose('dressCode', value)} className="flex min-h-28 items-center justify-between rounded-2xl border border-neutral-300 p-5 text-left font-bold transition hover:border-black hover:bg-neutral-100"><span><span className="mr-4 text-xs text-neutral-400">{String(i + 1).padStart(2, '0')}</span>{value}</span><ArrowRight size={18} /></button>)}</div>}
       {step === 'save-profile' && <div className="grid border-y border-black lg:grid-cols-[1fr_1.15fr]">
         <div className="border-b border-black bg-[#F4EEE2] p-7 lg:border-b-0 lg:border-r lg:p-10">

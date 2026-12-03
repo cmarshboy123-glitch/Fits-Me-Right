@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import ProductGrid from '../components/ProductGrid'
+import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { getRealProducts } from '../services/catalogService'
 import { parseShoppingIntent, productMatchesIntent, searchCatalog } from '../utils/searchIntent'
 
@@ -86,7 +86,7 @@ export default function CobblerCorner() {
             </div>
           </div>
         ) : !loaded ? (
-          <div className="rounded-2xl bg-neutral-100 py-20 text-center" aria-busy="true"><p className="text-sm font-bold text-neutral-500">Loading the shoe collection…</p></div>
+          <ProductGridSkeleton label="Loading the shoe collection…" />
         ) : <div className="rounded-2xl bg-neutral-100 py-20 text-center"><h2 className="text-2xl font-bold">New steps are coming soon.</h2><p className="mt-2 text-neutral-600">Our cobblers are putting on the finishing touches.</p></div>}
       </section>
     </>

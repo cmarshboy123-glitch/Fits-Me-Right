@@ -15,7 +15,7 @@ const groups = [
       },
       {
         q: 'Can I buy several pieces at once?',
-        a: 'Tap “Add to bag” under any piece (or “Add all to your bag” on your wishlist). Your bag sorts everything by store and gives you a short checklist for each one: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces; we never take payment. Your bag is kept in this browser only.',
+        a: 'Tap “Add to bag” under any piece (or “Add all to your bag” on your wishlist). Your bag sorts everything by store and gives you a short checklist for each one. For most stores you can pick your size right in the bag (the sizes and stock come live from the store), and “Check out at” then opens that store’s own checkout with your pieces and sizes already in. For the others: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces; we never take payment. Your bag is kept in this browser only.',
         link: ['/bag', 'Open your bag'],
       },
       {
@@ -43,8 +43,8 @@ const groups = [
       },
       {
         q: 'Can I sell my own clothes on Fits Me Right?',
-        a: 'Not directly. We don’t take listings, hold items or handle payments. Thrift Corner points you to resale marketplaces that do, with a few simple steps for getting your clothes ready to sell.',
-        link: ['/thrift-corner', 'Visit Thrift Corner'],
+        a: 'Not directly. We don’t take listings, hold items or handle payments. Our Sell your clothes page points you to resale marketplaces that do, with a few simple steps for getting your clothes ready to sell.',
+        link: ['/thrift-corner', 'Sell your clothes'],
       },
     ],
   },

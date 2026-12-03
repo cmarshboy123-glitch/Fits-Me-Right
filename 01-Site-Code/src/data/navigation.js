@@ -1,5 +1,5 @@
 // One map of how the site is organised, shared by the header menus, the footer and the shop's category row,
-// so a link added here shows up everywhere it should. Layout follows the boutique pattern (Women, Men, Edits,
+// so a link added here shows up everywhere it should. Layout follows the boutique pattern (Women, Men, Find your fit,
 // each opening a menu of small-caps columns with plain links and one photo).
 
 // Shop wording for the catalogue's categories. The data keeps its own names; only the labels change.
@@ -35,7 +35,7 @@ export const menus = [
       ['Collections', [
         ['Sportswear', shop({ gender: 'Women', collection: 'sportswear' })],
         ['On a budget', shop({ gender: 'Women', priceTier: 'budget' })],
-        ['Thrift & vintage', '/thrifty-shopper'],
+        ['Thrift & Vintage', '/thrifty-shopper'],
         ['Need it fast', '/fast'],
       ]],
     ],
@@ -59,14 +59,14 @@ export const menus = [
         ['Tuxedos', shop({ collection: 'tuxedos' })],
         ['Sportswear', shop({ gender: 'Men', collection: 'sportswear' })],
         ['On a budget', shop({ gender: 'Men', priceTier: 'budget' })],
-        ['Thrift & vintage', '/thrifty-shopper'],
+        ['Thrift & Vintage', '/thrifty-shopper'],
         ['Need it fast', '/fast'],
       ]],
     ],
     feature: { title: 'Tailoring', link: 'Shop now', to: shop({ gender: 'Men', category: 'Suits' }), image: '/assets/unique/home-business-casual-men-v1.webp', position: 'center 25%' },
   },
   {
-    label: 'Edits',
+    label: 'Find your fit',
     to: '/style/gender',
     columns: [
       ['The concierge', [
@@ -79,7 +79,7 @@ export const menus = [
         ['Creative Corner', '/creative-corner'],
         ['Cobbler Corner', '/cobbler-corner'],
         ['Just Jewels', '/just-jewels'],
-        ['Thrifty Shopper', '/thrifty-shopper'],
+        ['Thrift & Vintage', '/thrifty-shopper'],
       ]],
       ['Yours', [
         ['Wishlist', '/wishlist'],
@@ -87,7 +87,7 @@ export const menus = [
         ['Look Book', '/look-book'],
         ['Your account', '/account'],
         ['Style profiles', '/profiles'],
-        ['Thrift Corner: sell your stuff', '/thrift-corner'],
+        ['Sell your clothes', '/thrift-corner'],
       ]],
     ],
     feature: { title: 'Creative Corner', link: 'Discover', to: '/creative-corner', image: '/assets/unique/home-creative-feature-v1.webp', position: 'center' },

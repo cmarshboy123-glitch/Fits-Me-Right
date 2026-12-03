@@ -72,9 +72,11 @@ export default function Match() {
   const [outcome, setOutcome] = useState(null)
   const [copied, setCopied] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   useEffect(() => { getRealProducts().then(setCatalog) }, [])
 
+  const extrasFilled = ['brand', 'color', 'material', 'fit', 'style', 'details', 'minPrice', 'maxPrice'].filter((name) => String(form[name]).trim()).length
   const set = (name, value) => setForm((current) => ({ ...current, [name]: value }))
   const stores = useMemo(() => (catalog ? [...new Set(catalog.map((product) => product.vendor))].sort() : []), [catalog])
   const prompt = useMemo(() => buildPrompt(form), [form])
@@ -118,6 +120,12 @@ export default function Match() {
               {[['', 'Anyone'], ['Women', 'Women'], ['Men', 'Men'], ['Children', 'Children']].map(([value, text]) => <option key={value} value={value}>{text}</option>)}
             </select>
           </label>
+          <Field name="size" text="Size" form={form} set={set} placeholder="e.g. M, 8, 32" />
+        </div>
+        {/* The rest is optional, so it stays folded away until wanted (and opens by itself when something in it is filled). */}
+        <details open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)} className="border-t border-neutral-200 pt-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-semibold uppercase tracking-[.14em] underline underline-offset-4">{detailsOpen ? 'Fewer details' : `Add details${extrasFilled ? ` (${extrasFilled})` : ''}: color, material, fit, price…`}</summary>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field name="brand" text="Brand" form={form} set={set} placeholder="Preferred brand, if any" />
           <label><span className={label}>Color or shade</span>
             <input value={form.color} onChange={(event) => set('color', event.target.value)} list="match-colors" placeholder="e.g. ivory, navy, olive" maxLength={40} className={field} />
@@ -127,10 +135,10 @@ export default function Match() {
           <Field name="fit" text="Fit" form={form} set={set} placeholder="Slim, oversized, relaxed, tailored…" />
           <Field name="style" text="Style" form={form} set={set} placeholder="Minimalist, classic, vintage…" />
           <Field name="details" text="Design details" form={form} set={set} placeholder="Neckline, sleeves, buttons, pockets, print…" />
-          <Field name="size" text="Size" form={form} set={set} placeholder="e.g. M, 8, 32" />
           <Field name="minPrice" text="Lowest price ($)" form={form} set={set} placeholder="0" inputMode="decimal" />
           <Field name="maxPrice" text="Highest price ($)" form={form} set={set} placeholder="500" inputMode="decimal" />
         </div>
+        </details>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={!catalog} className="min-h-12 bg-neutral-950 px-8 text-xs font-semibold uppercase tracking-[.14em] text-white transition hover:bg-neutral-700 disabled:opacity-50">{catalog ? 'Find my matches' : 'Loading the marketplace…'}</button>
           <button type="button" onClick={() => { setForm(empty); setOutcome(null) }} className="min-h-12 px-4 text-xs font-semibold uppercase tracking-[.14em] underline underline-offset-4">Clear</button>

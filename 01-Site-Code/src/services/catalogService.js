@@ -38,14 +38,40 @@ const FEED_BODY_TYPES = {
 // shipped as a static file next to the site and added to whatever the API returns. Every visitor
 // downloads that file, so it is stored as tables of repeated values plus one short row per item;
 // this puts each row back together (keep in step with compactCatalog() in the builder).
+// A product's id comes from its own page address, not its position in the file, so refreshing the feed (which
+// reorders and adds items) keeps every saved heart, bag item and Look Book entry pointing at the same piece.
+// cyrb53: a fast 53-bit string hash; with ~25,000 items a clash is vanishingly unlikely. Kept above 10^9 so it can
+// never collide with the API's own small ids or the hand-checked ids from 200001.
+function stableId(text) {
+  let h1 = 0xdeadbeef
+  let h2 = 0x41c6ce57
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text.charCodeAt(i)
+    h1 = Math.imul(h1 ^ ch, 2654435761)
+    h2 = Math.imul(h2 ^ ch, 1597334677)
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return 1e9 + ((4294967296 * (2097151 & h2) + (h1 >>> 0)) % (Number.MAX_SAFE_INTEGER - 1e9))
+}
+
+// Stock codes some stores put in the brand field ("S22382_NAVY") aren't brands.
+const looksLikeCode = (value) => /\d/.test(value) && /^[A-Z0-9_\-./ ]+$/.test(value) && !/\s[a-z]/.test(value)
+
 function expandExtraCatalog(data) {
   const { checkedOn, firstId, stores, vendors, colors, categories, genders, dress, shirt, pants, brands, imageBases, imageTails, rows } = data
+  const seenIds = new Set()
   return rows.map(([vendorAt, genderAt, categoryAt, price, name, colorAt, dressAt, shirtAt, pantsAt, brandAt, imageBaseAt, imageFile, imageTailAt, page], index) => {
     const vendor = vendors[vendorAt]
     const gender = genders[genderAt]
     const pantsSizes = pants[pantsAt]
+    const productUrl = page.startsWith('http') ? page : `${stores[vendor]}${page || slugify(name)}`
+    let id = stableId(productUrl)
+    if (seenIds.has(id)) id = firstId + index // the same address twice in one file: fall back to its position
+    seenIds.add(id)
+    const brand = brands[brandAt]
     return {
-      id: firstId + index,
+      id,
       name,
       gender,
       category: categories[categoryAt],
@@ -53,14 +79,14 @@ function expandExtraCatalog(data) {
       priceTier: price < 60 ? 'budget' : price < 180 ? 'treat' : 'splurge',
       imageUrl: imageBases[imageBaseAt] + imageFile + imageTails[imageTailAt],
       vendor,
-      brand: brands[brandAt] || vendor,
+      brand: brand && !looksLikeCode(brand) ? brand : vendor,
       color: colors[colorAt],
       storeTier: 'Everyday & Designer',
       bodyType: FEED_BODY_TYPES[gender] || FEED_BODY_TYPES.Women,
       dressCode: dress[dressAt],
       availableShirtSizes: shirt[shirtAt],
       ...(pantsSizes.length ? { availablePantsSizes: pantsSizes } : {}),
-      productUrl: page.startsWith('http') ? page : `${stores[vendor]}${page || slugify(name)}`,
+      productUrl,
       verifiedAt: checkedOn,
       fitNote: 'Listing details from the retailer; fit guidance not provided',
       fromFeed: true,
@@ -184,10 +210,15 @@ export async function getRecommendedProducts(selections) {
 
 // The stores that really have the most items in each price level, so the quiz names stores that exist
 // in the marketplace instead of a fixed list.
-export async function getTopStoresByTier(limit = 4) {
+// The stores with the most clothing at each price level, for the shopper's collection (Women or Men). Socks,
+// jewelry, bags, shoes and underwear are left out, so a sock or bracelet shop isn't suggested for a style edit.
+const STYLE_EDIT_CATEGORIES = new Set(['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Activewear', 'Swimwear'])
+export async function getTopStoresByTier(limit = 4, gender = '') {
   const catalog = await getRealProducts()
   const counts = { budget: {}, treat: {}, splurge: {} }
   catalog.forEach((product) => {
+    if (gender && product.gender !== gender) return
+    if (!STYLE_EDIT_CATEGORIES.has(product.category)) return
     if ((!product.currency || product.currency === 'USD') && counts[product.priceTier]) {
       counts[product.priceTier][product.vendor] = (counts[product.priceTier][product.vendor] || 0) + 1
     }

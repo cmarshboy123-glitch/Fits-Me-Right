@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Recycle } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import ProductGrid from '../components/ProductGrid'
+import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { getRealProducts } from '../services/catalogService'
 import { parseShoppingIntent, productMatchesIntent, searchCatalog } from '../utils/searchIntent'
 
@@ -38,7 +38,7 @@ export default function ThriftyShopper() {
       <section className="mx-auto mt-6 grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-[#F5F0E7] px-4 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
         <div className="flex flex-col justify-center px-2 py-14 lg:px-10 lg:py-16">
           <p className="text-[11px] font-black uppercase tracking-[.28em] text-neutral-500">Real secondhand finds</p>
-          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Thrifty<br />Shopper.</h1>
+          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[.95] tracking-[-.03em] sm:text-6xl">Thrift &amp;<br />Vintage.</h1>
           <p className="mt-6 max-w-xl leading-7 text-neutral-700">One-of-one vintage and resale pieces — real sellers, real prices, real photos. Every item is unique, so once it's gone, it's gone.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/style/gender" className="flex items-center gap-3 rounded-full bg-black px-6 py-4 text-xs font-black text-white">BUILD YOUR STYLE EDIT <ArrowRight size={16} /></Link>
@@ -98,7 +98,7 @@ export default function ThriftyShopper() {
             </div>
           </div>
         ) : !loaded ? (
-          <div className="rounded-2xl bg-neutral-100 py-20 text-center" aria-busy="true"><p className="text-sm font-bold text-neutral-500">Loading vintage &amp; resale finds…</p></div>
+          <ProductGridSkeleton label="Loading vintage and resale finds…" />
         ) : <div className="rounded-2xl bg-neutral-100 py-20 text-center"><h2 className="text-2xl font-bold">New finds are coming soon.</h2><p className="mt-2 text-neutral-600">Check back as more vintage and resale pieces are added.</p></div>}
       </section>
 

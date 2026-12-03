@@ -5,7 +5,8 @@
 //   node work/build-extra-catalog.mjs              fetch the feeds live
 //   node work/build-extra-catalog.mjs --cache=DIR  reuse feeds saved earlier in DIR
 //   node work/build-extra-catalog.mjs --save=DIR   also save the feeds into DIR
-//   node work/build-extra-catalog.mjs --cap=300    most items to take from any one store
+//   node work/build-extra-catalog.mjs --cap=300    most items to take from any one store (the site was built with 500)
+//   node work/build-extra-catalog.mjs --date=YYYY-MM-DD  the "price as of" date (default: today in US Eastern time)
 //
 // Re-run it to refresh prices and stock. Retailers don't publish body-type fit or dress
 // codes, so body types are filled in generically when the site loads the file (every body
@@ -21,7 +22,9 @@ const OUTPUT = path.resolve(here, '..', 'public', 'catalog-extra.json')
 const argValue = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) || ''
 const CACHE_DIR = argValue('cache')
 const SAVE_DIR = argValue('save')
-const CHECKED_ON = new Date().toISOString().slice(0, 10)
+// The date the feeds were read, in US Eastern time (most shoppers are in the US; a UTC date can read as tomorrow).
+// --date=YYYY-MM-DD overrides it, for example when rebuilding from feeds saved on an earlier day with --cache.
+const CHECKED_ON = argValue('date') || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
 const FIRST_ID = 100000
 const PER_STORE_CAP = Number(argValue('cap')) || 260
 const MAX_PAGES = 40
@@ -50,7 +53,8 @@ const stores = [
   { name: 'Noah', base: 'https://noahny.com' },
   { name: 'Bode', base: 'https://bode.com' },
   { name: 'Tentree', base: 'https://www.tentree.com' },
-  { name: 'Bonobos', base: 'https://bonobos.com', fallback: 'Men' },
+  // Bonobos answers 500 to pages of 250 (Dec 2026), so it is read 100 at a time.
+  { name: 'Bonobos', base: 'https://bonobos.com', fallback: 'Men', pageSize: 100 },
   { name: 'Johnnie-O', base: 'https://johnnie-o.com', fallback: 'Men' },
   { name: 'Southern Tide', base: 'https://southerntide.com', fallback: 'Men' },
   { name: 'Set Active', base: 'https://setactive.co' },
@@ -111,17 +115,23 @@ async function loadFeed(store) {
   if (CACHE_DIR && fs.existsSync(cacheFile(CACHE_DIR))) return JSON.parse(fs.readFileSync(cacheFile(CACHE_DIR), 'utf8'))
 
   const all = []
-  for (let page = 1; page <= MAX_PAGES; page += 1) {
+  const pageSize = store.pageSize || 250
+  // A page that fails is skipped (some stores' feeds break on one page); three failures in a row end the store.
+  let failures = 0
+  for (let page = 1; page <= MAX_PAGES * (250 / pageSize); page += 1) {
     let products = []
     try {
-      const response = await fetch(`${store.base}/products.json?limit=250&page=${page}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) })
-      if (!response.ok) break
+      const response = await fetch(`${store.base}/products.json?limit=${pageSize}&page=${page}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) })
+      if (!response.ok) throw new Error(String(response.status))
       products = (await response.json()).products || []
+      failures = 0
     } catch {
-      break
+      failures += 1
+      if (failures >= 3 || page === 1) break
+      continue
     }
     all.push(...products)
-    if (products.length < 250) break
+    if (products.length < pageSize) break
     await new Promise((resolve) => setTimeout(resolve, 350))
   }
   if (SAVE_DIR) {
@@ -312,6 +322,9 @@ function sizesOf(product, variants, category) {
 }
 
 // ---- the rest ---------------------------------------------------------------
+// Some stores put a stock code in the brand field ("S22382_NAVY"); that isn't a brand, so it's left out.
+const looksLikeCode = (value) => /\d/.test(value) && /^[A-Z0-9_\-./ ]+$/.test(value) && !/\s[a-z]/.test(value)
+
 function dressCodesOf(category, name) {
   const text = name.toLowerCase()
   if (category === 'Activewear' || /legging|sports bra|training|\byoga\b|\brun(ning)?\b|athletic/.test(text)) return ['Casual', 'Active Wear']
@@ -363,7 +376,7 @@ function convert(store, product) {
     priceTier: priceTierOf(price),
     imageUrl: image,
     vendor: store.name,
-    ...(brand && brand.toLowerCase() !== store.name.toLowerCase() && brand.length < 40 ? { brand } : {}),
+    ...(brand && brand.toLowerCase() !== store.name.toLowerCase() && brand.length < 40 && !looksLikeCode(brand) ? { brand } : {}),
     color,
     dressCode: dressCodesOf(category, name),
     availableShirtSizes: sizes.shirt,

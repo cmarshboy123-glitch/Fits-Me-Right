@@ -23,11 +23,13 @@ Natural-language searches are parsed into structured intent. For example, `black
 
 ## Real items from store feeds
 
-`public/catalog-extra.json` holds about 24,300 real, in-stock products (real name, price, photo and exact product page) from about 70 clothing stores: those that publish a public product feed (Kith, Everlane, Faherty, Cult Gaia, Frame and others; the list is in `work/build-extra-catalog.mjs`), plus ME+EM, whose product pages are read directly because it has no feed. Only stores that price in US dollars are used. The site adds the items to whatever the API returns (`src/services/catalogService.js`). The file is stored compactly (shared values in tables, one short row per item, about 0.9 MB over the wire), the search code keeps its per-item lookup tables small, and the page header only loads the catalog once someone uses search. Refresh prices and stock with:
+`public/catalog-extra.json` holds about 24,100 real, in-stock products (real name, price, photo, in-stock sizes and exact product page; last refreshed December 2, 2026) from about 65 clothing stores: those that publish a public product feed (Kith, Everlane, Faherty, Cult Gaia, Frame and others; the list is in `work/build-extra-catalog.mjs`), plus ME+EM, whose product pages are read directly because it has no feed. Only stores that price in US dollars are used. The site adds the items to whatever the API returns (`src/services/catalogService.js`). The file is stored compactly (shared values in tables, one short row per item, about 0.9 MB over the wire), the search code keeps its per-item lookup tables small, and the page header only loads the catalog once someone uses search. Refresh prices and stock with:
 
 ```bash
-node work/build-extra-catalog.mjs
+node work/build-extra-catalog.mjs --cap=500
 ```
+
+Use `--cap=500` (the default of 260 per store gives a much smaller catalog). Item ids come from each product's link, so saved wishlist and bag items survive a refresh. A store whose feed stops answering simply drops out (Nanushka's feed returned 404 on December 2, 2026, so it has no items until it returns). The sizes kept are the ones the store listed in stock that day; the shop's Size filter and Find my match use them, and the Bag asks Shopify-style stores for live sizes and stock (`src/utils/storeVariants.js`).
 
 Retailers don't publish body-type fit or dress codes, so those two fields are assigned generically (every body type for the gender; dress code guessed from the garment). Items from the feed can't be edited in `/admin`, since they aren't in the database.
 
@@ -45,7 +47,7 @@ The 429 real items held by the product API (Steve Madden, Dr. Martens and Depop 
 
 ## Search: one engine for every page
 
-Every search box (Shop, header, Cobbler Corner, Thrifty Shopper, Just Jewels) goes through `searchCatalog()` in `src/utils/searchIntent.js`, so the same words give the same kind of answer everywhere. Rules to keep when you change it:
+Every search box (Shop, header, Cobbler Corner, Thrift & Vintage, Just Jewels) goes through `searchCatalog()` in `src/utils/searchIntent.js`, so the same words give the same kind of answer everywhere. Rules to keep when you change it:
 
 - **Broad and specific both work.** Exact matches come first. If a specific search has only a few (fewer than 5), the closest other pieces follow and the page says "N exact matches … come first". If nothing matches, it loosens step by step (dropping the unmatched word, then the colour) and says what it dropped. It never shows an empty page when a looser reading has results.
 - **Spell-correction is cautious.** Only words of 5+ letters, sharing their first letter, and not already a real word anywhere in the catalogue (`registerCatalogWords()`, called when the catalogue loads), a store or brand name, or the built-in fashion and occasion vocabulary (`FASHION_WORDS`). Without this, small pages "corrected" real words into look-alikes ("rugby" to "ruby", "leather" to "heather"). Brands such as "nike" are matched exactly, never as typos ("bike").

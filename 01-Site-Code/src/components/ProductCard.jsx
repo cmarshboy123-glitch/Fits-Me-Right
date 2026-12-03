@@ -80,7 +80,7 @@ export default function ProductCard({ product }) {
       </div>
       <div className="pt-3">
         <p className="truncate text-[10px] uppercase tracking-[.16em] text-neutral-500">{product.vendor}{showBrand ? ` · ${product.brand}` : ''}</p>
-        <h3 className="mt-1 line-clamp-2 text-[13px] leading-snug text-neutral-950">{product.name}</h3>
+        <h3 className="mt-1 line-clamp-2 min-h-[2.75em] text-[13px] leading-snug text-neutral-950">{product.name}</h3>
         <p className="mt-1 text-[13px] text-neutral-950">{formatPrice(product)} <span className="text-[10px] uppercase tracking-wide text-neutral-500">· {shortDate ? `as of ${shortDate}` : 'example price'}</span></p>
         {/* Boutique card: store, name, price with its date, one link and Add to bag. Sizes and delivery notes live on the store's page. */}
         {hasLink ? (
