@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { getRealProducts } from '../services/catalogService'
 import { searchCatalog } from '../utils/searchIntent'
 import { retailerSearchUrl, webSearchDestinations } from '../utils/retailers'
-import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { menus } from '../data/navigation'
 import BrandMark from './BrandMark'
@@ -255,7 +255,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
             <div className="px-4 py-3">
               <p className="text-xs text-neutral-500">Not in our marketplace yet. Search the web directly:</p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {webResults.map(({ label, url }) => <a key={label} href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} onMouseDown={(event) => event.preventDefault()} className="py-1 text-[11px] uppercase tracking-[.12em] underline underline-offset-4">{label}</a>)}
+                {webResults.map(({ label, url }) => <a key={label} href={url} target="_blank" rel={outboundRel(url)} onMouseDown={(event) => event.preventDefault()} className="py-1 text-[11px] uppercase tracking-[.12em] underline underline-offset-4">{label}</a>)}
               </div>
             </div>
           )}

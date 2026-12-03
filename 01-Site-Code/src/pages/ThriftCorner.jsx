@@ -1,6 +1,6 @@
 import { ArrowRight, Camera, ExternalLink, FileText, Package, Shirt, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { AFFILIATES_ACTIVE, affiliateUrl, outboundRel } from '../utils/affiliate'
+import { AFFILIATES_ACTIVE, outboundRel } from '../utils/affiliate'
 
 // Fits Me Right doesn't take listings, hold items or handle payments, so "selling" here means
 // pointing people to the resale marketplaces that do. Each description is kept general on purpose:
@@ -55,7 +55,7 @@ export default function ThriftCorner() {
               <p className="text-[10px] font-black uppercase tracking-[.18em] text-neutral-500">{bestFor}</p>
               <h3 className="mt-3 text-xl font-black">{name}</h3>
               <p className="mt-3 flex-1 text-sm leading-6 text-neutral-600">{about}</p>
-              <a href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-[11px] font-bold text-white transition hover:bg-neutral-700">START SELLING AT {name.toUpperCase()} <ExternalLink size={13} /></a>
+              <a href={url} target="_blank" rel={outboundRel(url)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-[11px] font-bold text-white transition hover:bg-neutral-700">START SELLING AT {name.toUpperCase()} <ExternalLink size={13} /></a>
             </article>
           ))}
         </div>

@@ -35,7 +35,9 @@ export const legalPages = {
           'Strictly necessary (always on): your wishlist, bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
-          'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
+          AFFILIATES_ACTIVE
+            ? 'Advertising and affiliate (off unless you allow it): if you allow it, clicking a link to a store that has an affiliate program with us goes through that program’s network, which sets its own cookie so the store can credit us if you buy (see Affiliate links above). If you don’t allow it, or haven’t chosen, store links go straight to the store and no affiliate cookie is set. We use no advertising cookies.'
+            : 'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
         ],
       },
       {
@@ -69,7 +71,7 @@ export const legalPages = {
       },
       ...(AFFILIATES_ACTIVE ? [{
         h: 'Affiliate links',
-        p: ['Some store links are affiliate links and go through an affiliate network on the way to the store. The network and the store may set their own cookies on your browser to record that you came from Fits Me Right, so they can credit us if you buy. We don’t receive your name, your card details or what else you bought, only that a sale happened and its amount. Their privacy policies apply once you click.'],
+        p: ['Some store links are affiliate links and go through an affiliate network on the way to the store. The network and the store may set their own cookies on your browser to record that you came from Fits Me Right, so they can credit us if you buy. We don’t receive your name, your card details or what else you bought, only that a sale happened and its amount. Their privacy policies apply once you click.', 'This happens only if you allowed “Advertising and affiliate” in your cookie choices. Otherwise the same link goes straight to the store without the network, and you can change your choice any time with “Cookie settings” at the bottom of every page.'],
       }] : []),
       {
         h: 'Children',
@@ -156,7 +158,8 @@ export const legalPages = {
       AFFILIATES_ACTIVE ? {
         h: 'How we earn money',
         p: ['Some links to stores are affiliate links. If you click one and then buy, the store may pay Fits Me Right a commission. It costs you nothing extra and doesn’t change the price you pay. Affiliate links are marked “Affiliate link: we may earn a commission” on the card, and carry a “sponsored” tag that search engines can read.',
-          'Stores don’t pay to be listed or to rank higher, and a commission never changes which items we show or in what order. Stores that don’t have an affiliate program with us are listed exactly the same way.'],
+          'Stores don’t pay to be listed or to rank higher, and a commission never changes which items we show or in what order. Stores that don’t have an affiliate program with us are listed exactly the same way.',
+          'A link only counts as an affiliate link if you allowed “Advertising and affiliate” in your cookie choices; otherwise it takes you straight to the store and we earn nothing from it.'],
       } : {
         h: 'We don’t earn money from your clicks or purchases',
         p: ['Today Fits Me Right earns nothing when you click a link or buy something, and no store pays to be listed or ranked higher. If that ever changes, for example by adding affiliate links, we will mark those links clearly and update this page before it does.'],

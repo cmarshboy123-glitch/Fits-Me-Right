@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
 import { useAuth } from '../context/AuthContext'
-import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { outboundRel } from '../utils/affiliate'
 import { formatPrice, isDollar } from '../utils/currency'
 import Purchases from '../components/lookbook/Purchases'
 import Advice from '../components/lookbook/Advice'
@@ -29,7 +29,7 @@ function LookItem({ item, lookId }) {
       <h3 className="mt-1.5 text-[13px] font-medium leading-snug">{product.name}</h3>
       <p className="mt-1.5 text-[13px] font-semibold">{money(product)} {date && <span className="block text-[10px] font-normal uppercase tracking-wide text-neutral-500 sm:inline sm:pl-1">price as of {date}</span>}</p>
       {product.productUrl && (
-        <a href={affiliateUrl(product.productUrl)} target="_blank" rel={outboundRel(product.productUrl)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950">View at {product.vendor} <ExternalLink size={12} /></a>
+        <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950">View at {product.vendor} <ExternalLink size={12} /></a>
       )}
 
       <div className="mt-2 grid gap-3 border-t border-neutral-200 pt-4">

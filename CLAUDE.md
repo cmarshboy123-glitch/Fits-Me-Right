@@ -30,7 +30,7 @@ The look should follow a quiet luxury-boutique storefront (the owner pointed at 
 
 ## Switches that are deliberately off or set conservatively
 
-- `src/utils/affiliate.js`: `affiliateRules` is empty, so no affiliate links and the pages say we earn nothing. Adding a rule turns on tracking links, `rel="sponsored"`, a card label and the commission wording on the Disclosures, Privacy and Help pages together. Never turn on commissions without that wording changing.
+- `src/utils/affiliate.js`: `affiliateRules` is empty, so no affiliate links and the pages say we earn nothing. Adding a rule turns on tracking links, `rel="sponsored"`, a card label and the commission wording on the Disclosures, Privacy, cookie settings and Help pages together. Never turn on commissions without that wording changing. Prepared Dec 3, 2026: link builders per network (`networks`), tracking swapped in only at click time and only with the visitor's "Advertising and affiliate" consent (keep it that way unless the owner and a lawyer decide otherwise), `npm run check:affiliate`, and the owner's guide `01-Site-Code/AFFILIATES.md`. Network and publisher ids are public link parts, not secrets; payout and tax details never go in the repo.
 - `src/pages/NewCreatives.jsx`: `SAMPLE_EDITION = true` labels the three designers as illustrative examples until the owner confirms they are real and agreed to be featured.
 
 ## Hosting, publishing and the offline state
