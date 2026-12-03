@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { StyleProvider } from './context/StyleContext'
 import { WishlistProvider } from './context/WishlistContext'
+import { BagProvider } from './context/BagContext'
 import { LookBookProvider } from './context/LookBookContext'
 import { AuthProvider } from './context/AuthContext'
 import { ConsentProvider } from './context/ConsentContext'
@@ -25,11 +26,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <ConsentProvider>
       <StyleProvider>
         <WishlistProvider>
-          <LookBookProvider>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </LookBookProvider>
+          <BagProvider>
+            <LookBookProvider>
+              <AuthProvider>
+                <App />
+              </AuthProvider>
+            </LookBookProvider>
+          </BagProvider>
         </WishlistProvider>
       </StyleProvider>
       </ConsentProvider>

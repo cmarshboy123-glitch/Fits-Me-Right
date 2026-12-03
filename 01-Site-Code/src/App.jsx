@@ -13,6 +13,7 @@ const FitGuide = lazy(() => import('./pages/FitGuide'))
 const ThriftyShopper = lazy(() => import('./pages/ThriftyShopper'))
 const ThriftCorner = lazy(() => import('./pages/ThriftCorner'))
 const Wishlist = lazy(() => import('./pages/Wishlist'))
+const Bag = lazy(() => import('./pages/Bag'))
 const Profiles = lazy(() => import('./pages/Profiles'))
 const LookBook = lazy(() => import('./pages/LookBook'))
 const Match = lazy(() => import('./pages/Match'))
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="fast" element={<FastDelivery />} />
         <Route path="fit-guide" element={<FitGuide />} />
         <Route path="wishlist" element={<Wishlist />} />
+        <Route path="bag" element={<Bag />} />
         <Route path="profiles" element={<Profiles />} />
         <Route path="look-book" element={<LookBook />} />
         <Route path="match" element={<Match />} />

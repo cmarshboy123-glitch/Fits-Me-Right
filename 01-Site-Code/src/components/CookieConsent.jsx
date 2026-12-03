@@ -14,7 +14,7 @@ function Banner() {
     <div role="region" aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-[90] border-t border-neutral-300 bg-white px-4 py-4 shadow-[0_-8px_24px_rgba(0,0,0,.06)] sm:px-6">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <p className="max-w-3xl text-[13px] leading-5 text-neutral-700">
-          We keep a few things in your browser so your wishlist and Look Book work. We don’t use analytics or advertising cookies today, and if we ever do they stay off unless you allow them.{' '}
+          We keep a few things in your browser so your wishlist, bag and Look Book work. We don’t use analytics or advertising cookies today, and if we ever do they stay off unless you allow them.{' '}
           <Link to="/privacy" className="underline underline-offset-4">How we handle your data</Link>.
         </p>
         <div className="flex flex-wrap gap-2 lg:shrink-0">
@@ -79,7 +79,7 @@ function Settings() {
   if (!settingsOpen) return null
 
   const rows = [
-    ['Strictly necessary', 'Keeps your wishlist, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
+    ['Strictly necessary', 'Keeps your wishlist, bag, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
     ['Analytics', 'Would count visits so we can see what to improve. None is in use today. If we add it, it stays off unless you turn it on here.', analytics, false, setAnalytics, 'cookie-analytics'],
     ['Advertising and affiliate', 'Would let store and affiliate partners recognise that you came from us. None is in use today. If we add it, it stays off unless you turn it on here.', marketing, false, setMarketing, 'cookie-marketing'],
   ]
