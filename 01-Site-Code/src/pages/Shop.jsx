@@ -51,7 +51,9 @@ const SIZE_OPTIONS = [['All sizes', ''], ...['XXS', 'XS', 'S', 'M', 'L', 'XL', '
 const sizeKey = (size) => String(size).trim().toLowerCase().replace(/^0+(?=\d)/, '').replace(/^xxxl$/, '3xl').replace(/^xxl$/, '2xl').replace(/^os$|^o\/s$|^one size fits all$/, 'one size')
 function sizeMatches(product, size) {
   if (!size) return true
-  return [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].some((listed) => sizeKey(listed) === size)
+  // Links typed or shared by hand may say size=M or size=XXL; the menu writes size=m.
+  const wanted = sizeKey(size)
+  return [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].some((listed) => sizeKey(listed) === wanted)
 }
 // Words in a search that ask for a fit stores do name (a petite blazer, tall jeans, plus-size dresses).
 const FIT_WORDS = [['petite', /\bpetites?\b/i], ['tall', /\btall\b/i], ['plus size', /\bplus(?:[- ]size)?\b|\bcurve\b/i]]
@@ -98,7 +100,7 @@ export default function Shop() {
   // Inside the Sportswear collection: leggings, sports bras, shorts and so on.
   const [kind, setKind] = useState(searchParams.get('kind') || '')
   const [sort, setSort] = useState(searchParams.get('sort') || '')
-  const [size, setSize] = useState(searchParams.get('size') || '')
+  const [size, setSize] = useState(sizeKey(searchParams.get('size') || ''))
 
   const [loaded, setLoaded] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -121,7 +123,7 @@ export default function Shop() {
     setCollection(searchParams.get('collection') || '')
     setKind(searchParams.get('kind') || '')
     setSort(searchParams.get('sort') || '')
-    setSize(searchParams.get('size') || '')
+    setSize(sizeKey(searchParams.get('size') || ''))
   }, [searchParams])
 
   const realProducts = useMemo(() => products.filter((product) => !isSampleListing(product)), [products])
