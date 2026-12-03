@@ -24,6 +24,7 @@ const routes = [
   [/^\/thrift-corner\b/, 'Thrift Corner — Sell Your Stuff', 'Clear your closet and give your clothes a second life: where to sell clothing online, and five simple steps from closet to sold.'],
   [/^\/creative-corner\b/, 'Creative Corner', 'A directory and editorial spotlight for independent fashion designers and the ideas shaping what we wear next.'],
   [/^\/wishlist\b/, 'Your Wishlist', DEFAULT_DESCRIPTION, true],
+  [/^\/bag\b/, 'Your Bag', DEFAULT_DESCRIPTION, true],
   [/^\/look-book\b/, 'Your Look Book', DEFAULT_DESCRIPTION, true],
   [/^\/match\b/, 'Find My Match', 'Describe the exact piece you want and we rank the closest real products in the marketplace, with a match score and what differs.'],
   [/^\/profiles\b/, 'Style Profiles', DEFAULT_DESCRIPTION, true],

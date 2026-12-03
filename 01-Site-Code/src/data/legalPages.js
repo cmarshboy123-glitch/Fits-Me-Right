@@ -6,7 +6,7 @@
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 
-export const LEGAL_UPDATED = 'December 1, 2026'
+export const LEGAL_UPDATED = 'December 2, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
 // Who runs the site (a person's name or a registered business name, plus a city/state). Left empty
 // until the owner decides; the terms show a "Who runs Fits Me Right" section as soon as it is set.
@@ -32,7 +32,7 @@ export const legalPages = {
         h: 'Cookies and similar storage',
         p: ['Websites remember things in your browser in two main ways: cookies, and a similar feature called browser storage. Fits Me Right uses browser storage, not cookies, for the items below. Our cookie banner and cookie settings cover both, and you choose what is allowed.'],
         list: [
-          'Strictly necessary (always on): your wishlist, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
+          'Strictly necessary (always on): your wishlist, bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
           'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
@@ -40,7 +40,7 @@ export const legalPages = {
       },
       {
         h: 'What stays on your own device',
-        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
+        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your bag (the pieces you plan to buy, with any size and quantity you type in); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
@@ -76,7 +76,7 @@ export const legalPages = {
       },
       {
         h: 'Your choices',
-        p: ['You can clear your wishlist, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
+        p: ['You can clear your wishlist, bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
       },
       {
         h: 'If this changes',
@@ -92,7 +92,7 @@ export const legalPages = {
     sections: [
       {
         h: 'What Fits Me Right is',
-        p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store.'],
+        p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store. Your bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.'],
       },
       ...(OPERATOR_NAME ? [{
         h: 'Who runs Fits Me Right',

@@ -1,7 +1,8 @@
-import { ChevronDown, Heart, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
+import { useBag } from '../context/BagContext'
 import { useAuth } from '../context/AuthContext'
 import { getRealProducts } from '../services/catalogService'
 import { searchCatalog } from '../utils/searchIntent'
@@ -21,6 +22,7 @@ export default function Header() {
   const closeTimer = useRef(null)
   const location = useLocation()
   const { count: wishlistCount } = useWishlist()
+  const { count: bagCount } = useBag()
   const { user } = useAuth()
 
   // Any navigation closes every menu.
@@ -76,6 +78,12 @@ export default function Header() {
               <span className="relative block">
                 <Heart size={20} strokeWidth={1.5} />
                 {wishlistCount > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center bg-neutral-950 px-1 text-[9px] font-semibold text-white">{wishlistCount > 9 ? '9+' : wishlistCount}</span>}
+              </span>
+            </Link>
+            <Link to="/bag" aria-label={`Bag${bagCount ? `, ${bagCount} ${bagCount === 1 ? 'piece' : 'pieces'}` : ''}`} className="grid h-11 w-11 place-items-center text-neutral-800">
+              <span className="relative block">
+                <ShoppingBag size={20} strokeWidth={1.5} />
+                {bagCount > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center bg-neutral-950 px-1 text-[9px] font-semibold text-white">{bagCount > 9 ? '9+' : bagCount}</span>}
               </span>
             </Link>
             <Link to={user ? '/account' : '/sign-in'} aria-label={user ? 'Your account' : 'Sign in or create an account'} title={user ? 'Your account' : 'Sign in'} className="hidden h-11 w-11 place-items-center text-neutral-800 sm:grid">
@@ -142,6 +150,7 @@ export default function Header() {
           <div className="mt-4 grid grid-cols-2 text-[13px] text-neutral-600">
             <Link className="col-span-2 py-3 font-medium text-neutral-900" to={user ? '/account' : '/sign-in'}>{user ? 'Your account' : 'Sign in / Create account'}</Link>
             <Link className="py-3" to="/wishlist">Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ''}</Link>
+            <Link className="py-3" to="/bag">Bag{bagCount > 0 ? ` (${bagCount})` : ''}</Link>
             <Link className="py-3" to="/look-book">Look Book</Link>
             <Link className="py-3" to="/profiles">Style profiles</Link>
             <Link className="py-3" to="/about">Our fit promise</Link>
