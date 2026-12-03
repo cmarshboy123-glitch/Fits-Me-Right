@@ -40,7 +40,7 @@ export const legalPages = {
       },
       {
         h: 'What stays on your own device',
-        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your bag (the pieces you plan to buy, with any size and quantity you type in); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
+        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
@@ -63,6 +63,7 @@ export const legalPages = {
         h: 'Other companies you meet along the way',
         list: [
           'Product photos load straight from the retailers’ own servers (and thumbnails in live web results from Google’s), so they can see your IP address and browser. Your browser is asked not to tell them which page you were on.',
+          'While your bag page is open, your browser asks each store whose site allows it for the sizes and stock of the pieces you put in your bag, straight from that store’s site. The store sees your IP address and browser, as with a photo; no cookies are sent, your browser is asked not to say which page you were on, and nothing about it reaches us. If you choose sizes, “Check out at” opens that store’s own checkout with those pieces in it, and from then on you’re on the store’s site.',
           'When you click through to a store, Google Shopping, DoorDash, Google Maps or any other site, you leave Fits Me Right and that site’s own privacy policy applies. We don’t handle payments and never see your card details.',
         ],
       },

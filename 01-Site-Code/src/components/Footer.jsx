@@ -6,8 +6,8 @@ import { OPERATOR_NAME } from '../data/legalPages'
 // Quiet boutique footer: small-caps column headings, small plain links, the logo centered at the bottom.
 const columns = [
   ['Shop', [['Women', '/shop?gender=Women'], ['Men', '/shop?gender=Men'], ['Shoes', '/shop?category=Shoes'], ['Tuxedos', '/shop?collection=tuxedos'], ['Sportswear', '/shop?collection=sportswear'], ['Every store', '/shop'], ['Need it fast', '/fast']]],
-  ['Edits', [['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrifty Shopper', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
-  ['Yours', [['Wishlist', '/wishlist'], ['Bag', '/bag'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Thrift Corner: sell your stuff', '/thrift-corner'], ['Our fit promise', '/about']]],
+  ['Find your fit', [['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrift & Vintage', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
+  ['Yours', [['Wishlist', '/wishlist'], ['Bag', '/bag'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Sell your clothes', '/thrift-corner'], ['Our fit promise', '/about']]],
   ['Customer care', [['Contact us', '/contact'], ['Help & FAQs', '/help'], ['Delivery & returns', '/delivery-returns'], ['Accessibility', '/accessibility']]],
   ['The small print', [['How our listings work', '/disclosures'], ['Privacy', '/privacy'], ['Terms', '/terms']]],
 ]

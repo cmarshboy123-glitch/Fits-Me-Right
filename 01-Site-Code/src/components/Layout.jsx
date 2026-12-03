@@ -18,6 +18,19 @@ function setMeta(name, content) {
   tag.content = content
 }
 
+// The first page after a full load always has the history key "default". When that load came from typing the
+// address, a bookmark or a link on another site (not Back/Forward or a reload), positions and "load more" counts
+// saved under "default" by an earlier visit in this tab belong to a different visit, so they are dropped and the
+// page opens at the top. Coming back from a store's site with Back still restores the spot.
+try {
+  if (window.performance?.getEntriesByType?.('navigation')[0]?.type === 'navigate') {
+    for (let i = window.sessionStorage.length - 1; i >= 0; i -= 1) {
+      const key = window.sessionStorage.key(i)
+      if (key && key.startsWith('fits-me-right:') && key.includes(':default:')) window.sessionStorage.removeItem(key)
+    }
+  }
+} catch { /* storage unavailable */ }
+
 export default function Layout() {
   const location = useLocation()
   const navigationType = useNavigationType()

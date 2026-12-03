@@ -86,8 +86,12 @@ function phrasesOf(text) {
 
 const alternatives = (token) => SYNONYMS[token] || SYNONYMS[stem(token)] || [token]
 
-function tokenPresent(haystack, token) {
-  return alternatives(token).some((option) => haystack.has(stem(norm(option))))
+// Which word the listing actually uses for a requested word: the word itself, or a close alternative ("satin" for
+// "silk"). Reports must say which, so a satin dress is never described as saying "silk".
+function wordInListing(haystack, token) {
+  if (haystack.has(stem(norm(token)))) return { word: token, exact: true }
+  const option = alternatives(token).find((candidate) => haystack.has(stem(norm(candidate))))
+  return option ? { word: stem(norm(option)), exact: false } : null
 }
 
 function priceNumber(value) {
@@ -154,14 +158,20 @@ function termScore(haystack, phrases) {
   let earned = 0
   const missing = []
   const found = []
+  const near = []
   phrases.forEach((tokens) => {
-    const hit = tokens.filter((token) => tokenPresent(haystack, token))
-    earned += hit.length / tokens.length
+    const hits = tokens.map((token) => [token, wordInListing(haystack, token)])
+    const exact = hits.filter(([, hit]) => hit?.exact).map(([token]) => token)
+    const close = hits.filter(([, hit]) => hit && !hit.exact)
+    // A close alternative counts for a little over half: it is similar, not the same thing.
+    earned += (exact.length + close.length * 0.6) / tokens.length
     // A phrase can be partly confirmed ("satin midi thin strap": satin and midi are, thin strap isn't), so say which.
-    if (hit.length > 0) found.push(hit.join(' '))
-    if (hit.length < tokens.length) missing.push(tokens.filter((token) => !hit.includes(token)).join(' '))
+    if (exact.length > 0) found.push(exact.join(' '))
+    close.forEach(([token, hit]) => near.push([token, hit.word]))
+    const absent = hits.filter(([, hit]) => !hit).map(([token]) => token)
+    if (absent.length) missing.push(absent.join(' '))
   })
-  return { fraction: earned / phrases.length, found, missing }
+  return { fraction: earned / phrases.length, found, near, missing }
 }
 
 function scoreProduct(product, request) {
@@ -204,11 +214,18 @@ function scoreProduct(product, request) {
   if (request.colorFamily || request.colorWords.length) {
     // Whole words only: "bone" must not match inside "herringbone".
     const colorTokens = new Set(tokensOf(product.color))
-    const shadeHit = request.colorWords.some((word) => alternatives(word).some((option) => colorTokens.has(stem(norm(option))) || nameTokens.has(stem(norm(option)))))
+    let shadeWord = ''
+    request.colorWords.some((word) => alternatives(word).some((option) => {
+      const key = stem(norm(option))
+      if (colorTokens.has(key) || nameTokens.has(key)) { shadeWord = option; return true }
+      return false
+    }))
     const familyHit = request.colorFamily && productColorFamily(product.color) === request.colorFamily
-    if (shadeHit) { add('color', 1); matched.push(`Color: ${product.color || 'as named'}`) }
-    else if (familyHit) { add('color', 0.75); matched.push(`Color: ${product.color} (same color family as ${request.colorLabel})`) }
-    else { add('color', 0); differences.push(`Color is ${product.color || 'not stated'}, not ${request.colorLabel}`) }
+    // Store color fields can be long ("Mesh Jersey/Slip Satin Long Dress Midnight Mocha"), so only a short one is quoted.
+    const shownColor = product.color && product.color.length <= 24 ? product.color : ''
+    if (shadeWord) { add('color', 1); matched.push(`Color: “${shadeWord}” is in the listing${shownColor && norm(shownColor) !== norm(shadeWord) ? ` (${shownColor})` : ''}`) }
+    else if (familyHit) { add('color', 0.75); matched.push(`Color: ${shownColor || 'named in the listing'} (same color family as ${request.colorLabel})`) }
+    else { add('color', 0); differences.push(`Color is ${shownColor || (product.color ? 'something else' : 'not stated')}, not ${request.colorLabel}`) }
   }
 
   if (request.brand) {
@@ -222,6 +239,7 @@ function scoreProduct(product, request) {
     if (!result) continue
     add(key, result.fraction)
     result.found.forEach((term) => matched.push(`${label} “${term}” appears in the listing`))
+    result.near.forEach(([term, word]) => differences.push(`${label}: the listing says “${word}”, not “${term}” (similar, not the same)`))
     result.missing.forEach((term) => differences.push(`${label} “${term}” isn’t stated in the listing, so we can’t confirm it`))
   }
 

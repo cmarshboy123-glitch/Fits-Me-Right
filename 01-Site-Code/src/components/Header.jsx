@@ -57,7 +57,9 @@ export default function Header() {
                 <div key={menu.label} onMouseEnter={() => show(menu.label)}>
                   <button
                     type="button"
-                    onClick={() => setOpenMenu((current) => (current === menu.label ? '' : menu.label))}
+                    // A mouse has already opened the menu by hovering, so a click keeps it open; the keyboard
+                    // (Enter/Space, where event.detail is 0) toggles it.
+                    onClick={(event) => (event.detail === 0 ? setOpenMenu((current) => (current === menu.label ? '' : menu.label)) : show(menu.label))}
                     onFocus={() => show(menu.label)}
                     aria-expanded={openMenu === menu.label}
                     aria-controls="header-menu-panel"

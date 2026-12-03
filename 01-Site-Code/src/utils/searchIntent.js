@@ -203,7 +203,7 @@ export function parseShoppingIntent(input = '') {
   // here, after every structured signal (price/size/dress code/color/
   // category) has already claimed its words from remainder.
   const text = remainder
-    .replace(/\$|\bdollars?\b|\bfor women\b|\bfor men\b|\bwomen'?s?\b|\bmen'?s?\b/gi, ' ')
+    .replace(/\$|\bdollars?\b|\bfor women\b|\bfor men\b|\bwomen'?s?\b|\bmen'?s?\b|\b(for )?(him|his|her|hers|guys?|ladies)\b|\b(gifts?|presents?|ideas?)\b/gi, ' ')
     .replace(new RegExp(kidsWords.source, 'gi'), ' ')
     .replace(stopwords, ' ')
     .replace(/\s+/g, ' ')
@@ -222,7 +222,8 @@ export function parseShoppingIntent(input = '') {
     maxPrice: maxMatch ? Number(maxMatch[1]) : null,
     minPrice: minMatch ? Number(minMatch[1]) : null,
     size: sizeMatch ? normalizeSize(sizeMatch[1]) : '',
-    gender: /\bwomen'?s?\b/.test(source) ? 'Women' : /\bmen'?s?\b/.test(source) ? 'Men' : kidsWords.test(source) ? 'Children' : '',
+    // "for him" / "for her" (as in "gift for him") mean men's or women's pieces.
+    gender: /\bwomen'?s?\b|\b(for )?(her|hers|ladies)\b/.test(source) ? 'Women' : /\bmen'?s?\b|\b(for )?(him|his|guys?)\b/.test(source) ? 'Men' : kidsWords.test(source) ? 'Children' : '',
   }
 }
 
@@ -355,15 +356,21 @@ function scoreToken(entry, token, isKnownWord = false) {
   const stemmed = stem(token)
   if (entry.nameWords.includes(stemmed)) return 3
   if (entry.brandWords.includes(stemmed) || entry.brandJoined.includes(token)) return 2.8
-  if (entry.joinedName.includes(token)) return 2.5
-  if (entry.rest.includes(` ${stemmed} `) || entry.joinedAll.includes(token)) return 1
+  // Run-together matches ("tshirt" in "T-Shirt", "redone" in "Re/Done") only for words long enough to be
+  // unambiguous; a short word must start a word, so "him" doesn't match "Chimney" or "Whimsy".
+  const long = token.length >= 5
+  // Three letters or fewer ("him", "tee") must be a whole word, which the word checks above already cover.
+  const startsWord = (text) => token.length >= 4 && ` ${text}`.includes(` ${token}`)
+  if (long ? entry.joinedName.includes(token) : startsWord(entry.spacedName)) return 2.5
+  if (entry.rest.includes(` ${stemmed} `) || (long ? entry.joinedAll.includes(token) : startsWord(entry.spacedAll))) return 1
 
   const related = synonymIndex.get(stemmed) || []
+  const hasTerm = (spaced, joined, term) => (term.length >= 5 ? spaced.includes(term) || (joined !== null && joined.includes(term.replace(/\s+/g, ''))) : ` ${spaced}`.includes(` ${term}`))
   for (const term of related) {
-    if (entry.spacedName.includes(term) || entry.joinedName.includes(term.replace(/\s+/g, ''))) return 1.6
+    if (hasTerm(entry.spacedName, entry.joinedName, term)) return 1.6
   }
   for (const term of related) {
-    if (entry.spacedAll.includes(term)) return 0.7
+    if (hasTerm(entry.spacedAll, null, term)) return 0.7
   }
 
   // Typos: only for words long enough that a one- or two-letter slip is unambiguous, and never for a word the

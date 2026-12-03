@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import ProductGrid from '../components/ProductGrid'
+import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { getRealProducts } from '../services/catalogService'
 import { parseShoppingIntent, productMatchesIntent, searchCatalog } from '../utils/searchIntent'
 
@@ -105,7 +105,7 @@ export default function JustJewels() {
             )}
           </>
         ) : products.length === 0 ? (
-          <div className="rounded-2xl bg-neutral-100 py-20 text-center" aria-busy="true"><p className="text-sm font-bold text-neutral-500">Loading the collection…</p></div>
+          <ProductGridSkeleton label="Loading the collection…" />
         ) : (
           <div className="rounded-2xl bg-neutral-100 px-6 py-20 text-center">
             <h2 className="text-2xl font-bold">{hasQuery ? `No ${active.toLowerCase()}’s pieces match “${query.trim()}”.` : `No ${active.toLowerCase()}’s pieces in this view.`}</h2>

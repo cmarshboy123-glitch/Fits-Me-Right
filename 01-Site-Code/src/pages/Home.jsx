@@ -16,8 +16,9 @@ const departments = [
   ['Shoes', 'Shop all', '/shop?category=Shoes', '/assets/unique/home-shoes-occasion-v1.webp', 'center'],
 ]
 
-// Hand-checked listings priced in dollars, each read from the brand's own page (see curatedProducts.js).
-const PICK_IDS = [200301, 200015, 200303, 200017]
+// Hand-checked listings priced in dollars, each read from the brand's own page (see curatedProducts.js), picked
+// across price levels (about $140 to $750) and for both women and men.
+const PICK_IDS = [200309, 200018, 200306, 200015]
 const picks = PICK_IDS.map((id) => curatedProducts.find((product) => product.id === id)).filter(Boolean)
 
 const features = [
@@ -30,6 +31,15 @@ export default function Home() {
   return (
     <>
       <InteractiveWardrobe />
+
+      {/* What the site does, in one line, right under the closet. */}
+      <section className="border-b border-neutral-200 bg-white px-4 py-10 text-center" aria-label="What Fits Me Right does">
+        <p className="mx-auto max-w-2xl font-serif text-2xl italic leading-snug sm:text-3xl">Every store, one search, sorted by your size, shape and budget.</p>
+        <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1">
+          <Link to="/style/gender" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Start your style edit</Link>
+          <Link to="/match" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Describe a piece</Link>
+        </p>
+      </section>
 
       {/* Four tall tiles, picture edge to edge with a serif title and a small text link. */}
       <section className="grid grid-cols-2 gap-1 bg-white pt-1 lg:grid-cols-4" aria-label="Shop by department">
@@ -47,7 +57,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-[1440px] px-4 pb-6 pt-16 lg:px-8" aria-labelledby="picks-title">
         <h2 id="picks-title" className="text-center font-serif text-3xl italic">Hand-checked pieces</h2>
-        <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-6 text-neutral-600">Read from each brand&rsquo;s own page, with the price as of that day. The store confirms live price, size and stock.</p>
+        <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-6 text-neutral-600">From everyday to occasion wear, each read from the brand&rsquo;s own page, with the price as of that day. The store confirms live price, size and stock.</p>
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
           {picks.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
