@@ -4,6 +4,7 @@ import { decoyVerify, hashPassword, hashToken, newToken, passwordProblem, verify
 import { emailConfigured, sendMail } from '../lib/mailer.js'
 import { rateLimit } from '../middleware/rateLimit.js'
 import { requireUser } from '../middleware/requireUser.js'
+import { isOwner } from '../lib/owner.js'
 
 const SESSION_DAYS = 30
 const RESET_MINUTES = 60
@@ -11,7 +12,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const normalEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
 const validEmail = (email) => email.length <= 254 && EMAIL_PATTERN.test(email)
-const publicUser = (user) => ({ id: user.id, email: user.email, createdAt: user.createdAt })
+const publicUser = (user) => ({ id: user.id, email: user.email, createdAt: user.createdAt, ...(isOwner(user) ? { owner: true } : {}) })
 
 async function startSession(userId) {
   const token = newToken()

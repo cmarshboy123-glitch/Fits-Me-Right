@@ -38,7 +38,7 @@ const groups = [
       },
       {
         q: 'Do you offer sizing and style advice?',
-        a: 'Our Fit Guide collects published stylist tips by body type, and the Style Edit narrows the shop to your body type, budget and occasion. For a question about one item, write to us and we’ll do our best.',
+        a: 'Our Fit Guide collects published stylist tips by body type, the Style Edit narrows the shop to your body type, budget and occasion, and you can ask one of our independent stylists for personal advice (see Stylists below). For a question about one item, write to us and we’ll do our best.',
         link: ['/fit-guide', 'Open the Fit Guide'],
       },
       {
@@ -69,6 +69,32 @@ const groups = [
       {
         q: 'Will my wishlist follow me to another device?',
         a: 'Yes, if you sign in. Signed out, it’s saved in this browser only, and clearing your browser data clears it. Create a free account (or sign in) and your wishlist is kept on your account too, so it appears on any device you sign in on. Items you hearted before signing in are added to it.',
+      },
+    ],
+  },
+  {
+    title: 'Stylists',
+    id: 'stylists',
+    items: [
+      {
+        q: 'How does asking a stylist work?',
+        a: 'Pick a stylist on the Find a stylist page, sign in, and fill in a short brief: what you’d like help with, and anything you want to share about your body type, sizes, likes and budget. The stylist gets an email and can accept or decline. If they accept, they can see your brief and your Look Book’s looks, purchases and wishlist, and their advice and suggested pieces appear in your Look Book under Styling advice. You can have up to three open requests at a time.',
+        link: ['/stylists', 'Find a stylist'],
+      },
+      {
+        q: 'What can a stylist see, and how do I stop sharing?',
+        a: 'Only your brief until they accept. While a consultation is active they can also see your looks, purchases and wishlist, never the styling notes you wrote yourself, and never your email address. Choose “Stop sharing” on that stylist in your Look Book’s Styling advice tab and it stops at once. Their notes stay with you; use “Save to my notes” to keep a copy that stays even if they leave.',
+        link: ['/look-book?tab=advice', 'Your stylists'],
+      },
+      {
+        q: 'Does it cost anything? Who are the stylists?',
+        a: 'Asking costs nothing on Fits Me Right, and we take no payment or commission. Each stylist says on their profile whether they charge and how; any fee is arranged between you and them, outside the site. Stylists are independent people who applied and whose profile we read before listing it. We can’t check qualifications, so read their profile and website and decide for yourself. If a stylist behaves badly, write to us.',
+        link: ['/terms', 'Terms: Stylists'],
+      },
+      {
+        q: 'I’m a stylist. How do I join?',
+        a: 'Create an account, then fill in your profile on the For stylists page: who and which body types you dress, your specialties, and a note on pricing in your own words. We read every application, usually within a few days, and email you when it’s live. You can stop taking new clients or delete your profile at any time.',
+        link: ['/stylist', 'For stylists'],
       },
     ],
   },

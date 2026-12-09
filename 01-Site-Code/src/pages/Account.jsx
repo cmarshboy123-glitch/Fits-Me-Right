@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLookBook } from '../context/LookBookContext'
@@ -47,6 +47,39 @@ function ChangePassword() {
   )
 }
 
+// Stylist links: the shopper's own stylists, the stylist dashboard if they have a profile, and the owner's review page.
+function StylistSection() {
+  const { user, authApi } = useAuth()
+  const [profile, setProfile] = useState(undefined)
+  const [error, setError] = useState(null)
+  useEffect(() => {
+    authApi('/api/stylist/me').then(({ profile: found }) => setProfile(found)).catch(() => setProfile(null))
+  }, [authApi])
+  const link = 'inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]'
+  const remove = async () => {
+    if (!window.confirm('Delete your stylist profile? It disappears from the stylists page, every consultation ends, and the notes you wrote are deleted (shoppers keep any they saved to their own notes). Your account stays.')) return
+    try {
+      await authApi('/api/stylist/me', { method: 'DELETE' })
+      setProfile(null)
+    } catch (failure) {
+      setError(failure.message)
+    }
+  }
+  return (
+    <div className="mt-8 border-t border-neutral-300 pt-8">
+      <h2 className={labelClass}>Stylists</h2>
+      <FormMessage>{error}</FormMessage>
+      <div className="mt-3 flex flex-wrap gap-x-6">
+        <Link to="/look-book?tab=advice" className={link}>Your stylists</Link>
+        <Link to="/stylists" className={link}>Find a stylist</Link>
+        {profile ? <Link to="/stylist" className={link}>Your stylist dashboard</Link> : profile === null && <Link to="/stylist" className={link}>Apply as a stylist</Link>}
+        {user?.owner && <Link to="/owner/stylists" className={link}>Review stylist applications</Link>}
+      </div>
+      {profile && <button type="button" onClick={remove} className="mt-2 inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] text-neutral-500 underline underline-offset-[6px] hover:text-black">Delete my stylist profile</button>}
+    </div>
+  )
+}
+
 function DeleteAccount() {
   const { deleteAccount } = useAuth()
   const navigate = useNavigate()
@@ -69,7 +102,7 @@ function DeleteAccount() {
   }
   return (
     <form onSubmit={submit} className="grid gap-4 border border-red-200 bg-red-50/40 p-4">
-      <p className="text-[13px] leading-5 text-neutral-700">This permanently deletes your account and the copy of your Look Book and wishlist we keep for you. It can&rsquo;t be undone. The Look Book and wishlist on this device stay here until you clear them.</p>
+      <p className="text-[13px] leading-5 text-neutral-700">This permanently deletes your account, the copy of your Look Book and wishlist we keep for you, your consultations with stylists (and their notes to you), and your stylist profile if you have one. It can&rsquo;t be undone. The Look Book and wishlist on this device stay here until you clear them.</p>
       <PasswordField label="Enter your password to confirm" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} error={error} />
       <div className="flex flex-wrap items-center gap-5">
         <button type="submit" disabled={busy} className="min-h-12 bg-red-800 px-6 text-xs font-semibold uppercase tracking-[.16em] text-white disabled:opacity-60">{busy ? 'Deleting…' : 'Delete account for good'}</button>
@@ -112,6 +145,8 @@ export default function Account() {
           <Link to="/wishlist" className="inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">Wishlist</Link>
         </div>
       </div>
+
+      <StylistSection />
 
       <div className="mt-8 border-t border-neutral-300 pt-8">
         <h2 className={`${labelClass} mb-5`}>Change password</h2>

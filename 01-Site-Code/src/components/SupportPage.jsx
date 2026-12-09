@@ -17,9 +17,9 @@ export function Faq({ q, a, link, children }) {
   )
 }
 
-export function FaqGroup({ title, items }) {
+export function FaqGroup({ title, items, id }) {
   return (
-    <div className="mt-12">
+    <div id={id} className="mt-12 scroll-mt-28">
       <h3 className="text-[11px] font-semibold uppercase tracking-[.2em] text-neutral-950">{title}</h3>
       <div className="mt-2 border-t border-neutral-300">{items.map((item) => <Faq key={item.q} {...item} />)}</div>
     </div>

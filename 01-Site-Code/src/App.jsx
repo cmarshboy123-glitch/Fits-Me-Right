@@ -21,6 +21,11 @@ const SignIn = lazy(() => import('./pages/SignIn'))
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Account = lazy(() => import('./pages/Account'))
+const Stylists = lazy(() => import('./pages/Stylists'))
+const StylistProfile = lazy(() => import('./pages/StylistProfile'))
+const StylistDashboard = lazy(() => import('./pages/StylistDashboard'))
+const StylistClient = lazy(() => import('./pages/StylistClient'))
+const OwnerStylists = lazy(() => import('./pages/OwnerStylists'))
 const About = lazy(() => import('./pages/About'))
 const Help = lazy(() => import('./pages/Help'))
 const Contact = lazy(() => import('./pages/Contact'))
@@ -56,6 +61,11 @@ export default function App() {
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="account" element={<Account />} />
+        <Route path="stylists" element={<Stylists />} />
+        <Route path="stylists/:id" element={<StylistProfile />} />
+        <Route path="stylist" element={<StylistDashboard />} />
+        <Route path="stylist/clients/:id" element={<StylistClient />} />
+        <Route path="owner/stylists" element={<OwnerStylists />} />
         <Route path="about" element={<About />} />
         <Route path="help" element={<Help />} />
         <Route path="contact" element={<Contact />} />

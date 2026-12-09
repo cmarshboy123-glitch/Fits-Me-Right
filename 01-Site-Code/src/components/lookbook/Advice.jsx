@@ -2,6 +2,7 @@ import { Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLookBook } from '../../context/LookBookContext'
 import { dateOf, field, occasions, primaryButton, smallLabel, textButton } from './shared'
+import StylistAdvice from './StylistAdvice'
 
 // Styling advice the shopper wants to keep: from a stylist, a friend, a fitting room, or their own rules.
 // Each note can be tied to an occasion and to one of their purchases. Everything here is written by the shopper.
@@ -82,6 +83,7 @@ export default function Advice({ preselectPurchase }) {
 
   return (
     <div className="mx-auto max-w-5xl">
+      <StylistAdvice />
       <div className="border border-neutral-300 bg-white p-4 sm:p-5">
         <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.2em]">Save a piece of styling advice</p>
         <AdviceForm key={formKey} initial={initial.current} autoFocus={Boolean(preselectPurchase)} submitLabel="Save advice" onSubmit={(fields) => { addAdvice(fields); initial.current = emptyNote(); setFormKey((n) => n + 1) }} />
