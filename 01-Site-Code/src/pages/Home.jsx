@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom'
 import InteractiveWardrobe from '../components/InteractiveWardrobe'
-import ProductCard from '../components/ProductCard'
-import curatedProducts from '../data/curatedProducts'
 import { retailerNames } from '../utils/retailers'
 
 // The home page follows the boutique pattern: one full-width picture, three category tiles, a short row of
@@ -15,11 +13,6 @@ const departments = [
   ['Tuxedos', 'Shop now', '/shop?collection=tuxedos', 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1339421_alternate10?wid=700&fmt=jpeg', 'center 20%'],
   ['Shoes', 'Shop all', '/shop?category=Shoes', '/assets/unique/home-shoes-occasion-v1.webp', 'center'],
 ]
-
-// Hand-checked listings priced in dollars, each read from the brand's own page (see curatedProducts.js), picked
-// across price levels (about $140 to $750) and for both women and men.
-const PICK_IDS = [200309, 200018, 200306, 200015]
-const picks = PICK_IDS.map((id) => curatedProducts.find((product) => product.id === id)).filter(Boolean)
 
 const features = [
   ['Cobbler Corner', 'Shoes across the market', '/cobbler-corner', '/assets/unique/home-cobbler-feature-v1.webp'],
@@ -53,15 +46,6 @@ export default function Home() {
             </span>
           </Link>
         ))}
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-4 pb-6 pt-16 lg:px-8" aria-labelledby="picks-title">
-        <h2 id="picks-title" className="text-center font-serif text-3xl italic">Hand-checked pieces</h2>
-        <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-6 text-neutral-600">From everyday to occasion wear, each read from the brand&rsquo;s own page, with the price as of that day. The store confirms live price, size and stock.</p>
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-          {picks.map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-        <p className="mt-10 text-center"><Link to="/shop" className="text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Shop every store</Link></p>
       </section>
 
       {/* One editorial feature: picture and words side by side. */}
