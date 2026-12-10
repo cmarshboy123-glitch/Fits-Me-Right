@@ -7,9 +7,9 @@ import { OPERATOR_NAME } from '../data/legalPages'
 const columns = [
   ['Shop', [['Women', '/shop?gender=Women'], ['Men', '/shop?gender=Men'], ['Shoes', '/shop?category=Shoes'], ['Tuxedos', '/shop?collection=tuxedos'], ['Sportswear', '/shop?collection=sportswear'], ['Every store', '/shop'], ['Need it fast', '/fast']]],
   ['Find your fit', [['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Find a stylist', '/stylists'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrift & Vintage', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
-  ['Yours', [['Wishlist', '/wishlist'], ['Bag', '/bag'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Sell your clothes', '/thrift-corner'], ['For stylists', '/stylist'], ['Our fit promise', '/about']]],
+  ['Yours', [['My items', '/my-items'], ['Wishlist', '/wishlist'], ['Bag', '/bag'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Sell your clothes', '/thrift-corner'], ['For stylists', '/stylist'], ['Our company', '/about'], ['Get the FMR app', '/app']]],
   ['Customer care', [['Contact us', '/contact'], ['Help & FAQs', '/help'], ['Delivery & returns', '/delivery-returns'], ['Accessibility', '/accessibility']]],
-  ['The small print', [['How our listings work', '/disclosures'], ['Privacy', '/privacy'], ['Terms', '/terms']]],
+  ['The small print', [['How our listings work', '/disclosures'], ['Privacy notice', '/privacy'], ['Terms of use', '/terms']]],
 ]
 
 const linkClass = 'block py-2.5 text-left text-[13px] text-neutral-600 transition hover:text-black hover:underline hover:underline-offset-4'

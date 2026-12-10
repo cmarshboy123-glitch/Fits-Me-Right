@@ -9,6 +9,8 @@ import { LookBookProvider } from './context/LookBookContext'
 import { AuthProvider } from './context/AuthContext'
 import { ConsentProvider } from './context/ConsentContext'
 import { installAffiliateClicks } from './utils/affiliate'
+// Loaded early so the browser's install offer (for Get the FMR app) isn't missed.
+import './utils/installApp'
 import '@fontsource-variable/inter'
 import './index.css'
 

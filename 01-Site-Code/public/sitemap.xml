@@ -19,4 +19,6 @@
   <url><loc>https://fitsmeright.com/contact</loc><priority>0.4</priority></url>
   <url><loc>https://fitsmeright.com/delivery-returns</loc><priority>0.3</priority></url>
   <url><loc>https://fitsmeright.com/accessibility</loc><priority>0.3</priority></url>
+  <url><loc>https://fitsmeright.com/stylists</loc><priority>0.6</priority></url>
+  <url><loc>https://fitsmeright.com/app</loc><priority>0.5</priority></url>
 </urlset>

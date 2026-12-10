@@ -6,7 +6,7 @@
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 
-export const LEGAL_UPDATED = 'December 9, 2026'
+export const LEGAL_UPDATED = 'December 10, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
 // Who runs the site (a person's name or a registered business name, plus a city/state). Left empty
 // until the owner decides; the terms show a "Who runs Fits Me Right" section as soon as it is set.
@@ -45,6 +45,10 @@ export const legalPages = {
         h: 'What stays on your own device',
         p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
+      },
+      {
+        h: 'The FMR app',
+        p: ['“Get the FMR app” adds this website to your phone’s or computer’s home screen so it opens in its own window. It is the same site, not a separate app from an app store: it collects nothing extra and works exactly as described on this page. Your browser handles the install, and we aren’t told about it. On iPhone and iPad the app keeps its own copy of your saved items, separate from Safari, until you sign in or remove the app.'],
       },
       {
         h: 'If you create an account',

@@ -57,6 +57,16 @@ const groups = [
         link: ['/sign-up', 'Create an account'],
       },
       {
+        q: 'Is there a Fits Me Right app?',
+        a: 'Yes: add Fits Me Right to your home screen and it opens full screen like an app. On iPhone and iPad, open the site in Safari, tap Share, then “Add to Home Screen”. On Android, open it in Chrome and choose “Install app” from the menu. It’s free and isn’t in the App Store or Google Play, because it’s the same site saved to your device.',
+        link: ['/app', 'Get the FMR app'],
+      },
+      {
+        q: 'Where can I see everything I’ve saved?',
+        a: 'My items gathers your wishlist, bag, looks, purchase history, styling advice and style profiles in one list, with how many of each you have.',
+        link: ['/my-items', 'My items'],
+      },
+      {
         q: 'I’ve forgotten my password. How do I get back in?',
         a: 'On the sign-in page, choose “Forgotten your password?” and enter the email address you signed up with. We’ll email you a link to choose a new one. The link works once and expires after an hour, and using it signs you out on every other device. We can’t see or send you your old password, because we never store it.',
         link: ['/forgot-password', 'Reset your password'],
