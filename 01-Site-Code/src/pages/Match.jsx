@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Faq } from '../components/SupportPage'
 import { getRealProducts } from '../services/catalogService'
-import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { buildRequest, describeRequest, hasRequirements, rankProducts } from '../utils/matchEngine'
 import { buildPrompt } from '../utils/matchPrompt'
@@ -60,7 +60,7 @@ function Result({ result, rank }) {
           </div>
         </div>
 
-        <a href={affiliateUrl(product.productUrl)} target="_blank" rel={outboundRel(product.productUrl)} className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950">View at {product.vendor} <ExternalLink size={12} /></a>
+        <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950">View at {product.vendor} <ExternalLink size={12} /></a>
       </div>
     </li>
   )

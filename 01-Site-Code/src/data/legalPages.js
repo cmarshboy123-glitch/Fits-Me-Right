@@ -1,12 +1,12 @@
 // Plain-language policy pages. Every statement here describes how the site actually works today
-// (optional accounts for the Look Book, no analytics, no advertising cookies, a few items kept in the browser
+// (optional accounts for the Look Book, optional stylist consultations, no analytics, no advertising cookies, a few items kept in the browser
 // with a cookie consent choice, live web search through SerpApi, reset emails through our email provider); if the code changes in any of those ways, update
 // this file in the same change. Any analytics or advertising code must also check the visitor's
 // consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 
-export const LEGAL_UPDATED = 'December 2, 2026'
+export const LEGAL_UPDATED = 'December 10, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
 // Who runs the site (a person's name or a registered business name, plus a city/state). Left empty
 // until the owner decides; the terms show a "Who runs Fits Me Right" section as soon as it is set.
@@ -21,7 +21,8 @@ export const legalPages = {
       {
         h: 'The short version',
         list: [
-          'Accounts are optional. Everything works without one. If you create one, we keep your email address, a scrambled form (hash) of your password, and a copy of your Look Book and wishlist. Nothing else.',
+          'Accounts are optional. Everything works without one. If you create one, we keep your email address, a scrambled form (hash) of your password, and a copy of your Look Book and wishlist. If you use our stylists, we also keep your requests and their notes to you; if you are a stylist, your profile. Nothing else.',
+          'Your Look Book is shared with a stylist only if you ask that stylist for help, tick the box agreeing to share, and they accept; and only until you stop sharing.',
           'No advertising, no tracking pixels, and no analytics tools on the site today.',
           'If we ever add analytics or advertising cookies, they stay switched off until you allow them.',
           'A few small items are kept in your own browser so the site works (your saved items, your sign-in if you have an account, and your cookie choice). They are listed below.',
@@ -35,7 +36,9 @@ export const legalPages = {
           'Strictly necessary (always on): your wishlist, bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
-          'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
+          AFFILIATES_ACTIVE
+            ? 'Advertising and affiliate (off unless you allow it): if you allow it, clicking a link to a store that has an affiliate program with us goes through that program’s network, which sets its own cookie so the store can credit us if you buy (see Affiliate links above). If you don’t allow it, or haven’t chosen, store links go straight to the store and no affiliate cookie is set. We use no advertising cookies.'
+            : 'Advertising and affiliate (off): none in use today. If we connect affiliate programs, whose links can set cookies when you click through to a store, they are covered here and by the Affiliate links section above.',
         ],
       },
       {
@@ -44,11 +47,24 @@ export const legalPages = {
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
+        h: 'The FMR app',
+        p: ['“Get the FMR app” adds this website to your phone’s or computer’s home screen so it opens in its own window. It is the same site, not a separate app from an app store: it collects nothing extra and works exactly as described on this page. Your browser handles the install, and we aren’t told about it. On iPhone and iPad the app keeps its own copy of your saved items, separate from Safari, until you sign in or remove the app.'],
+      },
+      {
         h: 'If you create an account',
         p: ['An account is optional. It lets your Look Book and wishlist follow you to other devices. When you create one, our server (hosted on Heroku, with its database) keeps:',
           'Your email address, which is how you sign in and where we send password reset links. We don’t send marketing emails and don’t share your address. A scrambled form (a salted hash) of your password. We never store the password itself and can’t see or recover it. A copy of your Look Book (your looks, purchases and styling advice, exactly as you typed them) and of your wishlist (for each saved item: its name, store, price and date, photo and link), saved each time you change them while signed in. A record of each device you’re signed in on (a scrambled form of its sign-in key and when it expires, after 30 days), and of any password reset links you ask for (a scrambled form of the link’s key and when it expires, after an hour).',
           'Password reset emails are sent through our email provider, which handles your email address and the message to deliver it. Signing in, signing up and reset requests are limited by IP address for a short time to stop password guessing; those counts are kept only in our server’s memory and are not stored.',
-          'You can change your password from your account page, and sign out at any time (which also clears your Look Book and wishlist from that device unless you choose to keep them). You can delete your account from your account page: this permanently removes your email address, password hash, sign-in records, reset links and the copy of your Look Book and wishlist from our database straight away (ordinary database backups held by our host roll over on their own schedule).'],
+          'You can change your password from your account page, and sign out at any time (which also clears your Look Book and wishlist from that device unless you choose to keep them). You can delete your account from your account page: this permanently removes your email address, password hash, sign-in records, reset links, the copy of your Look Book and wishlist, your consultations with stylists (with their notes to you) and any stylist profile from our database straight away (ordinary database backups held by our host roll over on their own schedule).'],
+      },
+      {
+        h: 'Stylists and consultations',
+        p: ['Stylists on Fits Me Right are independent people with an account who have applied to help shoppers, and whose profile we have read and approved. Using a stylist is optional.',
+          'If you ask a stylist for help, our server keeps your request: the brief you write (the name you want to be called, and anything you choose to add about who you shop for, your body type, sizes, likes and dislikes, budget, occasion and what you’d like help with), which stylist you asked, and when. The stylist gets an email that you asked and can read your brief. Your body type and sizes are things you choose to tell them; leave them out if you prefer. Your email address is never shown to a stylist.',
+          'Only if the stylist accepts, and only while the consultation is active, can they see the copy of your Look Book kept on your account: your looks, purchases and wishlist, with the notes, sizes and ratings in them. They never see the styling advice you wrote yourself. You can stop sharing at any time from the Styling advice tab of your Look Book (or delete your account); it stops at once. After it ends the stylist can still see your brief and the notes they wrote you, but not your Look Book. We ask stylists not to copy or keep your details elsewhere, but we can’t control what someone has already seen.',
+          'Notes a stylist writes you (their advice, and any pieces they suggest from our catalogue) are kept on our server with your consultation, and we email you when one arrives, when a request is accepted or declined, and when a consultation is ended. If you save a note to your own notes, that copy is part of your Look Book. If the stylist deletes their profile or account, their notes to you are deleted too, except copies you saved.',
+          'If you apply as a stylist, we keep the profile you write (name, introduction, who and which body types you dress, specialties, location, website and pricing note) and its review status. Once approved, everything in it except your email address is shown publicly on the stylists pages. We email you when a shopper asks for help, when they end a consultation, and when we approve, pause or decline your profile; the site owner gets an email when you apply. You can edit your profile, or delete it from your account page, at any time.',
+          'Fits Me Right takes no payment for consultations. If a stylist charges, that is arranged directly between you and them, outside the site.'],
       },
       {
         h: 'What our servers receive',
@@ -69,7 +85,7 @@ export const legalPages = {
       },
       ...(AFFILIATES_ACTIVE ? [{
         h: 'Affiliate links',
-        p: ['Some store links are affiliate links and go through an affiliate network on the way to the store. The network and the store may set their own cookies on your browser to record that you came from Fits Me Right, so they can credit us if you buy. We don’t receive your name, your card details or what else you bought, only that a sale happened and its amount. Their privacy policies apply once you click.'],
+        p: ['Some store links are affiliate links and go through an affiliate network on the way to the store. The network and the store may set their own cookies on your browser to record that you came from Fits Me Right, so they can credit us if you buy. We don’t receive your name, your card details or what else you bought, only that a sale happened and its amount. Their privacy policies apply once you click.', 'This happens only if you allowed “Advertising and affiliate” in your cookie choices. Otherwise the same link goes straight to the store without the network, and you can change your choice any time with “Cookie settings” at the bottom of every page.'],
       }] : []),
       {
         h: 'Children',
@@ -77,7 +93,7 @@ export const legalPages = {
       },
       {
         h: 'Your choices',
-        p: ['You can clear your wishlist, bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
+        p: ['You can clear your wishlist, bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can stop sharing with a stylist from your Look Book, and delete a stylist profile from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
       },
       {
         h: 'If this changes',
@@ -107,6 +123,12 @@ export const legalPages = {
         h: 'Your account',
         p: ['You don’t need an account to use Fits Me Right. If you create one, please use an email address you can read and a password you don’t use anywhere else, and keep it to yourself; you’re responsible for what happens under your account. Tell us at the address below if you think someone else has used it. Your Look Book is your own writing and stays yours; we keep it (and your wishlist) only so you can see it when you sign in, and we don’t publish or share it.',
           'You can delete your account at any time from your account page. We may suspend or remove an account that is used to attack or overload the site. We try to keep your saved Look Book safe, but please keep your own copy of anything you can’t afford to lose.'],
+      },
+      {
+        h: 'Stylists',
+        p: ['Stylists listed on Fits Me Right are independent. They are not our employees or agents, and we don’t pay them or take a share of anything they charge. We read each profile before listing it, but we don’t check qualifications, and a stylist’s advice is their own opinion, not ours. Consultations are free on Fits Me Right; if a stylist charges, any arrangement and payment is between you and them, outside the site, and we can’t help with refunds or disputes about it.',
+          'If you are a stylist: describe only experience you really have, and don’t use another person’s or brand’s name, photos or work. Use what a shopper shares with you only to advise them during the consultation; don’t copy it, keep it elsewhere, contact them outside the site unless they ask, or pressure them to pay. Suggest pieces honestly, and don’t present a paid partnership with a store or brand as neutral advice. We may pause or remove a profile at any time, for example if shoppers report a problem; pausing ends its open consultations.',
+          'If you are a shopper: be respectful, and share only what you’re comfortable sharing. Tell us at the address below if a stylist behaves badly.'],
       },
       {
         h: 'Prices, sizes and availability can change',
@@ -156,7 +178,8 @@ export const legalPages = {
       AFFILIATES_ACTIVE ? {
         h: 'How we earn money',
         p: ['Some links to stores are affiliate links. If you click one and then buy, the store may pay Fits Me Right a commission. It costs you nothing extra and doesn’t change the price you pay. Affiliate links are marked “Affiliate link: we may earn a commission” on the card, and carry a “sponsored” tag that search engines can read.',
-          'Stores don’t pay to be listed or to rank higher, and a commission never changes which items we show or in what order. Stores that don’t have an affiliate program with us are listed exactly the same way.'],
+          'Stores don’t pay to be listed or to rank higher, and a commission never changes which items we show or in what order. Stores that don’t have an affiliate program with us are listed exactly the same way.',
+          'A link only counts as an affiliate link if you allowed “Advertising and affiliate” in your cookie choices; otherwise it takes you straight to the store and we earn nothing from it.'],
       } : {
         h: 'We don’t earn money from your clicks or purchases',
         p: ['Today Fits Me Right earns nothing when you click a link or buy something, and no store pays to be listed or ranked higher. If that ever changes, for example by adding affiliate links, we will mark those links clearly and update this page before it does.'],

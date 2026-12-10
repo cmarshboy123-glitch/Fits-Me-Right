@@ -80,6 +80,27 @@ email to the console instead), and `APP_URL`, the site address used in reset lin
 doesn't come from a site on `CORS_ORIGINS`. The three new tables (User, Session, PasswordReset) are created
 by the `release` phase's `prisma db push` on the next deploy.
 
+### Stylists and consultations (`src/routes/stylists.js`)
+
+Account holders can apply as stylists; the owner approves them; shoppers ask an approved stylist for help and,
+while the consultation is active, share their looks, purchases and wishlist (never their own advice notes).
+No payments. Tables StylistProfile, Consultation and StylistNote (created by the same `prisma db push`).
+
+- `GET /api/stylists`, `GET /api/stylists/:id`: approved profiles only, never the stylist's email
+- `GET`/`PUT`/`DELETE /api/stylist/me` (signed in): the stylist's own profile; `PUT` applies or edits
+- `GET /api/stylist/clients`, `GET /api/stylist/clients/:id`: requests and consultations; the shopper's Look
+  Book is included only while `active`
+- `POST /api/stylist/clients/:id/accept|decline|end`, `POST /api/stylist/clients/:id/notes`,
+  `DELETE /api/stylist/clients/:id/notes/:noteId`
+- `GET /api/consultations`, `POST /api/consultations` `{ stylistId, share: true, brief }`,
+  `PUT /api/consultations/:id/brief`, `POST /api/consultations/:id/end` (the shopper's side)
+- `GET /api/owner/stylists`, `POST /api/owner/stylists/:id/status` `{ status: approved|paused|declined, note }`
+  for accounts listed in `OWNER_EMAILS`; pausing or declining ends that stylist's open consultations
+
+Emails (through the same mailer) go to the stylist on a new request or ended consultation, to the shopper on
+accept, decline, end and new notes, to owners on a new application, and to the stylist on approve, pause or
+decline. Set `OWNER_EMAILS` on Heroku before the first stylist applies.
+
 ### Catalog
 
 - `GET /health` — liveness check

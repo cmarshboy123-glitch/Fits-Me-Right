@@ -73,6 +73,79 @@ model User {
   updatedAt         DateTime        @updatedAt
   sessions          Session[]
   passwordResets    PasswordReset[]
+  // Set when this account has also applied to be a stylist.
+  stylist           StylistProfile?
+  // Consultations this account asked for as a shopper.
+  consultations     Consultation[]
+}
+
+// A stylist's public profile. Anyone with an account can apply; the profile stays hidden from shoppers until
+// the owner approves it (status "approved"). The stylist's email is never shown to shoppers.
+model StylistProfile {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName   String
+  bio           String
+  specialties   String[]
+  // Body types from the Fit Guide that the stylist likes to dress (Women: Straight, Curvy...; Men: Slim...).
+  bodyTypes     String[]
+  // Who they dress: Women, Men or both.
+  dresses       String[]
+  location      String?
+  website       String?
+  // In the stylist's own words: free, or what they charge and how they arrange it. The site takes no payment.
+  pricingNote   String?
+  // pending (waiting for the owner), approved (listed), paused (hidden by the owner), declined.
+  // The stylist can stop new requests without hiding the profile (acceptingNew).
+  status        String         @default("pending")
+  acceptingNew  Boolean        @default(true)
+  reviewNote    String?
+  approvedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  consultations Consultation[]
+
+  @@index([status])
+}
+
+// A shopper asking a stylist for help. While it is "active" the stylist can read the shopper's brief and the
+// Look Book parts the shopper agreed to share (looks, purchases, wishlist; never their own styling notes),
+// and write notes back. Ending it (either side) stops the sharing at once; the notes stay for the shopper.
+model Consultation {
+  id         Int            @id @default(autoincrement())
+  shopperId  Int
+  shopper    User           @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  stylistId  Int
+  stylist    StylistProfile @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  // requested (waiting for the stylist), active, declined, ended.
+  status     String         @default("requested")
+  // The shopper's brief: the name they want to be called, body type, sizes, style preferences, budget, goal.
+  brief      Json
+  sharedAt   DateTime?
+  endedAt    DateTime?
+  endedBy    String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  notes      StylistNote[]
+
+  @@index([shopperId])
+  @@index([stylistId, status])
+}
+
+// Advice a stylist writes for one consultation, optionally with suggested pieces from the catalogue
+// (short snapshots, so the note still shows if the catalogue changes).
+model StylistNote {
+  id             Int          @id @default(autoincrement())
+  consultationId Int
+  consultation   Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  title          String?
+  text           String
+  occasion       String?
+  pieces         Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([consultationId])
 }
 
 model Session {

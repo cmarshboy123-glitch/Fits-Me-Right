@@ -5,6 +5,7 @@ import { productsRouter } from './routes/products.js'
 import { liveSearchRouter } from './routes/liveSearch.js'
 import { createAuthRouter } from './routes/auth.js'
 import { accountRouter } from './routes/account.js'
+import { consultationsRouter, ownerRouter, stylistRouter, stylistsRouter } from './routes/stylists.js'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -34,6 +35,10 @@ app.use('/api/products', productsRouter)
 app.use('/api/search/live', liveSearchRouter)
 app.use('/api/auth', createAuthRouter({ allowedOrigins }))
 app.use('/api/account', accountRouter)
+app.use('/api/stylists', stylistsRouter)
+app.use('/api/stylist', stylistRouter)
+app.use('/api/consultations', consultationsRouter)
+app.use('/api/owner', ownerRouter)
 
 // Unexpected errors: log them here, but never send details (or anything from the request) back.
 app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars

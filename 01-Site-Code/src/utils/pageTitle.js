@@ -33,6 +33,8 @@ const routes = [
   [/^\/forgot-password\b/, 'Reset Your Password', DEFAULT_DESCRIPTION, true],
   [/^\/reset-password\b/, 'Choose a New Password', DEFAULT_DESCRIPTION, true],
   [/^\/account\b/, 'Your Account', DEFAULT_DESCRIPTION, true],
+  [/^\/app\b/, 'Get the FMR App', 'Add Fits Me Right to your home screen: it opens full screen like an app, free, with nothing to download from an app store.'],
+  [/^\/my-items\b/, 'My Items', 'Your wishlist, bag, looks, purchase history and styling advice in one place.'],
   [/^\/about\b/, 'Our Fit Promise', 'Fits Me Right is an independent discovery experience, not a retailer. Here is how we search, how we link out, and what we promise.'],
   [/^\/privacy\b/, 'Privacy', 'What Fits Me Right does and doesn’t do with your information: optional accounts, no ads, no tracking.'],
   [/^\/terms\b/, 'Terms of Use', 'The ground rules for using Fits Me Right, an independent clothing discovery site.'],

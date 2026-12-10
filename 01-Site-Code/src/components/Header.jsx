@@ -1,4 +1,4 @@
-import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { Building2, ChevronDown, ChevronRight, CircleHelp, FileText, Heart, Mail, Menu, Receipt, Search, Shield, ShoppingBag, Smartphone, UserRound, X } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { getRealProducts } from '../services/catalogService'
 import { searchCatalog } from '../utils/searchIntent'
 import { retailerSearchUrl, webSearchDestinations } from '../utils/retailers'
-import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { menus } from '../data/navigation'
 import BrandMark from './BrandMark'
@@ -149,19 +149,42 @@ export default function Header() {
               )}
             </div>
           ))}
-          <div className="mt-4 grid grid-cols-2 text-[13px] text-neutral-600">
-            <Link className="col-span-2 py-3 font-medium text-neutral-900" to={user ? '/account' : '/sign-in'}>{user ? 'Your account' : 'Sign in / Create account'}</Link>
-            <Link className="py-3" to="/wishlist">Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ''}</Link>
-            <Link className="py-3" to="/bag">Bag{bagCount > 0 ? ` (${bagCount})` : ''}</Link>
-            <Link className="py-3" to="/look-book">Look Book</Link>
-            <Link className="py-3" to="/profiles">Style profiles</Link>
-            <Link className="py-3" to="/about">Our fit promise</Link>
-            <Link className="py-3" to="/help">Help &amp; FAQs</Link>
-            <Link className="py-3" to="/contact">Contact us</Link>
-          </div>
+          <MobileList title="You" rows={[
+            [UserRound, user ? 'Account' : 'Sign in or create an account', user ? '/account' : '/sign-in'],
+            [Heart, `My items${wishlistCount + bagCount > 0 ? ` (${wishlistCount + bagCount})` : ''}`, '/my-items'],
+            [Receipt, 'Purchase history', '/look-book?tab=purchases'],
+          ]} />
+          <MobileList title="Fits Me Right" rows={[
+            [Building2, 'Our company', '/about'],
+            [Smartphone, 'Get the FMR app', '/app'],
+            [Mail, 'Contact us', '/contact'],
+            [CircleHelp, 'Help', '/help'],
+            [FileText, 'Terms of use', '/terms'],
+            [Shield, 'Privacy notice', '/privacy'],
+          ]} />
         </div>
       )}
     </header>
+  )
+}
+
+// App-style list in the phone menu: an icon, a label and a chevron per row, under a small heading.
+function MobileList({ title, rows }) {
+  return (
+    <div className="mt-6">
+      <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-neutral-500">{title}</p>
+      <ul className="mt-1 border-t border-neutral-200">
+        {rows.map(([Icon, label, to]) => (
+          <li key={to} className="border-b border-neutral-200">
+            <Link to={to} className="flex min-h-12 items-center gap-3 text-[14px] text-neutral-900">
+              <Icon size={18} strokeWidth={1.4} aria-hidden="true" className="shrink-0 text-neutral-700" />
+              <span className="flex-1">{label}</span>
+              <ChevronRight size={16} strokeWidth={1.4} aria-hidden="true" className="text-neutral-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -255,7 +278,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
             <div className="px-4 py-3">
               <p className="text-xs text-neutral-500">Not in our marketplace yet. Search the web directly:</p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {webResults.map(({ label, url }) => <a key={label} href={affiliateUrl(url)} target="_blank" rel={outboundRel(url)} onMouseDown={(event) => event.preventDefault()} className="py-1 text-[11px] uppercase tracking-[.12em] underline underline-offset-4">{label}</a>)}
+                {webResults.map(({ label, url }) => <a key={label} href={url} target="_blank" rel={outboundRel(url)} onMouseDown={(event) => event.preventDefault()} className="py-1 text-[11px] uppercase tracking-[.12em] underline underline-offset-4">{label}</a>)}
               </div>
             </div>
           )}

@@ -8,6 +8,9 @@ import { BagProvider } from './context/BagContext'
 import { LookBookProvider } from './context/LookBookContext'
 import { AuthProvider } from './context/AuthContext'
 import { ConsentProvider } from './context/ConsentContext'
+import { installAffiliateClicks } from './utils/affiliate'
+// Loaded early so the browser's install offer (for Get the FMR app) isn't missed.
+import './utils/installApp'
 import '@fontsource-variable/inter'
 import './index.css'
 
@@ -19,6 +22,9 @@ window.addEventListener('vite:preloadError', () => {
     window.location.reload()
   }
 })
+
+// Store links get their affiliate tracking only when clicked, and only with the visitor's consent.
+installAffiliateClicks()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

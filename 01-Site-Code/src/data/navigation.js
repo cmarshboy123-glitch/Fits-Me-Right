@@ -72,6 +72,7 @@ export const menus = [
       ['The concierge', [
         ['Your style edit', '/style/gender'],
         ['Find my match', '/match'],
+        ['Find a stylist', '/stylists'],
         ['Fit guide', '/fit-guide'],
         ['Shop every store', '/shop'],
       ]],
@@ -82,12 +83,15 @@ export const menus = [
         ['Thrift & Vintage', '/thrifty-shopper'],
       ]],
       ['Yours', [
+        ['My items', '/my-items'],
         ['Wishlist', '/wishlist'],
         ['Bag', '/bag'],
         ['Look Book', '/look-book'],
         ['Your account', '/account'],
         ['Style profiles', '/profiles'],
         ['Sell your clothes', '/thrift-corner'],
+        ['For stylists', '/stylist'],
+        ['Get the FMR app', '/app'],
       ]],
     ],
     feature: { title: 'Creative Corner', link: 'Discover', to: '/creative-corner', image: '/assets/unique/home-creative-feature-v1.webp', position: 'center' },

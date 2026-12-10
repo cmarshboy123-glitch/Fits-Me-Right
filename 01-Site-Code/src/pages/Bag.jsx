@@ -5,7 +5,7 @@ import { storeBasketUrl, useBag } from '../context/BagContext'
 import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
 import { formatPrice, isDollar } from '../utils/currency'
-import { affiliateUrl, outboundRel } from '../utils/affiliate'
+import { outboundRel } from '../utils/affiliate'
 import { fetchStoreOptions, optionLabel, prefilledCheckoutUrl } from '../utils/storeVariants'
 
 const money = (amount) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
@@ -44,7 +44,7 @@ function BagLine({ line, options }) {
 
   return (
     <li className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 border-t border-neutral-200 py-5 sm:grid-cols-[96px_minmax(0,1fr)_auto]">
-      <a href={affiliateUrl(product.productUrl)} target="_blank" rel={outboundRel(product.productUrl)} tabIndex={-1} aria-hidden="true" className="block aspect-[3/4] bg-[#F3F2EF]">
+      <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} tabIndex={-1} aria-hidden="true" className="block aspect-[3/4] bg-[#F3F2EF]">
         {photo && <img src={photo} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}
       </a>
       <div className="min-w-0">
@@ -82,13 +82,13 @@ function BagLine({ line, options }) {
           Added to my basket at {product.vendor}
         </label>
         <div className="flex flex-wrap gap-x-5 sm:hidden">
-          <a href={affiliateUrl(product.productUrl)} target="_blank" rel={outboundRel(product.productUrl)} className={smallLink}>Open at {product.vendor} <ExternalLink size={11} /></a>
+          <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} className={smallLink}>Open at {product.vendor} <ExternalLink size={11} /></a>
           <button type="button" onClick={markBought} className={smallLink}>I bought it</button>
           <button type="button" onClick={() => remove(product.id)} className={smallLink}>Remove</button>
         </div>
       </div>
       <div className="hidden flex-col items-end gap-1 sm:flex">
-        <a href={affiliateUrl(product.productUrl)} target="_blank" rel={outboundRel(product.productUrl)} className={smallLink}>Open at {product.vendor} <ExternalLink size={11} /></a>
+        <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} className={smallLink}>Open at {product.vendor} <ExternalLink size={11} /></a>
         <button type="button" onClick={markBought} className={smallLink}>I bought it</button>
         <button type="button" onClick={() => remove(product.id)} aria-label={`Remove ${product.name} from your bag`} className={smallLink}><X size={12} /> Remove</button>
       </div>

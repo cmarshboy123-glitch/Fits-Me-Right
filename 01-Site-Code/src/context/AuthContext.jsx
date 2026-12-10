@@ -130,10 +130,20 @@ export function AuthProvider({ children }) {
     forget()
   }, [token, forget])
 
+  // Calls an account route as the signed-in shopper (stylist pages, consultations). A 401 signs them out here too.
+  const authApi = useCallback(async (path, options = {}) => {
+    try {
+      return await api(path, { ...options, token })
+    } catch (error) {
+      if (error.status === 401 && token) forget()
+      throw error
+    }
+  }, [token, forget])
+
   const value = useMemo(() => ({
     user: status === 'signed-out' ? null : user, status, sync,
-    signUp, signIn, signOut, requestReset, resetPassword, changePassword, deleteAccount,
-  }), [user, status, sync, signUp, signIn, signOut, requestReset, resetPassword, changePassword, deleteAccount])
+    signUp, signIn, signOut, requestReset, resetPassword, changePassword, deleteAccount, authApi,
+  }), [user, status, sync, signUp, signIn, signOut, requestReset, resetPassword, changePassword, deleteAccount, authApi])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
