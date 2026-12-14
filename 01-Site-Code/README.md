@@ -39,7 +39,7 @@ Retailers don't publish body-type fit or dress codes, so those two fields are as
 
 The same file also lists 11 Victoria Beckham pieces (dresses, gowns, tops, bags and a shoe) read from her official store on 2026-11-14. Her store showed prices in pounds, so they are shown as £ (a card with `currency: 'GBP'` shows the pound sign, and pound prices are left out of Look Book dollar totals).
 
-Also in that file: 12 Emmy Kasbit pieces (a Nigerian tailoring label; prices in naira, shown with ₦ and never converted) and 9 Lumina Eligma pieces (a Vancouver label) sold at Wolf & Badger in US dollars, all read from the stores on 2026-11-23. Products priced in another currency carry `currency` and are formatted by `src/utils/currency.js`.
+Also in that file: 12 Emmy Kasbit pieces (a Nigerian tailoring label; prices in naira, shown with ₦ and never converted), 14 Knanfe pieces (a Lagos womenswear label, ids from 200401, read from knanfe.com on 2026-12-13; also in naira) and 9 Lumina Eligma pieces (a Vancouver label) sold at Wolf & Badger in US dollars, all read from the stores on 2026-11-23. Products priced in another currency carry `currency` and are formatted by `src/utils/currency.js`.
 
 ## Fallback snapshot of the product database
 

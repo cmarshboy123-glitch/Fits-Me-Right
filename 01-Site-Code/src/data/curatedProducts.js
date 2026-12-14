@@ -238,4 +238,49 @@ const luminaEligma = leRows.map(([name, category, price, color, note, slug, hash
   verifiedAt: leDate,
 }))
 
-export default [...curatedProducts, ...victoriaBeckham, ...emmyKasbit, ...luminaEligma]
+// Knanfe (knanfe.com), a Lagos label for women. Name, price, photo, colours and page were read from the brand's own
+// shop on 2026-12-13, and only pieces with sizes in stock that day are listed (its homeware and children's clothes
+// are left out). Prices are in Nigerian naira (NGN), shown with a ₦ sign and never converted; the tier is the same
+// rough filter bucket as Emmy Kasbit's. Sizes on the store are UK 6 to 16.
+const knDate = '2026-12-13'
+const knImage = (file) => `https://cdn.shopify.com/s/files/1/0879/3325/5974/files/${file}?width=640`
+const knEvening = ['Cocktail Dress', 'Semi-Formal']
+
+// [name, category, price in NGN, note, photo file, page handle, dress codes]
+const knRows = [
+  ['Hayet Dress', 'Dresses', 380990, 'Strapless mini in handwoven aso-oke · magenta, powder blue or baby pink', 'IMG_2183.jpg', 'hayet-dress', knEvening],
+  ['Isa Dress', 'Dresses', 324990, 'Silky batwing mini with a bubble hem · beige, olive green or ivory', 'IMG_1980.jpg', 'isa-dress', knEvening],
+  ['Zahra Dress', 'Dresses', 383990, 'Printed mini with a mesh bodice and corset waist', 'IMG_2090.jpg', 'zahra-dress', knEvening],
+  ['Zil Dress', 'Dresses', 420990, 'Printed mesh maxi with a pleated skirt', 'IMG_2111.jpg', 'zil-dress', knEvening],
+  ['Arewà Dress', 'Dresses', 510990, 'Cut-and-join aso-oke cami dress with a peplum hem · teal, magenta or yellow', 'IMG_2385.jpg', 'arewa-dress', knEvening],
+  ['Zaram Dress', 'Dresses', 349990, 'Halter maxi gown in structured crepe with beaded straps', '0B3A4671.jpg', 'zaram-dress', ['Cocktail Dress', 'Semi-Formal', 'Formal Attire']],
+  ['Charbin Mallam 2.0', 'Dresses', 311990, 'Loose linen maxi dress, 50 inches long · many colours', 'IMG_2269.jpg', 'charbin-mallam-2-0', ['Casual', 'Business Casual']],
+  ['Hayet Jacket', 'Outerwear', 185990, 'Cropped aso-oke jacket with flared sleeves · baby pink, powder blue or magenta', 'IMG_2260.jpg', 'hayet-jacket', ['Business Casual', 'Semi-Formal']],
+  ['Buzu Blazer', 'Outerwear', 190990, 'Sleeveless fitted crepe blazer · off-white or cream pink', '0F7A0729.jpg', 'buzu-blazer', ['Business Casual', 'Semi-Formal']],
+  ['Hayet Shirt', 'Tops', 65990, 'Fitted cotton shirt with flared sleeves · off-white, light blue or baby pink', 'IMG_2306.jpg', 'hayet-shirt', ['Casual', 'Business Casual']],
+  ['Sunflower Top', 'Tops', 85990, 'Cropped linen cami with 3D flower appliqués', 'IMG_2330.jpg', 'flower-top', ['Casual']],
+  ['Hijazi Pants', 'Pants', 308990, 'High-waisted wide-leg aso-oke trousers with fringe · olive, magenta, beige or black', 'IMG_21752.jpg', 'hijazi-pant', ['Casual', 'Semi-Formal']],
+  ['Irawo Pants', 'Pants', 299990, 'Handwoven aso-oke trousers with a patterned front · fuchsia, magenta, black or olive', '0B3A5295.jpg', 'irawo-pants', ['Casual', 'Semi-Formal']],
+  ['Hayet Midi-Skirt', 'Skirts', 239990, 'Aso-oke wave midi skirt · magenta, powder blue or baby pink', 'IMG_2301.jpg', 'hayet-midi-skirt', ['Cocktail Dress', 'Semi-Formal']],
+]
+
+const knanfe = knRows.map(([name, category, price, note, photo, handle, dressCode], index) => ({
+  id: 200401 + index,
+  name,
+  gender: 'Women',
+  category,
+  price,
+  currency: 'NGN',
+  priceTier: ekTier(price),
+  imageUrl: knImage(photo),
+  vendor: 'Knanfe',
+  brand: 'Knanfe',
+  storeTier: 'Everyday & Designer',
+  bodyType: womenBodyTypes,
+  dressCode,
+  fitNote: `${note} · made in Nigeria · price in naira from the brand`,
+  productUrl: `https://knanfe.com/products/${handle}`,
+  verifiedAt: knDate,
+}))
+
+export default [...curatedProducts, ...victoriaBeckham, ...emmyKasbit, ...luminaEligma, ...knanfe]
