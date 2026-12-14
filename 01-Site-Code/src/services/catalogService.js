@@ -212,7 +212,7 @@ export async function getRecommendedProducts(selections) {
 // in the marketplace instead of a fixed list.
 // The stores with the most clothing at each price level, for the shopper's collection (Women or Men). Socks,
 // jewelry, bags, shoes and underwear are left out, so a sock or bracelet shop isn't suggested for a style edit.
-const STYLE_EDIT_CATEGORIES = new Set(['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Activewear', 'Swimwear'])
+const STYLE_EDIT_CATEGORIES = new Set(['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Sets', 'Activewear', 'Swimwear'])
 export async function getTopStoresByTier(limit = 4, gender = '') {
   const catalog = await getRealProducts()
   const counts = { budget: {}, treat: {}, splurge: {} }

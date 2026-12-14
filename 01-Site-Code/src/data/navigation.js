@@ -3,15 +3,15 @@
 // each opening a menu of small-caps columns with plain links and one photo).
 
 // Shop wording for the catalogue's categories. The data keeps its own names; only the labels change.
-export const CATEGORY_LABELS = { Pants: 'Trousers', Suits: 'Tailoring', Tops: 'Tops & shirts', Accessories: 'Bags & accessories', Activewear: 'Sportswear' }
+export const CATEGORY_LABELS = { Pants: 'Trousers', Suits: 'Tailoring', Sets: 'Sets & co-ords', Tops: 'Tops & shirts', Accessories: 'Bags & accessories', Activewear: 'Sportswear' }
 export const categoryLabel = (category) => CATEGORY_LABELS[category] || category
 
 // The order categories appear in on the shop page for each audience. Clothing first, then shoes and extras.
 export const SHOP_CATEGORIES = {
-  Women: ['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Shorts', 'Outerwear', 'Suits', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
-  Men: ['Tops', 'Knitwear', 'Pants', 'Jeans', 'Shorts', 'Outerwear', 'Suits', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
+  Women: ['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Shorts', 'Outerwear', 'Suits', 'Sets', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
+  Men: ['Tops', 'Knitwear', 'Pants', 'Jeans', 'Shorts', 'Outerwear', 'Suits', 'Sets', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
   Children: ['Tops', 'Knitwear', 'Pants', 'Jeans', 'Dresses', 'Outerwear', 'Shoes', 'Accessories'],
-  '': ['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Shorts', 'Outerwear', 'Suits', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
+  '': ['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Shorts', 'Outerwear', 'Suits', 'Sets', 'Swimwear', 'Shoes', 'Accessories', 'Jewelry'],
 }
 
 const shop = (params) => `/shop?${new URLSearchParams(params).toString()}`
@@ -23,7 +23,7 @@ export const menus = [
     columns: [
       ['Clothing', [
         ['View all', shop({ gender: 'Women' })],
-        ...['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Outerwear', 'Suits', 'Swimwear'].map((category) => [categoryLabel(category), shop({ gender: 'Women', category })]),
+        ...['Dresses', 'Tops', 'Knitwear', 'Pants', 'Jeans', 'Skirts', 'Outerwear', 'Suits', 'Sets', 'Swimwear'].map((category) => [categoryLabel(category), shop({ gender: 'Women', category })]),
       ]],
       ['Shoes & accessories', [
         ['Shoes', shop({ gender: 'Women', category: 'Shoes' })],
@@ -47,7 +47,7 @@ export const menus = [
     columns: [
       ['Clothing', [
         ['View all', shop({ gender: 'Men' })],
-        ...['Tops', 'Knitwear', 'Pants', 'Jeans', 'Shorts', 'Outerwear', 'Suits'].map((category) => [categoryLabel(category), shop({ gender: 'Men', category })]),
+        ...['Tops', 'Knitwear', 'Pants', 'Jeans', 'Shorts', 'Outerwear', 'Suits', 'Sets'].map((category) => [categoryLabel(category), shop({ gender: 'Men', category })]),
       ]],
       ['Shoes & accessories', [
         ['Shoes', shop({ gender: 'Men', category: 'Shoes' })],

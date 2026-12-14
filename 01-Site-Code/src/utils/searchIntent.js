@@ -52,6 +52,8 @@ const rawCategoryAliases = {
   ],
   Jewelry: ['jewelry', 'jewellery', 'earrings', 'necklace', 'bracelet', 'ring'],
   Accessories: ['accessory', 'accessories', 'belt', 'belts', 'scarf', 'scarves', 'hat', 'hats', 'bag', 'bags'],
+  // Matching two-piece sets. Listed after Jewelry and Accessories so "jewelry set" or "gift set" stays there.
+  Sets: ['set', 'sets', 'co-ord', 'co-ords', 'coord', 'coords'],
   Activewear: ['activewear', 'sportswear', 'joggers', 'jogger', 'leggings', 'legging', 'tracksuit', 'tracksuits', 'athletic', 'athleisure', 'sport', 'sports', 'gym', 'workout', 'fitness', 'exercise', 'yoga', 'running'],
 }
 // Hyphens stripped once here so "tshirt" matches the "t-shirt" alias the
@@ -98,7 +100,7 @@ export function productColorFamily(color = '') {
   return family
 }
 
-export const shoppingCategories = ['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Activewear', 'Swimwear', 'Intimates', 'Shoes', 'Jewelry', 'Accessories']
+export const shoppingCategories = ['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Sets', 'Activewear', 'Swimwear', 'Intimates', 'Shoes', 'Jewelry', 'Accessories']
 
 // Shoe-type words in a query ("boots", "heels") narrow within the Shoes
 // category. Category alone can't — every shoe is category Shoes — and product
@@ -400,6 +402,8 @@ const categoryNeighbors = {
   Tops: ['Knitwear', 'Activewear'],
   Outerwear: ['Activewear', 'Knitwear', 'Suits'],
   Activewear: ['Pants', 'Knitwear', 'Tops'],
+  // Stores file a set under its top or its bottoms; one whose name says set or co-ord counts as a set too.
+  Sets: ['Tops', 'Outerwear', 'Knitwear', 'Pants', 'Shorts', 'Skirts', 'Dresses', 'Activewear', 'Intimates', 'Swimwear'],
 }
 
 function inCategory(product, intent) {
