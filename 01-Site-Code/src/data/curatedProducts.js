@@ -238,4 +238,63 @@ const luminaEligma = leRows.map(([name, category, price, color, note, slug, hash
   verifiedAt: leDate,
 }))
 
-export default [...curatedProducts, ...victoriaBeckham, ...emmyKasbit, ...luminaEligma]
+// Knanfe (knanfe.com), a Lagos label for women. Name, price, photo, colours and page were read from the brand's own
+// shop on 2026-12-13, and only pieces with sizes in stock that day are listed (its homeware and children's clothes
+// are left out). Prices are in Nigerian naira (NGN), shown with a ₦ sign and never converted; the tier is the same
+// rough filter bucket as Emmy Kasbit's. Sizes on the store are UK 6 to 16.
+const knDate = '2026-12-13'
+const knImage = (file) => `https://cdn.shopify.com/s/files/1/0879/3325/5974/files/${file}?width=640`
+const knEvening = ['Cocktail Dress', 'Semi-Formal']
+
+// [name, category, price in NGN, note, photo file, page handle, dress codes]
+const knRows = [
+  ['Hayet Dress', 'Dresses', 380990, 'Strapless mini in handwoven aso-oke · magenta, powder blue or baby pink', 'IMG_2183.jpg', 'hayet-dress', knEvening],
+  ['Isa Dress', 'Dresses', 324990, 'Silky batwing mini with a bubble hem · beige, olive green or ivory', 'IMG_1980.jpg', 'isa-dress', knEvening],
+  ['Zahra Dress', 'Dresses', 383990, 'Printed mini with a mesh bodice and corset waist', 'IMG_2090.jpg', 'zahra-dress', knEvening],
+  ['Zil Dress', 'Dresses', 420990, 'Printed mesh maxi with a pleated skirt', 'IMG_2111.jpg', 'zil-dress', knEvening],
+  ['Arewà Dress', 'Dresses', 510990, 'Cut-and-join aso-oke cami dress with a peplum hem · teal, magenta or yellow', 'IMG_2385.jpg', 'arewa-dress', knEvening],
+  ['Zaram Dress', 'Dresses', 349990, 'Halter maxi gown in structured crepe with beaded straps', '0B3A4671.jpg', 'zaram-dress', ['Cocktail Dress', 'Semi-Formal', 'Formal Attire']],
+  ['Charbin Mallam 2.0', 'Dresses', 311990, 'Loose linen maxi dress, 50 inches long · many colours', 'IMG_2269.jpg', 'charbin-mallam-2-0', ['Casual', 'Business Casual']],
+  ['Hayet Jacket', 'Outerwear', 185990, 'Cropped aso-oke jacket with flared sleeves · baby pink, powder blue or magenta', 'IMG_2260.jpg', 'hayet-jacket', ['Business Casual', 'Semi-Formal']],
+  ['Buzu Blazer', 'Outerwear', 190990, 'Sleeveless fitted crepe blazer · off-white or cream pink', '0F7A0729.jpg', 'buzu-blazer', ['Business Casual', 'Semi-Formal']],
+  ['Hayet Shirt', 'Tops', 65990, 'Fitted cotton shirt with flared sleeves · off-white, light blue or baby pink', 'IMG_2306.jpg', 'hayet-shirt', ['Casual', 'Business Casual']],
+  ['Sunflower Top', 'Tops', 85990, 'Cropped linen cami with 3D flower appliqués', 'IMG_2330.jpg', 'flower-top', ['Casual']],
+  ['Hijazi Pants', 'Pants', 308990, 'High-waisted wide-leg aso-oke trousers with fringe · olive, magenta, beige or black', 'IMG_21752.jpg', 'hijazi-pant', ['Casual', 'Semi-Formal']],
+  ['Irawo Pants', 'Pants', 299990, 'Handwoven aso-oke trousers with a patterned front · fuchsia, magenta, black or olive', '0B3A5295.jpg', 'irawo-pants', ['Casual', 'Semi-Formal']],
+  ['Hayet Midi-Skirt', 'Skirts', 239990, 'Aso-oke wave midi skirt · magenta, powder blue or baby pink', 'IMG_2301.jpg', 'hayet-midi-skirt', ['Cocktail Dress', 'Semi-Formal']],
+  ['Lara Set', 'Sets', 377990, 'Mesh crop top and wide-leg Mikado trousers in a pink and orange print', 'IMG_2082.jpg', 'lara-set', knEvening],
+  ['Sol Set', 'Sets', 383990, 'Organza shirt with an inner belt and matching bottoms in a pink and orange print', 'IMG_2101.jpg', 'sol-set', knEvening],
+  ['Nola Set', 'Sets', 399990, 'Boxy blazer-style shirt and matching bottoms in a green and lavender print', 'IMG_1948.jpg', 'nola-set', ['Business Casual', 'Semi-Formal']],
+  ['Mira Set', 'Sets', 388990, 'Off-shoulder organza bubble top and high-waisted bottoms in a lavender and peach print', 'IMG_1966.jpg', 'mira-set', knEvening],
+  ['Vicky Set', 'Sets', 422990, 'Silk-print keyhole top and wide-leg trousers in green and lavender', 'IMG_1947.jpg', 'vicky-set', knEvening],
+  ['Zeya Set', 'Sets', 480990, 'Mesh top and wide pleated organza palazzo trousers in an olive and fuchsia print', 'IMG_2074.jpg', 'zeya-set', knEvening],
+  ['Cleo Set', 'Sets', 340990, 'Crochet-knit top and high-waisted maxi skirt with fringe', 'IMG_2002.jpg', 'cleo-set', ['Casual', 'Semi-Formal']],
+  ['Ayla Set (Long)', 'Sets', 333990, 'Mesh top with a beaded neckline and long bottoms · yellow, green, wine red or soft peach', 'IMG_2040.jpg', 'ayla-set-long', knEvening],
+  ['Rahila Set', 'Sets', 488990, 'Basket-weave crop top and full-length fringe skirt · made to order', 'IMG_2015.jpg', 'rahila-set', knEvening],
+  ['Arewà Bùbú Set', 'Sets', 431990, 'Oversized aso-oke bubu top with matching bottoms · teal, magenta or fuchsia · made to order', 'IMG_2199.jpg', 'arewa-bubu-set', ['Casual', 'Semi-Formal']],
+  ['Hayet Dress Set', 'Sets', 399990, 'Strapless aso-oke mini dress with a cropped layer · powder blue, magenta or baby pink', 'IMG_2268.jpg', 'hayet-dress-set', knEvening],
+  ['Iluna Blazer Set', 'Sets', 359990, 'Short-sleeve blazer and pleated tailored shorts · several colours', '0B3A4959.jpg', 'iluna-blazer-set', ['Business Casual', 'Semi-Formal']],
+  ['Adéobà Set', 'Sets', 359990, 'Handwoven aso-oke top and wide-leg trousers with embroidery · five colours', 'knanfesummer3855.jpg', 'adeoba-set', ['Business Casual', 'Semi-Formal']],
+  ['Zuma Set', 'Sets', 250990, 'Cotton crop top with balloon sleeves and matching bottoms · many colours', 'IMG_6337.jpg', 'zuma-set', ['Casual']],
+]
+
+const knanfe = knRows.map(([name, category, price, note, photo, handle, dressCode], index) => ({
+  id: 200401 + index,
+  name,
+  gender: 'Women',
+  category,
+  price,
+  currency: 'NGN',
+  priceTier: ekTier(price),
+  imageUrl: knImage(photo),
+  vendor: 'Knanfe',
+  brand: 'Knanfe',
+  storeTier: 'Everyday & Designer',
+  bodyType: womenBodyTypes,
+  dressCode,
+  fitNote: `${note} · made in Nigeria · price in naira from the brand`,
+  productUrl: `https://knanfe.com/products/${handle}`,
+  verifiedAt: knDate,
+}))
+
+export default [...curatedProducts, ...victoriaBeckham, ...emmyKasbit, ...luminaEligma, ...knanfe]
