@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
 import { useBag } from '../context/BagContext'
 
-// A small confirmation at the bottom left after a heart or "Add to bag" is tapped, with a link to the wishlist or
+// A small confirmation at the bottom left after a heart or "Add to shopping bag" is tapped, with a link to the wishlist or
 // the bag (whichever was tapped last). It is announced to screen readers (role="status") and disappears on its
 // own after a few seconds.
 export default function WishlistToast() {
@@ -18,7 +18,7 @@ export default function WishlistToast() {
   const where = isBag ? '/bag' : '/wishlist'
   const count = isBag ? bag.count : wishlist.count
   const message = isBag
-    ? (latest?.saved ? (latest.count === 0 ? 'Already in your bag' : 'Added to your bag') : 'Removed from your bag')
+    ? (latest?.saved ? (latest.count === 0 ? 'Already in your shopping bag' : 'Added to your shopping bag') : 'Removed from your shopping bag')
     : (latest?.saved ? 'Saved to your wishlist' : 'Removed from your wishlist')
 
   return (

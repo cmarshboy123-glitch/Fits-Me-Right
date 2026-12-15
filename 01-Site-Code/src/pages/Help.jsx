@@ -15,8 +15,8 @@ const groups = [
       },
       {
         q: 'Can I buy several pieces at once?',
-        a: 'Tap “Add to bag” under any piece (or “Add all to your bag” on your wishlist). Your bag sorts everything by store and gives you a short checklist for each one. For most stores you can pick your size right in the bag (the sizes and stock come live from the store), and “Check out at” then opens that store’s own checkout with your pieces and sizes already in. For the others: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces; we never take payment. Your bag is kept in this browser only.',
-        link: ['/bag', 'Open your bag'],
+        a: 'Tap “Add to shopping bag” under any piece (or “Add all to your shopping bag” on your wishlist). Your shopping bag sorts everything by store and gives you a short checklist for each one. For most stores you can pick your size right in the shopping bag (the sizes and stock come live from the store), and “Check out at” then opens that store’s own checkout with your pieces and sizes already in. For the others: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces; we never take payment. Your shopping bag is kept in this browser only.',
+        link: ['/bag', 'Open your shopping bag'],
       },
       {
         q: 'Why do some items say “View at” a store and others say “Search at” a store?',
@@ -63,7 +63,7 @@ const groups = [
       },
       {
         q: 'Where can I see everything I’ve saved?',
-        a: 'My items gathers your wishlist, bag, looks, purchase history, styling advice and style profiles in one list, with how many of each you have.',
+        a: 'My items gathers your wishlist, shopping bag, looks, purchase history, styling advice and style profiles in one list, with how many of each you have.',
         link: ['/my-items', 'My items'],
       },
       {
@@ -113,7 +113,7 @@ const groups = [
     items: [
       {
         q: 'Do you use cookies?',
-        a: 'Not for analytics or advertising. We keep a few things in your browser so the site works (your wishlist, bag, Look Book, saved profiles and your cookie choice). If we ever add analytics or advertising cookies, they stay off unless you allow them.',
+        a: 'Not for analytics or advertising. We keep a few things in your browser so the site works (your wishlist, shopping bag, Look Book, saved profiles and your cookie choice). If we ever add analytics or advertising cookies, they stay off unless you allow them.',
         link: ['/privacy', 'Read the privacy page'],
       },
       {

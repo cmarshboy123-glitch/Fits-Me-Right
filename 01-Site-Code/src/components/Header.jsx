@@ -82,7 +82,7 @@ export default function Header() {
                 {wishlistCount > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center bg-neutral-950 px-1 text-[9px] font-semibold text-white">{wishlistCount > 9 ? '9+' : wishlistCount}</span>}
               </span>
             </Link>
-            <Link to="/bag" aria-label={`Bag${bagCount ? `, ${bagCount} ${bagCount === 1 ? 'piece' : 'pieces'}` : ''}`} className="grid h-11 w-11 place-items-center text-neutral-800">
+            <Link to="/bag" aria-label={`Shopping bag${bagCount ? `, ${bagCount} ${bagCount === 1 ? 'piece' : 'pieces'}` : ''}`} className="grid h-11 w-11 place-items-center text-neutral-800">
               <span className="relative block">
                 <ShoppingBag size={20} strokeWidth={1.5} />
                 {bagCount > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center bg-neutral-950 px-1 text-[9px] font-semibold text-white">{bagCount > 9 ? '9+' : bagCount}</span>}

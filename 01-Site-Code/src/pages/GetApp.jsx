@@ -39,7 +39,7 @@ export default function GetApp() {
         <img src="/icon-192.png" alt="" width="72" height="72" className="mx-auto h-[72px] w-[72px]" />
         <p className={`${eyebrow} mt-6`}>Get the FMR app</p>
         <h1 className="mt-3 font-serif text-3xl sm:text-4xl">Fits Me Right, one tap away.</h1>
-        <p className="mt-4 text-sm leading-6 text-neutral-600">Add Fits Me Right to your home screen and it opens full screen in its own window, like an app: search every store, keep your wishlist, bag and Look Book, and hear from your stylist. It&rsquo;s free, takes no space to speak of, and updates itself whenever we update the site.</p>
+        <p className="mt-4 text-sm leading-6 text-neutral-600">Add Fits Me Right to your home screen and it opens full screen in its own window, like an app: search every store, keep your wishlist, shopping bag and Look Book, and hear from your stylist. It&rsquo;s free, takes no space to speak of, and updates itself whenever we update the site.</p>
 
         <div className="mt-8" role="status">
           {installed ? (
@@ -59,7 +59,7 @@ export default function GetApp() {
         <h2 className="text-[11px] font-semibold uppercase tracking-[.2em] text-neutral-950">Good to know</h2>
         <ul className="mt-3 grid list-disc gap-2 pl-5">
           <li>The app is this website saved to your home screen, so there&rsquo;s nothing to download from the App Store or Google Play, and nothing extra is collected about you. Our <Link to="/privacy" className="underline underline-offset-2">Privacy notice</Link> covers both the same way.</li>
-          <li>Your wishlist, bag and Look Book are kept on your device. On iPhone and iPad the app keeps its own copy, separate from Safari. Sign in to your <Link to="/account" className="underline underline-offset-2">account</Link> in the app to bring your Look Book and wishlist with you.</li>
+          <li>Your wishlist, shopping bag and Look Book are kept on your device. On iPhone and iPad the app keeps its own copy, separate from Safari. Sign in to your <Link to="/account" className="underline underline-offset-2">account</Link> in the app to bring your Look Book and wishlist with you.</li>
           <li>You need an internet connection to search the stores. Buying always happens on the store&rsquo;s own site.</li>
           <li>To remove it, press and hold the FMR icon and choose Remove or Uninstall.</li>
         </ul>

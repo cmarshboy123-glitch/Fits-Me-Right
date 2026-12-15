@@ -90,7 +90,7 @@ function BagLine({ line, options }) {
       <div className="hidden flex-col items-end gap-1 sm:flex">
         <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} className={smallLink}>Open at {product.vendor} <ExternalLink size={11} /></a>
         <button type="button" onClick={markBought} className={smallLink}>I bought it</button>
-        <button type="button" onClick={() => remove(product.id)} aria-label={`Remove ${product.name} from your bag`} className={smallLink}><X size={12} /> Remove</button>
+        <button type="button" onClick={() => remove(product.id)} aria-label={`Remove ${product.name} from your shopping bag`} className={smallLink}><X size={12} /> Remove</button>
       </div>
     </li>
   )
@@ -171,9 +171,9 @@ export default function Bag() {
 
   return (
     <section className="mx-auto min-h-[70vh] max-w-[960px] px-4 py-12 lg:px-8 lg:py-16">
-      <h1 className="text-center font-serif text-3xl italic sm:text-4xl">Your bag</h1>
+      <h1 className="text-center font-serif text-3xl italic sm:text-4xl">Your shopping bag</h1>
       <p className="mx-auto mt-4 max-w-xl text-center text-[14px] leading-6 text-neutral-600">
-        Fits Me Right doesn&rsquo;t take payment. Your bag sorts your picks by store, so you can check out at each one, often in a few taps with Shop Pay, Apple Pay or PayPal where the store offers them.
+        Fits Me Right doesn&rsquo;t take payment. Your shopping bag sorts your picks by store, so you can check out at each one, often in a few taps with Shop Pay, Apple Pay or PayPal where the store offers them.
       </p>
 
       {lines.length > 0 ? (
@@ -183,20 +183,20 @@ export default function Bag() {
               <span className="font-semibold uppercase tracking-[.12em]">{count} {count === 1 ? 'piece' : 'pieces'}</span>
               <span className="text-neutral-600"> · {groups.length} {groups.length === 1 ? 'store' : 'stores'}{amount > 0 ? ` · ${otherCurrency ? 'dollar items ' : ''}${money(amount)} at listed prices` : ''}</span>
             </p>
-            <button type="button" onClick={() => { if (window.confirm(`Empty your bag (${count} ${count === 1 ? 'piece' : 'pieces'})?`)) clear() }} className="min-h-10 text-[11px] uppercase tracking-[.14em] text-neutral-500 underline underline-offset-4 hover:text-black">Empty bag</button>
+            <button type="button" onClick={() => { if (window.confirm(`Empty your shopping bag (${count} ${count === 1 ? 'piece' : 'pieces'})?`)) clear() }} className="min-h-10 text-[11px] uppercase tracking-[.14em] text-neutral-500 underline underline-offset-4 hover:text-black">Empty shopping bag</button>
           </div>
           {otherCurrency && <p className="mt-3 text-[12px] text-neutral-500">Pieces priced in other currencies are shown in that currency and left out of dollar totals.</p>}
           <div className="mt-8 space-y-8">
             {groups.map(([store, storeLines]) => <StoreGroup key={store} store={store} lines={storeLines} />)}
           </div>
-          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed on the date shown. Sizes, stock and the final price are confirmed by the store. Where a store allows it, your browser asks that store for live sizes and stock while this page is open (no cookies are sent). Your bag is kept in this browser only.</p>
+          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed on the date shown. Sizes, stock and the final price are confirmed by the store. Where a store allows it, your browser asks that store for live sizes and stock while this page is open (no cookies are sent). Your shopping bag is kept in this browser only.</p>
         </>
       ) : (
         <div className="mt-10 grid place-items-center bg-[#F3F2EF] px-6 py-20 text-center">
           <div>
             <ShoppingBag size={36} strokeWidth={1.2} className="mx-auto text-neutral-400" />
-            <h2 className="mt-5 font-serif text-2xl">Your bag is empty.</h2>
-            <p className="mx-auto mt-3 max-w-md text-[14px] text-neutral-600">Tap &ldquo;Add to bag&rdquo; under any piece and it lands here, sorted by store.</p>
+            <h2 className="mt-5 font-serif text-2xl">Your shopping bag is empty.</h2>
+            <p className="mx-auto mt-3 max-w-md text-[14px] text-neutral-600">Tap &ldquo;Add to shopping bag&rdquo; under any piece and it lands here, sorted by store.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-x-8">
               <Link to="/shop" className="inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">Browse the shop</Link>
               {wishlistItems.length > 0 && <Link to="/wishlist" className="inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">From your wishlist ({wishlistItems.length})</Link>}
