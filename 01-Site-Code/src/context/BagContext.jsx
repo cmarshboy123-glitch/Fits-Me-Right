@@ -16,7 +16,7 @@ const readLines = () => {
   return Array.isArray(saved) ? saved.filter((line) => line && line.product && line.product.id != null) : []
 }
 
-// Only pieces with an exact item page can go in the bag: a sample listing (store search only) has nothing to buy.
+// Only pieces with an exact item page can go in the shopping bag: a sample listing (store search only) has nothing to buy.
 export const canBag = (product) => Boolean(product?.productUrl)
 
 // Most stores in the catalogue run on Shopify, whose item pages live under /products/ and whose basket is
@@ -36,7 +36,7 @@ export function BagProvider({ children }) {
   const [lines, setLines] = useState(readLines)
   useEffect(() => { writeStorage(BAG_KEY, lines) }, [lines])
 
-  // A short confirmation ("Added to your bag"), shown by the same toast as the wishlist's.
+  // A short confirmation ("Added to your shopping bag"), shown by the same toast as the wishlist's.
   const [notice, setNotice] = useState(null)
   const noticeTimer = useRef(0)
   const linesRef = useRef(lines)
@@ -51,7 +51,7 @@ export function BagProvider({ children }) {
 
   const inBag = useCallback((id) => lines.some((line) => keyOf(line.product) === String(id)), [lines])
 
-  // Adds pieces that aren't in the bag yet (sample listings are skipped). Returns how many were added.
+  // Adds pieces that aren't in the shopping bag yet (sample listings are skipped). Returns how many were added.
   const add = useCallback((products, { quiet = false } = {}) => {
     const list = (Array.isArray(products) ? products : [products]).filter(canBag)
     const have = new Set(linesRef.current.map((line) => keyOf(line.product)))

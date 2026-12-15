@@ -20,7 +20,7 @@ export default function MyItems() {
 
   const rows = [
     [Heart, 'Wishlist', '/wishlist', saved ? plural(saved, 'saved piece') : 'Tap the heart on anything you like'],
-    [ShoppingBag, 'Bag', '/bag', inBag ? plural(inBag, 'piece') + ' to buy, sorted by store' : 'Pieces you plan to buy, sorted by store'],
+    [ShoppingBag, 'Shopping bag', '/bag', inBag ? plural(inBag, 'piece') + ' to buy, sorted by store' : 'Pieces you plan to buy, sorted by store'],
     [BookOpen, 'Looks', '/look-book', looks.length ? plural(looks.length, 'look') : 'Put saved pieces together into outfits'],
     [Receipt, 'Purchase history', '/look-book?tab=purchases', purchases.length ? plural(purchases.length, 'purchase') : 'What you bought, the size and how it fit'],
     [Sparkles, 'Styling advice', '/look-book?tab=advice', advice.length ? plural(advice.length, 'note') + (user ? ', plus advice from your stylists' : '') : user ? 'Your notes and advice from your stylists' : 'Tips worth remembering'],
@@ -34,7 +34,7 @@ export default function MyItems() {
         <h1 className="mt-3 font-serif text-3xl sm:text-4xl">My items.</h1>
         <p className="mt-4 text-sm leading-6 text-neutral-600">
           {user
-            ? <>Signed in as {user.email}. Your Look Book and wishlist are kept on your account; your bag and style profiles stay on this device.</>
+            ? <>Signed in as {user.email}. Your Look Book and wishlist are kept on your account; your shopping bag and style profiles stay on this device.</>
             : <>Kept on this device. <Link to="/sign-in" className="underline underline-offset-4">Sign in</Link> to keep your Look Book and wishlist on every device.</>}
         </p>
       </div>

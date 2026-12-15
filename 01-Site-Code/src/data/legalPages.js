@@ -33,7 +33,7 @@ export const legalPages = {
         h: 'Cookies and similar storage',
         p: ['Websites remember things in your browser in two main ways: cookies, and a similar feature called browser storage. Fits Me Right uses browser storage, not cookies, for the items below. Our cookie banner and cookie settings cover both, and you choose what is allowed.'],
         list: [
-          'Strictly necessary (always on): your wishlist, bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
+          'Strictly necessary (always on): your wishlist, shopping bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
           AFFILIATES_ACTIVE
@@ -43,7 +43,7 @@ export const legalPages = {
       },
       {
         h: 'What stays on your own device',
-        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
+        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your shopping bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
@@ -79,7 +79,7 @@ export const legalPages = {
         h: 'Other companies you meet along the way',
         list: [
           'Product photos load straight from the retailers’ own servers (and thumbnails in live web results from Google’s), so they can see your IP address and browser. Your browser is asked not to tell them which page you were on.',
-          'While your bag page is open, your browser asks each store whose site allows it for the sizes and stock of the pieces you put in your bag, straight from that store’s site. The store sees your IP address and browser, as with a photo; no cookies are sent, your browser is asked not to say which page you were on, and nothing about it reaches us. If you choose sizes, “Check out at” opens that store’s own checkout with those pieces in it, and from then on you’re on the store’s site.',
+          'While your shopping bag page is open, your browser asks each store whose site allows it for the sizes and stock of the pieces you put in your shopping bag, straight from that store’s site. The store sees your IP address and browser, as with a photo; no cookies are sent, your browser is asked not to say which page you were on, and nothing about it reaches us. If you choose sizes, “Check out at” opens that store’s own checkout with those pieces in it, and from then on you’re on the store’s site.',
           'When you click through to a store, Google Shopping, DoorDash, Google Maps or any other site, you leave Fits Me Right and that site’s own privacy policy applies. We don’t handle payments and never see your card details.',
         ],
       },
@@ -93,7 +93,7 @@ export const legalPages = {
       },
       {
         h: 'Your choices',
-        p: ['You can clear your wishlist, bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can stop sharing with a stylist from your Look Book, and delete a stylist profile from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
+        p: ['You can clear your wishlist, shopping bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can stop sharing with a stylist from your Look Book, and delete a stylist profile from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
       },
       {
         h: 'If this changes',
@@ -109,7 +109,7 @@ export const legalPages = {
     sections: [
       {
         h: 'What Fits Me Right is',
-        p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store. Your bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.'],
+        p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store. Your shopping bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.'],
       },
       ...(OPERATOR_NAME ? [{
         h: 'Who runs Fits Me Right',
