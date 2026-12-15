@@ -16,7 +16,7 @@ const departments = [
 
 const features = [
   ['Cobbler Corner', 'Shoes across the market', '/cobbler-corner', '/assets/unique/home-cobbler-feature-v1.webp'],
-  ['Just Jewels', 'Fine and everyday jewelry', '/just-jewels', '/assets/unique/just-jewels-hero-v1.webp'],
+  ['Just Jewels', 'Fine and everyday jewelry', '/just-jewels', '/assets/unique/just-jewels-hero-v2.webp'],
   ['Creative Corner', 'Independent by design', '/creative-corner', '/assets/unique/home-creative-feature-v1.webp'],
 ]
 
