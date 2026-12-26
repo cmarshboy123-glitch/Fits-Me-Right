@@ -5,6 +5,7 @@
 // consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
+import { POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
 export const LEGAL_UPDATED = 'December 10, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
@@ -15,7 +16,11 @@ export const OPERATOR_NAME = ''
 export const legalPages = {
   privacy: {
     eyebrow: 'Privacy',
-    title: 'Your privacy, in plain words.',
+    title: 'Privacy Policy',
+    effective: POLICY_EFFECTIVE,
+    updated: POLICY_UPDATED,
+    policy: policySections,
+    detailTitle: 'How the website works today, in plain words.',
     intro: 'Fits Me Right is a place to find clothes. You don’t need an account (it’s optional), we don’t run ads, and we don’t sell information about you. Here is exactly what happens to your information.',
     sections: [
       {
