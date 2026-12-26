@@ -8,6 +8,19 @@ const pageLinks = [
   ['disclosures', 'How our listings work', '/disclosures'],
 ]
 
+function PolicyBlock({ block }) {
+  if (block.sub) return <h3 className="mt-6 font-bold">{block.sub}</h3>
+  if (block.lines) return <p className="mt-3 leading-7 text-neutral-700">{block.lines.map((line) => <span key={line} className="block">{line}</span>)}</p>
+  if (block.list) {
+    return (
+      <ul className="mt-3 grid gap-2 leading-7 text-neutral-700">
+        {block.list.map((item) => <li key={item} className="flex gap-3"><span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-900" /><span>{item}</span></li>)}
+      </ul>
+    )
+  }
+  return <p className="mt-3 leading-7 text-neutral-700">{block.text}</p>
+}
+
 export default function Legal({ page }) {
   const content = legalPages[page]
 
@@ -15,14 +28,30 @@ export default function Legal({ page }) {
     <section className="mx-auto max-w-3xl px-4 py-14 lg:py-20">
       <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">{content.eyebrow}</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">{content.title}</h1>
-      <p className="mt-5 text-lg leading-8 text-neutral-600">{content.intro}</p>
-      <p className="mt-3 text-xs font-bold uppercase tracking-wider text-neutral-400">Last updated {LEGAL_UPDATED}</p>
+      {!content.policy && <p className="mt-5 text-lg leading-8 text-neutral-600">{content.intro}</p>}
+      {content.effective && <p className="mt-5 text-xs font-bold uppercase tracking-wider text-neutral-400">Effective date {content.effective}</p>}
+      <p className="mt-3 text-xs font-bold uppercase tracking-wider text-neutral-400">Last updated {content.updated || LEGAL_UPDATED}</p>
 
       <nav aria-label="Policies" className="mt-8 flex flex-wrap gap-2">
         {pageLinks.map(([key, label, to]) => (
           <Link key={key} to={to} aria-current={key === page ? 'page' : undefined} className={`flex min-h-11 items-center rounded-full px-5 text-sm font-bold transition ${key === page ? 'bg-black text-white' : 'border border-neutral-300 bg-white hover:border-black'}`}>{label}</Link>
         ))}
       </nav>
+
+      {content.policy && (
+        <>
+          <div className="mt-12 grid gap-10">
+            {content.policy.map((section) => (
+              <section key={section.h || 'opening'}>
+                {section.h && <h2 className="text-xl font-black tracking-tight">{section.h}</h2>}
+                {section.blocks.map((block, index) => <PolicyBlock key={index} block={block} />)}
+              </section>
+            ))}
+          </div>
+          <h2 className="mt-16 border-t border-neutral-200 pt-12 text-3xl font-black tracking-tight">{content.detailTitle}</h2>
+          <p className="mt-5 text-lg leading-8 text-neutral-600">{content.intro}</p>
+        </>
+      )}
 
       <div className="mt-12 grid gap-10">
         {content.sections.map((section) => (
