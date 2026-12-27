@@ -44,7 +44,7 @@ export default function Piece() {
             <h1 className="mt-3 font-serif text-3xl sm:text-4xl">A piece worth a look.</h1>
             <p className="mt-4 text-sm leading-6 text-neutral-600">It’s sold by {product.vendor}, not by us. The store confirms the live price, size and stock.</p>
           </div>
-          <div className="mx-auto mt-8 max-w-sm"><ProductCard key={product.id} product={product} /></div>
+          <div className="mx-auto mt-8 max-w-sm"><ProductCard key={product.id} product={product} live /></div>
           <div className="mt-8 flex flex-wrap justify-center gap-x-8">
             <Link to={`/shop?store=${encodeURIComponent(product.vendor)}`} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.16em] underline underline-offset-[6px]">More from {product.vendor}</Link>
             <Link to="/shop" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.16em] underline underline-offset-[6px]">Shop every store</Link>

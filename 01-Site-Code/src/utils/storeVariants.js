@@ -3,8 +3,8 @@
 // The shopper's browser asks the store directly, with no cookies and no referrer, only while the Bag page is
 // open. We never see or keep the answer on a server. With a variant id per piece, a Shopify store's
 // "cart permalink" (/cart/<id>:<qty>,<id>:<qty>) opens its checkout with those pieces and sizes already in.
-// Prices in that answer are left alone: they can be in a currency the store picks for the visitor, so the Bag
-// keeps showing the dated catalog price and the store's checkout shows the real one.
+// Prices in that answer are left alone: they can be in a currency the store picks for the visitor and don't say
+// which. Live prices come from a different address that does say (see livePrice.js).
 // Checked from a browser on 2026-12-02: about 60 of the 75 stores with /products/ links answer; the rest
 // (for example Reformation, UNIQLO, Nanushka) block it, and their pieces keep the type-your-size box.
 
@@ -43,8 +43,8 @@ export function fetchStoreOptions(productUrl) {
     .catch(() => null)
     .finally(() => window.clearTimeout(timer))
   cache.set(endpoint, request)
-  // A failed answer isn't kept, so opening the Bag again tries once more.
-  request.then((result) => { if (!result) cache.delete(endpoint) })
+  // A failed answer isn't kept, so opening the Bag again tries once more; a good one is kept for ten minutes.
+  request.then((result) => { if (!result) cache.delete(endpoint); else window.setTimeout(() => cache.delete(endpoint), 10 * 60 * 1000) })
   return request
 }
 

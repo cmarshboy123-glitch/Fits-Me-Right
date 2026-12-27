@@ -6,6 +6,7 @@ import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
 import { formatPrice, isDollar } from '../utils/currency'
 import { outboundRel } from '../utils/affiliate'
+import { checkedAt, useLivePrices } from '../utils/livePrice'
 import { viewHandlers } from '../utils/recentlyViewed'
 import { fetchStoreOptions, optionLabel, prefilledCheckoutUrl } from '../utils/storeVariants'
 
@@ -14,18 +15,22 @@ const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'sho
 const qtyOf = (line) => Math.max(1, Number(line.qty) || 1)
 const smallLink = 'inline-flex min-h-10 items-center gap-1.5 text-[10px] uppercase tracking-[.14em] text-neutral-700 underline decoration-neutral-300 underline-offset-[5px] transition hover:text-black hover:decoration-neutral-950'
 
+// The store's live price where it gave one: the chosen size's own price, or the lowest in stock until one is chosen.
+const priceNow = (line, live) => live?.byOption[line.variantId] ?? live?.price ?? Number(line.product.price || 0)
+
 // Dollar subtotal of some lines, plus whether any line is priced in another currency (never converted or added in).
-function totals(lines) {
+function totals(lines, liveFor) {
   const dollar = lines.filter((line) => isDollar(line.product))
-  return { amount: dollar.reduce((sum, line) => sum + Number(line.product.price || 0) * qtyOf(line), 0), allDollar: dollar.length === lines.length }
+  return { amount: dollar.reduce((sum, line) => sum + priceNow(line, liveFor(line.product)) * qtyOf(line), 0), allDollar: dollar.length === lines.length }
 }
 
-function BagLine({ line, options }) {
+function BagLine({ line, options, live }) {
   const { update, remove } = useBag()
   const { addPurchaseFromProduct, updatePurchase } = useLookBook()
   const { product } = line
   const [bought, setBought] = useState(false)
   const date = shortDate(product.verifiedAt)
+  const price = priceNow(line, live)
   const photo = /^https?:\/\//.test(product.imageUrl || '') ? product.imageUrl : null
 
   const markBought = () => {
@@ -51,7 +56,8 @@ function BagLine({ line, options }) {
       <div className="min-w-0">
         {product.brand && product.brand !== product.vendor && <p className="truncate text-[10px] uppercase tracking-[.16em] text-neutral-500">{product.brand}</p>}
         <h3 className="mt-0.5 text-[14px] leading-snug">{product.name}</h3>
-        <p className="mt-1 text-[13px]">{formatPrice(product)}{qtyOf(line) > 1 ? ` × ${qtyOf(line)}` : ''} <span className="text-[10px] uppercase tracking-wide text-neutral-500">· {date ? `as of ${date}` : 'listed price'}</span></p>
+        <p className="mt-1 text-[13px]">{formatPrice({ ...product, price })}{qtyOf(line) > 1 ? ` × ${qtyOf(line)}` : ''} <span className="text-[10px] uppercase tracking-wide text-neutral-500">· {live ? checkedAt(live) : date ? `as of ${date}` : 'listed price'}</span></p>
+        {live && live.price !== Number(product.price) && <p className="mt-0.5 text-[11px] text-neutral-600">Was {formatPrice(product)}{date ? ` on ${date}` : ''}</p>}
         <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
           {options?.variants.length > 1 ? (
             <label className="block">
@@ -97,9 +103,9 @@ function BagLine({ line, options }) {
   )
 }
 
-function StoreGroup({ store, lines }) {
+function StoreGroup({ store, lines, liveFor }) {
   const { update } = useBag()
-  const { amount, allDollar } = totals(lines)
+  const { amount, allDollar } = totals(lines, liveFor)
   const basket = storeBasketUrl(lines[0].product.productUrl)
   // Live sizes from the store itself (Shopify-style stores only), keyed by piece. undefined = still asking,
   // null = the store didn't answer (the type-your-size box stays).
@@ -141,7 +147,7 @@ function StoreGroup({ store, lines }) {
         <li><span className="font-medium text-neutral-950">2.</span> {checkout ? <>Pay on {store}&rsquo;s site.</> : basket ? <>Open <a href={basket} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">your basket at {store}</a> and check out there.</> : <>Check out on {store}&rsquo;s site.</>} Their checkout shows the final price, delivery and tax.</li>
       </ol>
       <ul>
-        {lines.map((line) => <BagLine key={line.product.id} line={line} options={basket ? options[line.product.id] : null} />)}
+        {lines.map((line) => <BagLine key={line.product.id} line={line} options={basket ? options[line.product.id] : null} live={liveFor(line.product)} />)}
       </ul>
       {basket && (
         <div className="border-t border-neutral-200 py-4 text-right">
@@ -156,6 +162,7 @@ function StoreGroup({ store, lines }) {
 export default function Bag() {
   const { lines, count, clear } = useBag()
   const { items: wishlistItems } = useWishlist()
+  const liveFor = useLivePrices(lines.map((line) => line.product))
 
   // One group per store, in the order the first piece from each store was added.
   const groups = useMemo(() => {
@@ -167,7 +174,7 @@ export default function Bag() {
     }
     return [...byStore.entries()]
   }, [lines])
-  const { amount, allDollar } = totals(lines)
+  const { amount, allDollar } = totals(lines, liveFor)
   const otherCurrency = !allDollar
 
   return (
@@ -188,9 +195,9 @@ export default function Bag() {
           </div>
           {otherCurrency && <p className="mt-3 text-[12px] text-neutral-500">Pieces priced in other currencies are shown in that currency and left out of dollar totals.</p>}
           <div className="mt-8 space-y-8">
-            {groups.map(([store, storeLines]) => <StoreGroup key={store} store={store} lines={storeLines} />)}
+            {groups.map(([store, storeLines]) => <StoreGroup key={store} store={store} lines={storeLines} liveFor={liveFor} />)}
           </div>
-          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed on the date shown. Sizes, stock and the final price are confirmed by the store. Where a store allows it, your browser asks that store for live sizes and stock while this page is open (no cookies are sent). Your shopping bag is kept in this browser only.</p>
+          <p className="mt-8 text-center text-[12px] leading-5 text-neutral-500">Prices are what each store listed at the time or date shown. Sizes, stock and the final price are confirmed by the store. Where a store allows it, your browser asks that store for live prices, sizes and stock while this page is open (no cookies are sent). Your shopping bag is kept in this browser only.</p>
         </>
       ) : (
         <div className="mt-10 grid place-items-center bg-[#F3F2EF] px-6 py-20 text-center">

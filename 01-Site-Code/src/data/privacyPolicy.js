@@ -73,7 +73,7 @@ export const policySections = [
     { sub: 'B. Stylists' },
     { text: 'If you ask a stylist for help, that stylist can read your request. If they accept, they can also see the looks, purchases, and wishlist in your Look Book until the consultation ends or you stop sharing. We never show them your email address. Stylists are independent, and we ask them not to copy or keep your details elsewhere.' },
     { sub: 'C. Retailers' },
-    { text: 'We do not send retailers your account information. Product photos load from retailers’ own servers, and your shopping bag page may check sizes and stock with them, so they can see your IP address and browser. When you click through to a store, that store’s own privacy policy applies.' },
+    { text: 'We do not send retailers your account information. Product photos load from retailers’ own servers, and your shopping bag, wishlist, recently viewed list, and shared-piece pages may check prices, sizes, and stock with them, so they can see your IP address and browser. When you click through to a store, that store’s own privacy policy applies.' },
     { sub: 'D. Professional and Legal Advisors' },
     { text: 'We may disclose information to attorneys, accountants, insurers, and other professional advisors when reasonably necessary for business operations or legal compliance.' },
     { sub: 'E. Legal Requirements' },

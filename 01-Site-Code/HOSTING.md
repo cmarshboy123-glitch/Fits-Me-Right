@@ -14,7 +14,7 @@ npm run build
 | Website (this folder) | Kinsta **Sevalla** static site `fits-me-right`, https://fits-me-right-n7dpm.kinsta.page | Built from the public GitHub repo, root directory `01-Site-Code`, build `npm run build`, publish directory `dist`, error file `index.html` (single-page routing) |
 | Product API (`03-Server-Code`) | Heroku app `fits-me-right-api` | Serves the full catalog; the site falls back to a small bundled catalog if it can't be reached |
 | Domain | `fitsmeright.com`, registered at Squarespace | Add the DNS records Sevalla shows under the site's Domains tab |
-| Older copy | Cloudflare Workers, https://fits-me-right.cmarshboy123.workers.dev | Still works; deploy with `npm run deploy` |
+| Older copy (retired) | Cloudflare Workers project `fits-me-right` | Turned off Dec 26, 2026: disconnected from GitHub and its public addresses disabled. The site belongs on Sevalla only; don't run `npm run deploy`, which publishes to Cloudflare |
 
 ### Deploying a change to Sevalla
 
