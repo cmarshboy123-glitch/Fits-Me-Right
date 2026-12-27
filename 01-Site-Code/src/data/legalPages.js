@@ -5,17 +5,22 @@
 // consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
+import { BUSINESS_TYPE, LEGAL_NAME, POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
 export const LEGAL_UPDATED = 'December 10, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
-// Who runs the site (a person's name or a registered business name, plus a city/state). Left empty
-// until the owner decides; the terms show a "Who runs Fits Me Right" section as soon as it is set.
+// Name shown in the footer's copyright line on every page; empty shows "Fits Me Right". The Terms and Privacy
+// pages name the owner through LEGAL_NAME in privacyPolicy.js instead.
 export const OPERATOR_NAME = ''
 
 export const legalPages = {
   privacy: {
     eyebrow: 'Privacy',
-    title: 'Your privacy, in plain words.',
+    title: 'Privacy Policy',
+    effective: POLICY_EFFECTIVE,
+    updated: POLICY_UPDATED,
+    policy: policySections,
+    detailTitle: 'How the website works today, in plain words.',
     intro: 'Fits Me Right is a place to find clothes. You don’t need an account (it’s optional), we don’t run ads, and we don’t sell information about you. Here is exactly what happens to your information.',
     sections: [
       {
@@ -105,16 +110,17 @@ export const legalPages = {
   terms: {
     eyebrow: 'Terms of use',
     title: 'The ground rules.',
+    updated: 'December 26, 2026',
     intro: 'These terms cover your use of Fits Me Right. By using the site you agree to them; if you don’t agree, please don’t use it.',
     sections: [
       {
         h: 'What Fits Me Right is',
         p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store. Your shopping bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.'],
       },
-      ...(OPERATOR_NAME ? [{
+      {
         h: 'Who runs Fits Me Right',
-        p: [`Fits Me Right is operated by ${OPERATOR_NAME}. You can reach us at ${CONTACT_EMAIL}.`],
-      }] : []),
+        p: [`Fits Me Right is operated by ${LEGAL_NAME}, ${BUSINESS_TYPE}. You can reach us at ${CONTACT_EMAIL}.`],
+      },
       {
         h: 'We are not the stores',
         p: ['We are not affiliated with, endorsed by or sponsored by the retailers or brands shown. Their names, logos and trademarks belong to them and appear only to show where an item is sold. Product photos and descriptions belong to the retailers.'],
@@ -144,7 +150,7 @@ export const legalPages = {
       },
       {
         h: 'Copyright',
-        p: [`© ${new Date().getFullYear()} ${OPERATOR_NAME || 'Fits Me Right'}. All rights reserved. The site’s own text, design, code, and the way its catalog is organized and presented belong to Fits Me Right. You’re welcome to link to any page, and to quote a short excerpt with a link back, but please don’t copy or republish the site’s content in bulk without asking.`,
+        p: [`© ${new Date().getFullYear()} ${LEGAL_NAME}. All rights reserved. The site’s own text, design, code, and the way its catalog is organized and presented belong to Fits Me Right. You’re welcome to link to any page, and to quote a short excerpt with a link back, but please don’t copy or republish the site’s content in bulk without asking.`,
           'Product names, photos, prices and brand logos belong to the stores and brands that own them, and appear here only to show where an item is sold. The sources named in the Fit Guide belong to their authors. If you believe something on this site infringes your copyright, write to us at the address below and we will look into it promptly.'],
       },
       {
