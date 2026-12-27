@@ -1,4 +1,4 @@
-// Safety check for a refreshed public/catalog-extra.json, run by the weekly refresh before anything is saved.
+// Safety check for a refreshed public/catalog-extra.json, run by the daily refresh before anything is saved.
 // Stops (exit code 1) when the new file looks wrong, so the site keeps the last good list.
 //
 //   node work/check-catalog.mjs OLD.json NEW.json
