@@ -63,8 +63,17 @@ const groups = [
       },
       {
         q: 'Where can I see everything I’ve saved?',
-        a: 'My items gathers your wishlist, shopping bag, looks, purchase history, styling advice and style profiles in one list, with how many of each you have.',
+        a: 'My items gathers your wishlist, shopping bag, recently viewed pieces, looks, purchase history, styling advice and style profiles in one list, with how many of each you have.',
         link: ['/my-items', 'My items'],
+      },
+      {
+        q: 'How do I find a piece I looked at earlier?',
+        a: 'Recently viewed keeps the last 24 pieces you opened, newest first. It’s at the bottom of the shop and in My items, stays on this device only, and you can clear it at any time.',
+        link: ['/recently-viewed', 'Recently viewed'],
+      },
+      {
+        q: 'How do I share a piece or a look?',
+        a: 'Tap the share icon under the heart on any piece. On a phone your share menu opens, so you can send it by text, WhatsApp or email; on a computer the link is copied for you to paste. To share a look, open it in your Look Book and choose “Share this look”: it sends the look’s name and its pieces, never your notes, sizes or ratings.',
       },
       {
         q: 'I’ve forgotten my password. How do I get back in?',
@@ -113,7 +122,7 @@ const groups = [
     items: [
       {
         q: 'Do you use cookies?',
-        a: 'Not for analytics or advertising. We keep a few things in your browser so the site works (your wishlist, shopping bag, Look Book, saved profiles and your cookie choice). If we ever add analytics or advertising cookies, they stay off unless you allow them.',
+        a: 'Not for analytics or advertising. We keep a few things in your browser so the site works (your wishlist, shopping bag, recently viewed pieces, Look Book, saved profiles and your cookie choice). If we ever add analytics or advertising cookies, they stay off unless you allow them.',
         link: ['/privacy', 'Read the privacy page'],
       },
       {

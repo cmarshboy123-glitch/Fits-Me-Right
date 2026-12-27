@@ -80,7 +80,7 @@ function Settings() {
   if (!settingsOpen) return null
 
   const rows = [
-    ['Strictly necessary', 'Keeps your wishlist, shopping bag, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
+    ['Strictly necessary', 'Keeps your wishlist, shopping bag, recently viewed pieces, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
     ['Analytics', 'Would count visits so we can see what to improve. None is in use today. If we add it, it stays off unless you turn it on here.', analytics, false, setAnalytics, 'cookie-analytics'],
     ['Advertising and affiliate', AFFILIATES_ACTIVE ? 'Lets a store’s affiliate network record that you came from us when you click through, so the store can credit us if you buy. It costs you nothing. Off unless you turn it on; with it off, store links go straight to the store. We use no advertising cookies.' : 'Would let store and affiliate partners recognise that you came from us. None is in use today. If we add it, it stays off unless you turn it on here.', marketing, false, setMarketing, 'cookie-marketing'],
   ]

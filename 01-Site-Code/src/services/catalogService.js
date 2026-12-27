@@ -58,6 +58,11 @@ function stableId(text) {
 // Stock codes some stores put in the brand field ("S22382_NAVY") aren't brands.
 const looksLikeCode = (value) => /\d/.test(value) && /^[A-Z0-9_\-./ ]+$/.test(value) && !/\s[a-z]/.test(value)
 
+// ME+EM moved its photos in December 2026 and its old resizer address now refuses every request, which left
+// drawn stand-ins in place of its real photos. Point any old-style address at the store's current one.
+const OLD_MEEM_PHOTO = /^https:\/\/www\.meandem\.com\/_next\/image\?url=%2Foms%2Fclient%2Fdynamic%2Fimages%2F([^&]+)&w=\d+&q=\d+$/
+const currentPhoto = (url) => url.replace(OLD_MEEM_PHOTO, (_, file) => `https://media.meandem.com/client/dynamic/images/${file}?imwidth=640`)
+
 function expandExtraCatalog(data) {
   const { checkedOn, firstId, stores, vendors, colors, categories, genders, dress, shirt, pants, brands, imageBases, imageTails, rows } = data
   const seenIds = new Set()
@@ -77,7 +82,7 @@ function expandExtraCatalog(data) {
       category: categories[categoryAt],
       price,
       priceTier: price < 60 ? 'budget' : price < 180 ? 'treat' : 'splurge',
-      imageUrl: imageBases[imageBaseAt] + imageFile + imageTails[imageTailAt],
+      imageUrl: currentPhoto(imageBases[imageBaseAt] + imageFile + imageTails[imageTailAt]),
       vendor,
       brand: brand && !looksLikeCode(brand) ? brand : vendor,
       color: colors[colorAt],

@@ -543,8 +543,8 @@ async function loadMeEm() {
       category,
       price: Math.round(page.price * 100) / 100,
       priceTier: priceTierOf(page.price),
-      // ME+EM's own storefront serves product photos through this resizer, which returns a small WebP.
-      imageUrl: `${MEEM_BASE}/_next/image?url=${encodeURIComponent(`/oms/client/dynamic/images/${file}`)}&w=640&q=75`,
+      // ME+EM's own storefront serves its product photos from this address, resized to the width asked for.
+      imageUrl: `https://media.meandem.com/client/dynamic/images/${encodeURIComponent(file)}?imwidth=640`,
       vendor: 'ME+EM',
       color,
       dressCode: dressCodesOf(category, page.name),
