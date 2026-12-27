@@ -28,7 +28,8 @@ const CHECKED_ON = argValue('date') || new Intl.DateTimeFormat('en-CA', { timeZo
 const FIRST_ID = 100000
 const PER_STORE_CAP = Number(argValue('cap')) || 260
 const MAX_PAGES = 40
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+// Says plainly that this is a script. Shopify refuses (403) scripts that pretend to be a browser (Dec 2026).
+const UA = 'catalog-refresh/1.0'
 
 // `fallback` is the gender used when a product doesn't say (a store that sells to one gender).
 const stores = [
@@ -53,8 +54,8 @@ const stores = [
   { name: 'Noah', base: 'https://noahny.com' },
   { name: 'Bode', base: 'https://bode.com' },
   { name: 'Tentree', base: 'https://www.tentree.com' },
-  // Bonobos answers 500 to pages of 250 (Dec 2026), so it is read 100 at a time.
-  { name: 'Bonobos', base: 'https://bonobos.com', fallback: 'Men', pageSize: 100 },
+  // Bonobos answers 500 to large pages (Dec 2026), so it is read 30 at a time.
+  { name: 'Bonobos', base: 'https://bonobos.com', fallback: 'Men', pageSize: 30 },
   { name: 'Johnnie-O', base: 'https://johnnie-o.com', fallback: 'Men' },
   { name: 'Southern Tide', base: 'https://southerntide.com', fallback: 'Men' },
   { name: 'Set Active', base: 'https://setactive.co' },
@@ -131,7 +132,8 @@ async function loadFeed(store) {
       continue
     }
     all.push(...products)
-    if (products.length < pageSize) break
+    // Some stores hide a few items, so a page of 246 to 249 isn't the end; only a clearly short page is.
+    if (products.length < pageSize * 0.9) break
     await new Promise((resolve) => setTimeout(resolve, 350))
   }
   if (SAVE_DIR) {
