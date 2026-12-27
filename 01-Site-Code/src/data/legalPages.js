@@ -38,7 +38,7 @@ export const legalPages = {
         h: 'Cookies and similar storage',
         p: ['Websites remember things in your browser in two main ways: cookies, and a similar feature called browser storage. Fits Me Right uses browser storage, not cookies, for the items below. Our cookie banner and cookie settings cover both, and you choose what is allowed.'],
         list: [
-          'Strictly necessary (always on): your wishlist, shopping bag, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
+          'Strictly necessary (always on): your wishlist, shopping bag, recently viewed pieces, Look Book and saved style profiles, so the features you use keep working between visits; if you sign in, a sign-in key that keeps you signed in on this device (sent only to our own server, to show it’s you); and a note of your cookie choice, so we don’t ask you again on every page. These stay on this device until you clear them or sign out. Apart from the sign-in key, and your Look Book and wishlist when you’re signed in (see below), they are never sent to us.',
           'One-time update note (always on, for the current visit only): lets the site refresh itself once after we publish an update.',
           'Analytics (off): none in use today. If we add a tool that counts visits, it stays off unless you allow it.',
           AFFILIATES_ACTIVE
@@ -48,7 +48,8 @@ export const legalPages = {
       },
       {
         h: 'What stays on your own device',
-        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your shopping bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
+        p: ['Your wishlist, your Look Book (the looks you create, the purchases you record, the styling advice you save, and the notes, sizes, prices and ratings you type into them) and any saved style profiles (the name you give a profile, plus the choices in it) are kept in your browser’s storage on this device. So is your shopping bag (the pieces you plan to buy, with the size you choose or type and the quantity); it always stays on this device only, is never sent to us and isn’t copied to your account. The same goes for your recently viewed list: the last 24 pieces you opened, which you can clear from that page and which is also cleared when you sign out unless you choose to keep things on the device. If you’re not signed in, none of it is sent to us, so we can’t see it and can’t recover it; clearing your browser data, or using another device, clears it. If you are signed in, your Look Book and wishlist are also kept on your account, as described below. Your style profiles always stay on this device only.',
+          'When you share a piece or a look, your device’s own share menu opens, or the link is copied for you to paste. We aren’t told that you shared it or who with. The link holds only the piece’s number, and a shared look lists its pieces, not your notes, sizes or ratings.',
           'The site also keeps a one-time note in your browser for the current visit, so it can refresh itself once after we publish an update.'],
       },
       {
@@ -98,7 +99,7 @@ export const legalPages = {
       },
       {
         h: 'Your choices',
-        p: ['You can clear your wishlist, shopping bag, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can stop sharing with a stylist from your Look Book, and delete a stylist profile from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
+        p: ['You can clear your wishlist, shopping bag, recently viewed list, Look Book and profiles at any time from the site, or by clearing your browser’s site data. If you have an account, you can delete it, and the copy of your Look Book and wishlist we keep, from your account page. You can stop sharing with a stylist from your Look Book, and delete a stylist profile from your account page. You can change your cookie choice whenever you like with “Cookie settings” at the bottom of every page. To ask a question about this page, write to us at the address below.'],
       },
       {
         h: 'If this changes',

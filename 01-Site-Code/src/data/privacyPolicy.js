@@ -82,7 +82,7 @@ export const policySections = [
   { h: '4. COOKIES AND TRACKING TECHNOLOGIES', blocks: [
     { text: 'Our website uses browser storage, which is similar to cookies, to:' },
     { list: [
-      'Keep your wishlist, shopping bag, Look Book, and style profiles on your device.',
+      'Keep your wishlist, shopping bag, recently viewed pieces, Look Book, and style profiles on your device.',
       'Keep you signed in, if you have an account.',
       'Remember your cookie choice.',
     ] },
