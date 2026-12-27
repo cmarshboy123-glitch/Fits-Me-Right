@@ -122,7 +122,13 @@ async function loadFeed(store) {
   for (let page = 1; page <= MAX_PAGES * (250 / pageSize); page += 1) {
     let products = []
     try {
-      const response = await fetch(`${store.base}/products.json?limit=${pageSize}&page=${page}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) })
+      let response
+      // A server error (Bonobos has them now and then) is tried again; a refusal (4xx) is not.
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        response = await fetch(`${store.base}/products.json?limit=${pageSize}&page=${page}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) })
+        if (response.status < 500 || attempt === 4) break
+        await new Promise((resolve) => setTimeout(resolve, 2000 * attempt))
+      }
       if (!response.ok) throw new Error(String(response.status))
       products = (await response.json()).products || []
       failures = 0
