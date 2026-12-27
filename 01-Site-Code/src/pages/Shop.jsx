@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronDown, ExternalLink, SlidersHorizontal, X, Zap } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import RecentlyViewed from '../components/RecentlyViewed'
 import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { categoryLabel, SHOP_CATEGORIES } from '../data/navigation'
 import { fitGuide } from '../data/fitGuide'
@@ -563,6 +564,7 @@ export default function Shop() {
           )}
         </div>
       )}
+      {loaded && <RecentlyViewed />}
     </section>
   )
 }

@@ -1,0 +1,50 @@
+# Refreshes the store products (01-Site-Code/public/catalog-extra.json) every Monday and saves the new list to
+# main and preview. It does not publish the website: that is still "Deploy now" in Sevalla.
+# To run it by hand: GitHub > Actions > Refresh products > Run workflow.
+name: Refresh products
+
+on:
+  schedule:
+    - cron: '17 11 * * 1' # Mondays, 11:17 UTC (early morning in the US)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-products
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CATALOG: 01-Site-Code/public/catalog-extra.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the stores' product lists
+        run: |
+          cp "$CATALOG" "$RUNNER_TEMP/old.json"
+          node 01-Site-Code/work/build-extra-catalog.mjs --cap=500
+      - name: Check the new list before saving it
+        run: node 01-Site-Code/work/check-catalog.mjs "$RUNNER_TEMP/old.json" "$CATALOG"
+      - name: Save to main and preview
+        run: |
+          cp "$CATALOG" "$RUNNER_TEMP/new.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -- "$CATALOG"
+          for branch in main preview; do
+            git fetch --depth=1 origin "$branch"
+            git checkout -B "$branch" FETCH_HEAD
+            cp "$RUNNER_TEMP/new.json" "$CATALOG"
+            git add "$CATALOG"
+            if git diff --cached --quiet; then echo "$branch: nothing changed"; continue; fi
+            git commit -m "Weekly product refresh; no deploy"
+            git push origin "HEAD:$branch"
+          done

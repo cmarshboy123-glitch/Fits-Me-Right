@@ -22,6 +22,8 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Account = lazy(() => import('./pages/Account'))
 const MyItems = lazy(() => import('./pages/MyItems'))
+const RecentlyViewedPage = lazy(() => import('./pages/RecentlyViewedPage'))
+const Piece = lazy(() => import('./pages/Piece'))
 const GetApp = lazy(() => import('./pages/GetApp'))
 const Stylists = lazy(() => import('./pages/Stylists'))
 const StylistProfile = lazy(() => import('./pages/StylistProfile'))
@@ -64,6 +66,8 @@ export default function App() {
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="account" element={<Account />} />
         <Route path="my-items" element={<MyItems />} />
+        <Route path="recently-viewed" element={<RecentlyViewedPage />} />
+        <Route path="piece/:id" element={<Piece />} />
         <Route path="app" element={<GetApp />} />
         <Route path="stylists" element={<Stylists />} />
         <Route path="stylists/:id" element={<StylistProfile />} />
