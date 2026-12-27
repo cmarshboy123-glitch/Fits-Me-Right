@@ -1,11 +1,11 @@
-# Refreshes the store products (01-Site-Code/public/catalog-extra.json) every Monday and saves the new list to
+# Refreshes the store products (01-Site-Code/public/catalog-extra.json) every day and saves the new list to
 # main and preview. It does not publish the website: that is still "Deploy now" in Sevalla.
 # To run it by hand: GitHub > Actions > Refresh products > Run workflow.
 name: Refresh products
 
 on:
   schedule:
-    - cron: '17 11 * * 1' # Mondays, 11:17 UTC (early morning in the US)
+    - cron: '17 11 * * *' # every day, 11:17 UTC (early morning in the US)
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,6 @@ jobs:
             cp "$RUNNER_TEMP/new.json" "$CATALOG"
             git add "$CATALOG"
             if git diff --cached --quiet; then echo "$branch: nothing changed"; continue; fi
-            git commit -m "Weekly product refresh; no deploy"
+            git commit -m "Daily product refresh; no deploy"
             git push origin "HEAD:$branch"
           done

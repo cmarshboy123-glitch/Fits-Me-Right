@@ -12,7 +12,7 @@ export default function RecentlyViewed({ exclude = null, limit = 4 }) {
         <h2 id="recently-viewed-title" className="font-serif text-2xl sm:text-3xl">Recently viewed</h2>
         <Link to="/recently-viewed" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.16em] underline underline-offset-[6px]">View all {items.length > limit ? items.length : ''}</Link>
       </div>
-      <ProductGrid products={items.slice(0, limit)} />
+      <ProductGrid products={items.slice(0, limit)} live />
     </section>
   )
 }

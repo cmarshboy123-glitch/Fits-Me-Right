@@ -2,10 +2,11 @@ import ProductCard from './ProductCard'
 
 const GRID = 'grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4'
 
-export default function ProductGrid({ products }) {
+// `live` asks each piece's store for its price as the card comes into view (see utils/livePrice.js).
+export default function ProductGrid({ products, live = false }) {
   return (
     <div className={GRID}>
-      {products.map((product) => <ProductCard key={product.id} product={product} />)}
+      {products.map((product) => <ProductCard key={product.id} product={product} live={live} />)}
     </div>
   )
 }

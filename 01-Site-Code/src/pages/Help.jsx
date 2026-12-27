@@ -24,7 +24,7 @@ const groups = [
       },
       {
         q: 'How current are the prices and sizes shown?',
-        a: 'Prices and size availability are snapshots meant to help you compare. The retailer always has the final, live price and stock — we note the date a listing was last checked where we can.',
+        a: 'We refresh the shop’s prices from the stores’ own listings regularly, and each one shows the date it was read. In your shopping bag, wishlist and recently viewed pieces, and on a piece someone shared with you, we also check the price with the store there and then where it lets us, and show the time. The retailer always has the final, live price and stock — we note the date a listing was last checked where we can.',
       },
       {
         q: 'Where do the listings come from, and do you earn money from them?',
