@@ -3,6 +3,7 @@ import { api } from '../services/authService'
 import { readStorage, writeStorage } from '../utils/persist'
 import { snapshot, useLookBook } from './LookBookContext'
 import { useWishlist } from './WishlistContext'
+import { clearRecent } from '../utils/recentlyViewed'
 
 // Shopper accounts: sign up, sign in, sign out, password reset, and keeping the Look Book and wishlist on the account.
 // The sign-in token is kept in this browser's localStorage (no cookies) and sent only to our API.
@@ -118,11 +119,14 @@ export function AuthProvider({ children }) {
   const changePassword = useCallback((currentPassword, newPassword) => api('/api/auth/change-password', { method: 'POST', token, body: { currentPassword, newPassword } }), [token])
 
   // Signing out ends this device's sign-in. Unless the shopper asks to keep it, the Look Book and wishlist are also cleared
-  // from this device (it stays on the account), so the next person on a shared computer doesn't see it.
+  // from this device (it stays on the account), and so is the recently viewed list (which is only ever on the device), so the next person on a shared computer doesn't see it.
   const signOut = useCallback(async ({ keepOnDevice = false } = {}) => {
     if (token) await api('/api/auth/signout', { method: 'POST', token }).catch(() => {})
     forget()
-    if (!keepOnDevice) replaceAll({ wishlist: [] })
+    if (!keepOnDevice) {
+      replaceAll({ wishlist: [] })
+      clearRecent()
+    }
   }, [token, forget, replaceAll])
 
   const deleteAccount = useCallback(async (password) => {
