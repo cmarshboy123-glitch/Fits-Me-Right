@@ -2,12 +2,12 @@
 // today (legalPages.js). It follows the 12 sections of the owner's draft of December 25, 2026, with the parts that
 // did not match the site (payments, orders, analytics, marketing emails) rewritten to what the site really does.
 // If the site changes, update this file and legalPages.js in the same change.
-// The dates in [BRACKETS] are set on the day the page is published. No street address is shown, at the owner's request (December 2026).
+// Change POLICY_UPDATED whenever the policy text changes. No street address is shown, at the owner's request (December 2026).
 
 export const LEGAL_NAME = 'Charmane Marshall'
 export const BUSINESS_TYPE = 'a sole proprietor'
-export const POLICY_EFFECTIVE = '[Month, Day, Year]'
-export const POLICY_UPDATED = '[Month, Day, Year]'
+export const POLICY_EFFECTIVE = 'December 26, 2026'
+export const POLICY_UPDATED = 'December 26, 2026'
 const BRAND_NAME = 'Fits Me Right'
 const WEBSITE_URL = 'fitsmeright.com'
 const CONTACT_EMAIL = 'hello@fitsmeright.com'
