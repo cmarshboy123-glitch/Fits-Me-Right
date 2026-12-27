@@ -7,7 +7,7 @@
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 import { BUSINESS_TYPE, LEGAL_NAME, POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
-export const LEGAL_UPDATED = 'December 10, 2026'
+export const LEGAL_UPDATED = 'December 26, 2026'
 export const CONTACT_EMAIL = 'hello@fitsmeright.com'
 // Name shown in the footer's copyright line on every page; empty shows "Fits Me Right". The Terms and Privacy
 // pages name the owner through LEGAL_NAME in privacyPolicy.js instead.
@@ -85,7 +85,7 @@ export const legalPages = {
         h: 'Other companies you meet along the way',
         list: [
           'Product photos load straight from the retailers’ own servers (and thumbnails in live web results from Google’s), so they can see your IP address and browser. Your browser is asked not to tell them which page you were on.',
-          'While your shopping bag page is open, your browser asks each store whose site allows it for the sizes and stock of the pieces you put in your shopping bag, straight from that store’s site. The store sees your IP address and browser, as with a photo; no cookies are sent, your browser is asked not to say which page you were on, and nothing about it reaches us. If you choose sizes, “Check out at” opens that store’s own checkout with those pieces in it, and from then on you’re on the store’s site.',
+          'When pieces show in your shopping bag, wishlist or recently viewed list, or on a shared piece’s page, your browser asks each store whose site allows it for their current price, sizes and stock, straight from that store’s site. The store sees your IP address and browser, as with a photo; no cookies are sent, your browser is asked not to say which page you were on, and nothing about it reaches us. If you choose sizes, “Check out at” opens that store’s own checkout with those pieces in it, and from then on you’re on the store’s site.',
           'When you click through to a store, Google Shopping, DoorDash, Google Maps or any other site, you leave Fits Me Right and that site’s own privacy policy applies. We don’t handle payments and never see your card details.',
         ],
       },
@@ -139,7 +139,7 @@ export const legalPages = {
       },
       {
         h: 'Prices, sizes and availability can change',
-        p: ['Prices, sizes, colors and stock are snapshots taken on the date shown and can change without notice. The store’s own page always has the final price, size availability, shipping and return terms, so check there before you buy. We work hard to be accurate, but we can’t promise every listing is current or error-free.'],
+        p: ['Prices, sizes, colors and stock are snapshots taken at the date or time shown and can change without notice. The store’s own page always has the final price, size availability, shipping and return terms, so check there before you buy. We work hard to be accurate, but we can’t promise every listing is current or error-free.'],
       },
       {
         h: 'Style and fit suggestions',
@@ -198,7 +198,7 @@ export const legalPages = {
       },
       {
         h: 'Dates and prices',
-        p: ['On a real listing, the price is a snapshot taken on the date shown on the card (“price as of” a date), not a live price. On a sample listing (when you choose to show them) the price is labeled “example price,” because it is a typical price rather than one we read from the store. Stores change prices and sell out of sizes without telling us, so the store’s page decides the final price and what’s in stock. We refresh the catalog from time to time, but not minute by minute.'],
+        p: ['On a real listing, the price is a snapshot taken on the date shown on the card (“price as of” a date), not a live price. Where a card or your shopping bag shows a time instead (“checked 9:41 PM”), the price came straight from the store at that time. On a sample listing (when you choose to show them) the price is labeled “example price,” because it is a typical price rather than one we read from the store. Stores change prices and sell out of sizes without telling us, so the store’s page decides the final price and what’s in stock. We refresh the catalog from time to time, but not minute by minute.'],
       },
       {
         h: 'What “View at” and “Search at” mean',
