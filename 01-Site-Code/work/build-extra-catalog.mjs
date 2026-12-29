@@ -294,16 +294,21 @@ function letterSizesIn(raw) {
   return head.split(/\/|\s+-\s+/).map((part) => LETTER[part.toLowerCase().replace(/[\s-]+/g, '')]).filter(Boolean)
 }
 
+const BOTTOMS = ['Jeans', 'Pants', 'Shorts', 'Skirts']
+
 function numericSizeIn(raw, category) {
   const text = String(raw).trim().replace(/^(shoe )?us\s*/i, '')
   if (category === 'Shoes' || category === 'Accessories') return /^\d{1,2}(\.5)?$/.test(text) && Number(text) >= 3 && Number(text) <= 15 ? text : ''
+  // Jeans and trousers are often sized by waist in inches (23 to 48), sometimes written "W28".
+  const waist = text.match(/^w?(\d{2})w?$/i)?.[1]
+  if (BOTTOMS.includes(category) && Number(waist) >= 22 && Number(waist) <= 48) return waist
   return /^(0?0|[0-9]|1[0-9]|2[0-4])$/.test(text) ? text : ''
 }
 
 function sizesOf(product, variants, category) {
   const options = product.options || []
   const indexOf = (pattern) => options.findIndex((option) => pattern.test(option.name))
-  const sizeIndex = indexOf(/^size$/i)
+  const sizeIndex = indexOf(/^(size|waist)$/i)
   const inseamIndex = indexOf(/^(inseam|length)$/i)
   const shirt = new Set()
   const pants = new Set()
@@ -315,12 +320,11 @@ function sizesOf(product, variants, category) {
     if (/^\d{1,2}-\d{1,2}YR$/i.test(value)) shirt.add(value.toUpperCase())
 
     const numeric = numericSizeIn(value, category)
-    if (numeric) pants.add(numeric)
-
     // Waist plus inseam ("32" and "32") is the "32 × 32" form the style flow uses.
     const waist = Number(value)
     const inseam = inseamIndex >= 0 ? Number(String(variant[`option${inseamIndex + 1}`] || '').replace(/[^0-9]/g, '')) : 0
     if (['Pants', 'Jeans', 'Shorts'].includes(category) && waist >= 26 && waist <= 48 && inseam >= 26 && inseam <= 38) pants.add(`${waist} × ${inseam}`)
+    else if (numeric) pants.add(numeric)
   }
   const rank = (size) => (LETTER_ORDER.indexOf(size) === -1 ? 99 : LETTER_ORDER.indexOf(size))
   return {
