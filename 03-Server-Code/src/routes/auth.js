@@ -4,7 +4,7 @@ import { decoyVerify, hashPassword, hashToken, newToken, passwordProblem, verify
 import { emailConfigured, sendMail } from '../lib/mailer.js'
 import { rateLimit } from '../middleware/rateLimit.js'
 import { requireUser } from '../middleware/requireUser.js'
-import { isOwner } from '../lib/owner.js'
+import { isOwner, ownerUnproven } from '../lib/owner.js'
 
 const SESSION_DAYS = 30
 const RESET_MINUTES = 60
@@ -12,7 +12,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const normalEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
 const validEmail = (email) => email.length <= 254 && EMAIL_PATTERN.test(email)
-const publicUser = (user) => ({ id: user.id, email: user.email, createdAt: user.createdAt, ...(isOwner(user) ? { owner: true } : {}) })
+const publicUser = (user) => ({ id: user.id, email: user.email, createdAt: user.createdAt, ...(isOwner(user) ? { owner: true } : {}), ...(ownerUnproven(user) ? { ownerUnproven: true } : {}) })
 
 async function startSession(userId) {
   const token = newToken()
@@ -114,12 +114,13 @@ export function createAuthRouter({ allowedOrigins = [] } = {}) {
       if (problem) return res.status(400).json({ error: problem, field: 'password' })
       const passwordHash = await hashPassword(req.body.password)
       // New password, every reset link used up, and every device signed out.
-      await prisma.$transaction([
-        prisma.user.update({ where: { id: reset.userId }, data: { passwordHash } }),
+      // The link only went to their mailbox, so using it also proves the address is theirs.
+      const [user] = await prisma.$transaction([
+        prisma.user.update({ where: { id: reset.userId }, data: { passwordHash, emailVerifiedAt: new Date() } }),
         prisma.passwordReset.updateMany({ where: { userId: reset.userId, usedAt: null }, data: { usedAt: new Date() } }),
         prisma.session.deleteMany({ where: { userId: reset.userId } }),
       ])
-      res.json({ token: await startSession(reset.userId), user: publicUser(reset.user) })
+      res.json({ token: await startSession(reset.userId), user: publicUser(user) })
     } catch (error) {
       next(error)
     }
