@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import SupportPage from '../components/SupportPage'
 import { useConsent } from '../context/ConsentContext'
+import { AI_PICKS_OPEN, EMAILS_OPEN, ORDERS_OPEN } from '../data/services'
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 
 const groups = [
@@ -9,13 +10,15 @@ const groups = [
     items: [
       {
         q: 'Does Fits Me Right sell anything directly?',
-        a: AFFILIATES_ACTIVE
+        a: ORDERS_OPEN
+          ? `Every product links to the store that sells it, and you can buy there yourself. If you’d rather, ask us to buy pieces for you: we send a quote with the full price, including our fee, and you pay us by card.${AFFILIATES_ACTIVE ? ' Some store links are affiliate links, marked on the card, which means the store may pay us a commission if you buy.' : ''}`
+          : AFFILIATES_ACTIVE
           ? 'No. Every product links out to the retailer that actually sells it. We don’t process payments or hold your card details. Some links are affiliate links, marked on the card, which means the store may pay us a commission if you buy.'
           : 'No. Every product links out to the retailer that actually sells it. We don’t process payments, hold your card details, or take a cut of the sale.',
       },
       {
         q: 'Can I buy several pieces at once?',
-        a: 'Tap “Add to shopping bag” under any piece (or “Add all to your shopping bag” on your wishlist). Your shopping bag sorts everything by store and gives you a short checklist for each one. For most stores you can pick your size right in the shopping bag (the sizes and stock come live from the store), and “Check out at” then opens that store’s own checkout with your pieces and sizes already in. For the others: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces; we never take payment. Your shopping bag is kept in this browser only.',
+        a: `Tap “Add to shopping bag” under any piece (or “Add all to your shopping bag” on your wishlist). Your shopping bag sorts everything by store and gives you a short checklist for each one. For most stores you can pick your size right in the shopping bag (the sizes and stock come live from the store), and “Check out at” then opens that store’s own checkout with your pieces and sizes already in. For the others: open each piece, add it to that store’s basket in your size, then check out on the store’s own site. Many stores offer Shop Pay, Apple Pay or PayPal, which fill in your card and address for you. Each store is paid separately, because each one sells and ships its own pieces${ORDERS_OPEN ? '. If you’d rather pay once, choose “Ask us to buy it for you” in your shopping bag' : '; we never take payment'}. Your shopping bag is kept in this browser only.`,
         link: ['/bag', 'Open your shopping bag'],
       },
       {
@@ -33,13 +36,18 @@ const groups = [
       },
       {
         q: 'Who handles delivery, returns and sizing questions about an order?',
-        a: 'The store you bought from. We never take orders, so we can’t see or change one.',
+        a: ORDERS_OPEN ? 'If you bought from the store yourself, the store does: we can’t see or change that order. If we bought it for you, the store still sends it, but write to us about anything else.' : 'The store you bought from. We never take orders, so we can’t see or change one.',
         link: ['/delivery-returns', 'Delivery & returns'],
       },
       {
         q: 'Do you offer sizing and style advice?',
         a: 'Our Fit Guide collects published stylist tips by body type, the Style Edit narrows the shop to your body type, budget and occasion, and you can ask one of our independent stylists for personal advice (see Stylists below). For a question about one item, write to us and we’ll do our best.',
         link: ['/fit-guide', 'Open the Fit Guide'],
+      },
+      {
+        q: 'How does Shop by body type choose pieces?',
+        a: `You choose a body type and, if you like, a category, price and size. We look through our own listings for the clothes our Fit Guide suggests${AI_PICKS_OPEN ? ', and an AI chooses among them. It can only choose pieces already on our site, and it reads the listing rather than the photo' : ''}. Stores don’t say which body type a piece suits, so check the store’s size chart.`,
+        link: ['/body-type', 'Shop by body type'],
       },
       {
         q: 'Can I sell my own clothes on Fits Me Right?',
@@ -91,6 +99,17 @@ const groups = [
       },
     ],
   },
+  ...(ORDERS_OPEN ? [{
+    title: 'Orders we place for you',
+    id: 'orders',
+    items: [
+      { q: 'How does it work?', a: 'Add pieces to your shopping bag, choose “Ask us to buy it for you”, and tell us your sizes and address. We check each piece with its store and email you a quote. If you accept it, you pay by card and we buy the pieces. Each store then sends its own pieces straight to you, and we email you the tracking.', link: ['/bag', 'Open your shopping bag'] },
+      { q: 'What does it cost?', a: 'The quote lists the price of each piece, the stores’ delivery charges, sales tax and our service fee, and the total. Asking is free, and you owe nothing unless you accept and pay.' },
+      { q: 'Is it safe to pay?', a: 'You pay on a page run by Stripe, a payment company. We never see or keep your card number.' },
+      { q: 'Can I cancel, return something or get a refund?', a: 'Cancel any time before you pay, from your order. After that, write to us straight away. Every quote says how returns and refunds work for that order, so read it before you pay.', link: ['/orders', 'Your orders'] },
+      { q: 'Who sends my pieces?', a: 'Each store sends its own, straight to your address. Fits Me Right never holds or ships anything, so pieces from different stores arrive separately.' },
+    ],
+  }] : []),
   {
     title: 'Stylists',
     id: 'stylists',
@@ -131,6 +150,12 @@ const groups = [
       },
     ],
   },
+  ...(EMAILS_OPEN ? [{
+    title: 'Our emails',
+    items: [
+      { q: 'How do I get or stop promotional emails?', a: 'Sign up at the bottom of any page, then press Confirm in the email we send. To stop, use the Unsubscribe link at the bottom of any of them. We’ll still email you about an order or your account.' },
+    ],
+  }] : []),
   {
     title: 'Problems',
     items: [

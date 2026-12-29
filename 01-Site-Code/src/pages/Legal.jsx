@@ -39,7 +39,6 @@ export default function Legal({ page }) {
       </nav>
 
       {content.policy && (
-        <>
           <div className="mt-12 grid gap-10">
             {content.policy.map((section) => (
               <section key={section.h || 'opening'}>
@@ -48,12 +47,9 @@ export default function Legal({ page }) {
               </section>
             ))}
           </div>
-          <h2 className="mt-16 border-t border-neutral-200 pt-12 text-3xl font-black tracking-tight">{content.detailTitle}</h2>
-          <p className="mt-5 text-lg leading-8 text-neutral-600">{content.intro}</p>
-        </>
       )}
 
-      <div className="mt-12 grid gap-10">
+      {content.sections && <div className="mt-12 grid gap-10">
         {content.sections.map((section) => (
           <section key={section.h}>
             <h2 className="text-xl font-black tracking-tight">{section.h}</h2>
@@ -65,7 +61,7 @@ export default function Legal({ page }) {
             )}
           </section>
         ))}
-      </div>
+      </div>}
 
       <div className="mt-14 rounded-[2rem] bg-neutral-100 p-8">
         <h2 className="text-xl font-black">Questions about this page?</h2>

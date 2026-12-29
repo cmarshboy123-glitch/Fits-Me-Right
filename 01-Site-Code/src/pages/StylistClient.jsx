@@ -10,6 +10,7 @@ import { CONSULTATION_STATUS, ENDED_BY } from '../data/stylists'
 import { BriefSummary, PieceCard, eyebrow, linkButton } from '../components/stylists/parts'
 import { FormMessage } from '../components/AuthForm'
 import { field, fitWords, occasions, primaryButton, ratingWords, smallLabel, textButton } from '../components/lookbook/shared'
+import { photoProps } from '../utils/photos'
 
 const dateOf = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso)) : '')
 const MAX_PIECES = 8
@@ -41,7 +42,7 @@ function PiecePicker({ pieces, setPieces }) {
             return (
               <li key={product.id}>
                 <button type="button" aria-pressed={on} disabled={!on && pieces.length >= MAX_PIECES} onClick={() => setPieces(on ? pieces.filter((piece) => String(piece.id) !== String(product.id)) : [...pieces, snapshot(product)])} className={`block w-full border text-left disabled:opacity-40 ${on ? 'border-neutral-950 ring-1 ring-neutral-950' : 'border-neutral-200'}`}>
-                  <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
+                  <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img {...photoProps(product.imageUrl, '200px')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
                   <span className="block truncate px-2 pt-1.5 text-[10px] uppercase tracking-[.12em] text-neutral-500">{product.vendor}</span>
                   <span className="block truncate px-2 pb-1.5 text-[11px] font-medium">{product.name}</span>
                   <span className="block px-2 pb-2 text-[11px]">{formatPrice(product)}</span>

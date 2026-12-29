@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
 import { PASSWORD_HINT } from '../services/authService'
+import { EMAILS_OPEN, ORDERS_OPEN } from '../data/services'
 import { AuthPage, FormMessage, PasswordField, labelClass, submitClass } from '../components/AuthForm'
 
 const syncWords = {
@@ -102,7 +103,7 @@ function DeleteAccount() {
   }
   return (
     <form onSubmit={submit} className="grid gap-4 border border-red-200 bg-red-50/40 p-4">
-      <p className="text-[13px] leading-5 text-neutral-700">This permanently deletes your account, the copy of your Look Book and wishlist we keep for you, your consultations with stylists (and their notes to you), and your stylist profile if you have one. It can&rsquo;t be undone. The Look Book and wishlist on this device stay here until you clear them.</p>
+      <p className="text-[13px] leading-5 text-neutral-700">This permanently deletes your account, the copy of your Look Book and wishlist we keep for you, your consultations with stylists (and their notes to you), and your stylist profile if you have one.{ORDERS_OPEN && ' It cancels any request you haven’t paid for. We keep records of orders you paid for, with your email and delivery address, for tax and refunds.'}{EMAILS_OPEN && ' It also takes your email off our mailing list.'} It can&rsquo;t be undone. The Look Book and wishlist on this device stay here until you clear them.</p>
       <PasswordField label="Enter your password to confirm" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} error={error} />
       <div className="flex flex-wrap items-center gap-5">
         <button type="submit" disabled={busy} className="min-h-12 bg-red-800 px-6 text-xs font-semibold uppercase tracking-[.16em] text-white disabled:opacity-60">{busy ? 'Deleting…' : 'Delete account for good'}</button>
@@ -145,6 +146,21 @@ export default function Account() {
           <Link to="/wishlist" className="inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">Wishlist</Link>
         </div>
       </div>
+
+      {ORDERS_OPEN && (
+        <div className="mt-8 border-t border-neutral-300 pt-8">
+          <h2 className={labelClass}>Orders</h2>
+          <Link to="/orders" className="mt-1 inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">Your orders</Link>
+        </div>
+      )}
+      {(user.owner || user.ownerUnproven) && (
+        <div className="mt-8 border-t border-neutral-300 pt-8">
+          <h2 className={labelClass}>Running the site</h2>
+          <div className="mt-1 flex flex-wrap gap-x-6">
+            {[['Orders', '/owner/orders'], ['Emails', '/owner/emails']].map(([label, to]) => <Link key={to} to={to} className="inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">{label}</Link>)}
+          </div>
+        </div>
+      )}
 
       <StylistSection />
 

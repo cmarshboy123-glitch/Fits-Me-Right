@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { photoProps } from '../utils/photos'
 import { Check, ExternalLink, ShoppingBag, X } from 'lucide-react'
 import { storeBasketUrl, useBag } from '../context/BagContext'
 import { useLookBook } from '../context/LookBookContext'
 import { useWishlist } from '../context/WishlistContext'
+import { ORDERS_OPEN } from '../data/services'
 import { formatPrice, isDollar } from '../utils/currency'
 import { outboundRel } from '../utils/affiliate'
 import { checkedAt, useLivePrices } from '../utils/livePrice'
@@ -51,7 +53,7 @@ function BagLine({ line, options, live }) {
   return (
     <li className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 border-t border-neutral-200 py-5 sm:grid-cols-[96px_minmax(0,1fr)_auto]">
       <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} {...viewHandlers(product)} tabIndex={-1} aria-hidden="true" className="block aspect-[3/4] bg-[#F3F2EF]">
-        {photo && <img src={photo} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}
+        {photo && <img {...photoProps(photo, '96px')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}
       </a>
       <div className="min-w-0">
         {product.brand && product.brand !== product.vendor && <p className="truncate text-[10px] uppercase tracking-[.16em] text-neutral-500">{product.brand}</p>}
@@ -60,9 +62,9 @@ function BagLine({ line, options, live }) {
         {live && live.price !== Number(product.price) && <p className="mt-0.5 text-[11px] text-neutral-600">Was {formatPrice(product)}{date ? ` on ${date}` : ''}</p>}
         <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
           {options?.variants.length > 1 ? (
-            <label className="block">
+            <label className="block min-w-0 max-w-full">
               <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Your size <span className="normal-case tracking-normal">(live from {product.vendor})</span></span>
-              <select value={line.variantId || ''} onChange={(event) => { const chosen = options.variants.find((variant) => variant.id === event.target.value); update(product.id, { variantId: chosen?.id || '', size: chosen ? optionLabel(chosen.title) : '' }) }} className="mt-1 h-10 max-w-[16rem] border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
+              <select value={line.variantId || ''} onChange={(event) => { const chosen = options.variants.find((variant) => variant.id === event.target.value); update(product.id, { variantId: chosen?.id || '', size: chosen ? optionLabel(chosen.title) : '' }) }} className="mt-1 h-10 max-w-[min(16rem,100%)] border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
                 <option value="">Choose your size</option>
                 {options.variants.map((variant) => <option key={variant.id} value={variant.id} disabled={!variant.available && variant.id !== line.variantId}>{optionLabel(variant.title)}{variant.available ? '' : ' (sold out)'}</option>)}
               </select>
@@ -181,7 +183,7 @@ export default function Bag() {
     <section className="mx-auto min-h-[70vh] max-w-[960px] px-4 py-12 lg:px-8 lg:py-16">
       <h1 className="text-center font-serif text-3xl italic sm:text-4xl">Your shopping bag</h1>
       <p className="mx-auto mt-4 max-w-xl text-center text-[14px] leading-6 text-neutral-600">
-        Fits Me Right doesn&rsquo;t take payment. Your shopping bag sorts your picks by store, so you can check out at each one, often in a few taps with Shop Pay, Apple Pay or PayPal where the store offers them.
+        {ORDERS_OPEN ? 'Buy from each store yourself, or ask us to buy it all for you.' : 'Fits Me Right doesn’t take payment.'} Your shopping bag sorts your picks by store, so you can check out at each one, often in a few taps with Shop Pay, Apple Pay or PayPal where the store offers them.
       </p>
 
       {lines.length > 0 ? (
@@ -194,6 +196,13 @@ export default function Bag() {
             <button type="button" onClick={() => { if (window.confirm(`Empty your shopping bag (${count} ${count === 1 ? 'piece' : 'pieces'})?`)) clear() }} className="min-h-10 text-[11px] uppercase tracking-[.14em] text-neutral-500 underline underline-offset-4 hover:text-black">Empty shopping bag</button>
           </div>
           {otherCurrency && <p className="mt-3 text-[12px] text-neutral-500">Pieces priced in other currencies are shown in that currency and left out of dollar totals.</p>}
+          {ORDERS_OPEN && (
+            <div className="mt-8 border border-neutral-950 p-5 text-center sm:p-6">
+              <h2 className="font-serif text-2xl">Rather we did it?</h2>
+              <p className="mx-auto mt-2 max-w-lg text-[13px] leading-5 text-neutral-600">Ask for a quote. We check every piece, tell you the full price including our fee, and buy them once you’ve paid. Each store sends its pieces straight to you.</p>
+              <Link to="/orders/new" className="mt-4 inline-flex min-h-11 items-center bg-neutral-950 px-6 text-[11px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-neutral-800">Ask us to buy it for you</Link>
+            </div>
+          )}
           <div className="mt-8 space-y-8">
             {groups.map(([store, storeLines]) => <StoreGroup key={store} store={store} lines={storeLines} liveFor={liveFor} />)}
           </div>

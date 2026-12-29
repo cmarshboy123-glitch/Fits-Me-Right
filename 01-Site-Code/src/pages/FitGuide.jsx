@@ -87,6 +87,7 @@ export default function FitGuide() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
+          <Link to={`/body-type?gender=${gender}&type=${encodeURIComponent(entry.type)}`} className="flex min-h-12 items-center gap-2 rounded-full bg-black px-6 text-xs font-black text-white transition hover:bg-neutral-700">SHOP FOR {entry.type.toUpperCase()} <ArrowRight size={14} /></Link>
           <Link to="/style/gender" className="flex min-h-12 items-center gap-2 rounded-full bg-black px-6 text-xs font-black text-white transition hover:bg-neutral-700">BUILD MY STYLE EDIT <ArrowRight size={14} /></Link>
           <Link to={`/shop?gender=${collection}`} className="flex min-h-12 items-center gap-2 rounded-full border border-neutral-300 px-6 text-xs font-black transition hover:border-black">BROWSE ALL {collection.toUpperCase()}&rsquo;S</Link>
         </div>

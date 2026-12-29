@@ -74,7 +74,7 @@ export default function OwnerStylists() {
     return (
       <section className="mx-auto min-h-[60vh] max-w-xl px-4 py-20 text-center">
         <h1 className="font-serif text-3xl">This page is for the site owner.</h1>
-        <p className="mt-3 text-sm leading-6 text-neutral-600">Owner accounts are set with OWNER_EMAILS on the server.</p>
+        <p className="mt-3 text-sm leading-6 text-neutral-600">{user.ownerUnproven ? 'First prove this email address is yours: sign out, choose “Forgotten your password?” and use the link we email you.' : 'Owner accounts are set with OWNER_EMAILS on the server.'}</p>
         <Link to="/" className={`${linkButton} mt-3`}>Home</Link>
       </section>
     )
