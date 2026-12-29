@@ -13,6 +13,8 @@ const TYPES = [
   ['sandal', 'sandals?|flip flops?|espadrilles?', 'Shoes', ['shoe']],
   ['heel', 'heels?|pumps?|stilettos?|slingbacks?', 'Shoes', ['shoe']],
   ['slipper', 'slippers?', 'Shoes', ['shoe']],
+  ['slide', 'slides?(?: sandals?)?', 'Shoes', ['sandal', 'shoe']],
+  ['dress shoe', 'dress shoes?|formal shoes?|monk ?straps?', 'Shoes', ['shoe']],
   ['clog', 'clogs?', 'Shoes', ['shoe', 'mule']],
   ['mule', 'mules?', 'Shoes', ['shoe']],
   ['flat', 'flats|ballet flats?|mary janes?', 'Shoes', ['shoe']],
@@ -51,9 +53,9 @@ const TYPES = [
   ['sunglasses', 'sunglasses|eyeglasses|shades', 'Accessories', []],
   ['socks', 'socks?', 'Accessories', []],
   ['tights', 'tights|hosiery|stockings?', 'Accessories', []],
-  ['tie', 'ties|neckties?|bow ?ties?|cummerbunds?|pocket squares?', 'Accessories', []],
+  ['tie', 'ties|neckties?|(?:silk|knit|wool|skinny|striped|satin) tie|bow ?ties?|cummerbunds?|pocket squares?', 'Accessories', []],
   ['hair accessory', 'headbands?|scrunchies?|barrettes?|(?:hair|claw|hat) clips?|hair ties?', 'Accessories', []],
-  ['charm', '(?:shoe|bag) charms?(?: sets?)?|key ?chains?|key ?rings?|keyrings?|lanyards?', 'Accessories', []],
+  ['charm', '(?:shoe|bag|boot) charms?(?: sets?)?|dangles?|key ?chains?|key ?rings?|keyrings?|lanyards?', 'Accessories', []],
   ['home', 'dish|mugs?|towels?|blankets?|candles?|posters?|stickers?|ornaments?|pillows?|water bottles?|umbrellas?|rugs?|(?:dog|pet) \\w+', 'Accessories', []],
   // One-piece clothes
   ['jumpsuit', 'jump ?suits?|catsuits?|unitards?', 'Dresses', []],
@@ -67,8 +69,8 @@ const TYPES = [
   ['tuxedo', 'tuxedos?|tuxes', 'Suits', ['suit']],
   ['suit jacket', 'suit jackets?|(?:suit|tuxedo) blazers?', 'Suits', ['blazer', 'jacket', 'suit']],
   ['suit trousers', 'suit (?:pants?|trousers?)', 'Suits', ['pants', 'suit']],
-  ['tracksuit', 'track ?suits?|sweat ?suits?', 'Activewear', []],
-  ['suit', 'suits?', 'Suits', []],
+  ['tracksuit', 'track ?suits?(?: (?:jackets?|pants?|tops?))?|sweat ?suits?', 'Activewear', []],
+  ['suit', 'suits?|pant ?suits?', 'Suits', []],
   ['blazer', 'blazers?|sports? (?:coats?|jackets?)', 'Outerwear', ['jacket']],
   ['rain jacket', 'rain ?coats?|rain (?:jackets?|shells?)|anoraks?|windbreakers?', 'Outerwear', ['jacket', 'coat']],
   ['trench', 'trench coats?|trench|trenches', 'Outerwear', ['coat', 'jacket']],
@@ -88,7 +90,7 @@ const TYPES = [
   ['jeans', 'jeans?|jeggings?', 'Jeans', []],
   ['leggings', 'leggings?', 'Activewear', []],
   ['joggers', 'joggers?|sweat ?pants?|track ?pants?|jogger pants?|sweats', 'Pants', ['pants']],
-  ['chinos', 'chinos?(?: pants?| trousers?)?|khakis?(?: pants?)', 'Pants', ['pants']],
+  ['chinos', 'chinos?(?: pants?| trousers?)?|khakis', 'Pants', ['pants']],
   ['trousers', 'trousers?|slacks|(?:dress|tailored|suiting) pants?', 'Pants', ['pants']],
   ['pants', 'pants?|culottes?|capris?', 'Pants', []],
   ['shorts', 'shorts|(?:\\w+ )?short', 'Shorts', []],
@@ -135,6 +137,13 @@ const isExtra = (type) => ['Jewelry', 'Accessories', 'Shoes', 'Intimates', 'Swim
 
 // The garment a name or a search describes, as { type, words }, or null when it doesn't say.
 export function garmentIn(text) {
+  const found = readGarment(text)
+  // "High Rise Skinny Boot" and "The Mid Rise Dazzler Flood - Hoop Earrings" are jeans named after their cut: only trousers have a rise.
+  if (found && ['Shoes', 'Jewelry'].includes(categoryOfType(found.type)) && /\b(?:high|mid|low)[ -]rise\b/i.test(text)) return { type: /leather/i.test(text) ? 'pants' : 'jeans', words: found.words }
+  return found
+}
+
+function readGarment(text) {
   // "Shirt + Trouser Co-ord" and "Pajama Top & Pant Set" are sets, whatever they are made of.
   if (/[+&].*\b(?:sets?|co-?ords?)\b/i.test(text) && !/necklace|bracelet|earring|\bring|scarf|sock|beanie|hat\b|glove/i.test(text)) return { type: 'set', words: 'set' }
   for (const part of parts(text)) {
@@ -170,7 +179,8 @@ const WHOLE_CATEGORY = new Set(['top', 'shoe', 'swimwear', 'suit', 'set'])
 const JUST_WORDS = new Set(['turtleneck', 'tuxedo', 'overalls', 'home', 'charm', 'pouch', 'hair accessory'])
 // The garment a search asks for: { type, words }, plus category when it means the whole of one.
 export function garmentWanted(query) {
-  const found = garmentIn(query)
+  // A bare "tie" is too common in names ("Front Tie") to be a garment there, but it is what a shopper asking for one types.
+  const found = garmentIn(query) || (/(?<!black |white )\btie$/.test(query.trim()) ? { type: 'tie', words: 'tie' } : null)
   if (!found || JUST_WORDS.has(found.type)) return null
   return { ...found, category: categoryOfType(found.type), whole: WHOLE_CATEGORY.has(found.type) }
 }
@@ -180,7 +190,21 @@ const PLAIN = new Set(['jeans', 'pants', 'dress', 'skirt', 'shorts', 'jacket'])
 // 2 when the piece is that garment, 1 when it is a kind of it (a cardigan for "sweater"), 0 when it is something else.
 export function garmentMatch(product, wanted) {
   const type = garmentType(product)
+  // "Dress Blue" and "Peacoat Blue" are colors when the piece is a shoe.
+  if (product.category === 'Shoes' && !['Shoes', 'Accessories'].includes(categoryOfType(wanted))) return 0
+  // Oxfords, loafers and derbies are what people mean by dress shoes, then heels.
+  if (wanted === 'dress shoe') {
+    if (product.category !== 'Shoes' || /sneaker|trainer|runner|slipper/i.test(product.name)) return 0
+    if (type === wanted || type === 'loafer' || /\b(?:oxfords?|derby|derbies|brogues?|wing ?tips?|dress shoes?)\b/i.test(product.name)) return 2
+    return type === 'heel' ? 1 : 0
+  }
   if (type === wanted) return 2
+  // Few stores write "tracksuit": matching track or sweat sets and their pieces are what it means.
+  if (wanted === 'tracksuit' && /\btrack (?:pants?|jackets?|tops?|suits?)\b|\bsweat ?suits?\b/i.test(product.name)) return 1
+  // Sleep sets, shorts and trousers are pajamas too, whatever the store files them under.
+  if (wanted === 'pajamas' && /\b(?:pajamas?|pyjamas?|pjs?|sleep (?:shorts?|sets?|pants?|shirts?|trousers?))\b/i.test(product.name)) return 2
+  if (wanted === 'slide' && product.category === 'Shoes' && /\bslides?\b/i.test(product.name)) return 1
+  if (wanted === 'chinos' && isType(type, 'pants') && /\bkhakis?\b/i.test(`${product.name} ${product.color}`)) return 1
   if (isType(type, wanted)) return 1
   // "Denim Slim Pants" filed under Jeans.
   if (wanted === 'jeans' && isType(type, 'pants') && product.category === 'Jeans') return 1
@@ -216,10 +240,10 @@ export function correctCategory(product) {
   const right = categoryOfType(type)
   const { category } = product
   // Shoe names are full of colors and styles that are also garments ("Peacoat Blue", "Halter Back").
-  if (category === 'Shoes' && !/\b(?:jeans?|pants?|shorts|t-?shirt|tank top|sweater|charm|bag|bracelet)\b/i.test(product.name)) return category
+  if (category === 'Shoes' && !/\b(?:jeans?|pants?|shorts|t-?shirt|tank top|sweater|charm|dangle|bag|bracelet|(?:high|mid|low)[ -]rise)\b/i.test(product.name)) return category
   if (!right || right === category) return category
   // Suits stay suits when the name says so; a tie or a dress filed there does not.
-  if (category === 'Suits' && !/suit|tux/i.test(product.name)) return right
+  if (category === 'Suits' && !/suit(?! yourself)|tux/i.test(product.name)) return right
   if ((KEEP[category] || []).includes(right) && !NOT_KEPT.some(([from, types]) => from.test(category) && types.test(type))) return category
   return right
 }
