@@ -16,13 +16,20 @@ export function getConsent() {
   return saved && saved.v === CONSENT_VERSION ? saved : null
 }
 
+// Global Privacy Control: a browser setting that tells every site "don't sell or share my data". The privacy policy
+// says we recognize it, so while it is on, advertising and affiliate cookies stay off whatever was chosen here.
+export function privacySignalOn() {
+  return typeof navigator !== 'undefined' && navigator.globalPrivacyControl === true
+}
+
 export function hasConsent(category) {
   if (category === 'necessary') return true
+  if (category === 'marketing' && privacySignalOn()) return false
   return Boolean(getConsent()?.[category])
 }
 
 export function saveConsent({ analytics = false, marketing = false }) {
-  const choice = { v: CONSENT_VERSION, analytics: Boolean(analytics), marketing: Boolean(marketing), at: new Date().toISOString().slice(0, 10) }
+  const choice = { v: CONSENT_VERSION, analytics: Boolean(analytics), marketing: Boolean(marketing) && !privacySignalOn(), at: new Date().toISOString().slice(0, 10) }
   writeStorage(CONSENT_KEY, choice)
   return choice
 }
