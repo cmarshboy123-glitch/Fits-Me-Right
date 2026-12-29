@@ -1,3 +1,4 @@
+import { ORDERS_OPEN } from '../data/services'
 import { Building2, ChevronDown, ChevronRight, CircleHelp, FileText, Heart, Mail, Menu, Receipt, Search, Shield, ShoppingBag, Smartphone, UserRound, X } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -11,6 +12,7 @@ import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { menus } from '../data/navigation'
 import BrandMark from './BrandMark'
+import { photoProps } from '../utils/photos'
 
 // Boutique header: a thin announcement line, then three menus on the left (each opening a panel of small-caps
 // columns and one photo), the logo in the middle, and search, wishlist and account on the right.
@@ -45,9 +47,9 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white" onMouseLeave={hideSoon}>
-      <p className="bg-neutral-950 px-4 py-2 text-center text-[11px] tracking-[.04em] text-white"><span className="sm:hidden">Every piece opens on the store&rsquo;s own site.</span><span className="hidden sm:inline">We sell nothing ourselves: every piece opens on the store&rsquo;s own site, with the price as of the date shown.</span></p>
+      <p className="bg-neutral-950 px-4 py-2 text-center text-[11px] tracking-[.04em] text-white"><span className="sm:hidden">Every piece opens on the store&rsquo;s own site.</span><span className="hidden sm:inline">{ORDERS_OPEN ? 'Buy on each store’s own site, or ask us to buy it for you.' : 'We sell nothing ourselves: every piece opens on the store’s own site, with the price as of the date shown.'}</span></p>
       <div className="relative border-b border-neutral-200">
-        <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-2 sm:px-4 lg:h-[72px] lg:px-8">
+        <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-2 sm:px-4 lg:h-[72px] lg:gap-x-6 lg:px-8">
           {/* Left: menus on a computer, menu and search buttons on a phone. */}
           <div className="flex items-center">
             <button type="button" onClick={() => setDrawerOpen((open) => !open)} aria-label={drawerOpen ? 'Close menu' : 'Open menu'} aria-expanded={drawerOpen} aria-controls="mobile-menu" className="grid h-11 w-11 place-items-center lg:hidden">{drawerOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}</button>
@@ -75,7 +77,7 @@ export default function Header() {
           <Link to="/" aria-label="Fits Me Right home" className="justify-self-center"><BrandMark /></Link>
 
           <div className="flex items-center justify-end gap-1 sm:gap-2">
-            <HeaderSearch className="mr-3 hidden w-52 lg:block xl:w-60" />
+            <HeaderSearch className="mr-3 hidden w-44 lg:block xl:w-60" />
             <Link to="/wishlist" aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} saved` : ''}`} className="grid h-11 w-11 place-items-center text-neutral-800">
               <span className="relative block">
                 <Heart size={20} strokeWidth={1.5} />
@@ -264,7 +266,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
               {suggestions.map((product) => (
                 <li key={product.id}>
                   <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => openSuggestion(product)} className="flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-2.5 text-left transition hover:bg-neutral-50">
-                    <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="h-12 w-9 shrink-0 bg-[#F3F2EF] object-contain mix-blend-multiply" />
+                    <img {...photoProps(product.imageUrl, '48px')} alt="" referrerPolicy="no-referrer" className="h-12 w-9 shrink-0 bg-[#F3F2EF] object-contain mix-blend-multiply" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px]">{product.name}</span>
                       <span className="block truncate text-[10px] uppercase tracking-[.12em] text-neutral-500">{product.vendor}</span>

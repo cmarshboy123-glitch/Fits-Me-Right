@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
 import BrandMark from './BrandMark'
 import { useConsent } from '../context/ConsentContext'
+import EmailSignup from './EmailSignup'
+import { ORDERS_OPEN } from '../data/services'
 import { OPERATOR_NAME } from '../data/legalPages'
 
 // Quiet boutique footer: small-caps column headings, small plain links, the logo centered at the bottom.
 const columns = [
   ['Shop', [['Women', '/shop?gender=Women'], ['Men', '/shop?gender=Men'], ['Shoes', '/shop?category=Shoes'], ['Tuxedos', '/shop?collection=tuxedos'], ['Sportswear', '/shop?collection=sportswear'], ['Every store', '/shop'], ['Need it fast', '/fast']]],
-  ['Find your fit', [['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Find a stylist', '/stylists'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrift & Vintage', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
-  ['Yours', [['My items', '/my-items'], ['Wishlist', '/wishlist'], ['Shopping bag', '/bag'], ['Recently viewed', '/recently-viewed'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Sell your clothes', '/thrift-corner'], ['For stylists', '/stylist'], ['Our company', '/about'], ['Get the FMR app', '/app']]],
+  ['Find your fit', [['Shop by body type', '/body-type'], ['Your style edit', '/style/gender'], ['Find my match', '/match'], ['Find a stylist', '/stylists'], ['Fit guide', '/fit-guide'], ['Cobbler Corner', '/cobbler-corner'], ['Just Jewels', '/just-jewels'], ['Thrift & Vintage', '/thrifty-shopper'], ['Creative Corner', '/creative-corner']]],
+  ['Yours', [['My items', '/my-items'], ['Wishlist', '/wishlist'], ['Shopping bag', '/bag'], ...(ORDERS_OPEN ? [['Your orders', '/orders']] : []), ['Recently viewed', '/recently-viewed'], ['Look Book', '/look-book'], ['Account', '/account'], ['Style profiles', '/profiles'], ['Sell your clothes', '/thrift-corner'], ['For stylists', '/stylist'], ['Our company', '/about'], ['Get the FMR app', '/app']]],
   ['Customer care', [['Contact us', '/contact'], ['Help & FAQs', '/help'], ['Delivery & returns', '/delivery-returns'], ['Accessibility', '/accessibility']]],
   ['The small print', [['How our listings work', '/disclosures'], ['Privacy notice', '/privacy'], ['Terms of use', '/terms']]],
 ]
@@ -32,6 +34,7 @@ export default function Footer() {
           </nav>
         ))}
       </div>
+      <EmailSignup />
       <div className="border-t border-neutral-200 px-4 py-12 text-center">
         <Link to="/" aria-label="Fits Me Right home" className="inline-block"><BrandMark /></Link>
         <p className="mx-auto mt-5 max-w-md text-[13px] leading-6 text-neutral-600">Your fashion concierge and independent marketplace: thoughtful finds for every body, every plan, and every version of you.</p>
