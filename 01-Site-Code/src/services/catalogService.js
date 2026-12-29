@@ -1,5 +1,7 @@
 import { slugify } from '../utils/slugify'
 import { registerCatalogWords } from '../utils/searchIntent'
+import { correctCategory } from '../utils/garment'
+import { guideFor, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
 
 export const API_URL = 'https://fits-me-right-api-6d1474833fcd.herokuapp.com/api/products'
 
@@ -156,6 +158,11 @@ async function fetchCatalog() {
   const curatedNew = curated.filter((product) => !knownIds.has(product.id) && !knownPages.has(product.productUrl))
   curatedNew.forEach((product) => { knownIds.add(product.id); knownPages.add(product.productUrl) })
   const merged = [...base, ...curatedNew, ...extra.filter((product) => !knownIds.has(product.id) && !knownPages.has(product.productUrl))]
+    // Stores file some pieces under the wrong category; the name decides (see utils/garment.js). Hand-checked ones are right.
+    .map((product) => {
+      const category = product.tuxedo || !product.productUrl ? product.category : correctCategory(product)
+      return category === product.category ? product : { ...product, category }
+    })
   // Items with a real store photo come first (mixed across stores); the rest use an illustration placeholder.
   const hasPhoto = (product) => /^https?:\/\//.test(product.imageUrl || '')
   return [...mixStores(merged.filter(hasPhoto)), ...merged.filter((product) => !hasPhoto(product))]
@@ -203,7 +210,12 @@ export async function getRecommendedProducts(selections) {
     return true
   }
 
-  return catalog.filter((product) =>
+  // Feed listings carry every body type, so the type is applied here: pieces cut for another height or size range are
+  // left out, and the shapes our Fit Guide suggests come first.
+  const guide = guideFor(selections.gender, selections.bodyType)
+  const suits = (product) => Boolean(guide?.shop.some(([, search]) => suitsIdea(product, search)))
+  const matching = catalog.filter((product) =>
+    !wrongCut(product.name, selections.bodyType) &&
     !['Shoes', 'Jewelry', 'Accessories'].includes(product.category) &&
     product.gender === selections.gender &&
     product.bodyType.includes(catalogBodyType) &&
@@ -211,6 +223,7 @@ export async function getRecommendedProducts(selections) {
     product.dressCode.includes(selections.dressCode) &&
     matchesSelectedSize(product),
   )
+  return [...matching.filter(suits), ...matching.filter((product) => !suits(product))]
 }
 
 // The stores that really have the most items in each price level, so the quiz names stores that exist
