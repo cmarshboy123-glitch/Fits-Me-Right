@@ -252,12 +252,12 @@ function HeaderSearch({ className = '', autoFocus = false }) {
           autoComplete="off"
           enterKeyHint="search"
           role="combobox"
-          aria-expanded={showSuggestions && trimmedQuery.length > 0}
+          aria-expanded={showSuggestions && trimmedQuery.length > 1}
           aria-controls="header-search-suggestions"
         />
         <button aria-label="Submit search" className="grid h-9 w-8 place-items-center"><Search size={16} strokeWidth={1.5} /></button>
       </form>
-      {showSuggestions && trimmedQuery.length > 0 && (
+      {showSuggestions && trimmedQuery.length > 1 && (
         <div id="header-search-suggestions" className="absolute right-0 top-[calc(100%+8px)] z-50 w-full min-w-[320px] border border-neutral-200 bg-white">
           {!catalogReady || (deferredQuery !== trimmedQuery && suggestions.length === 0) ? (
             <p className="px-4 py-3 text-xs text-neutral-500" role="status">Searching every store…</p>
