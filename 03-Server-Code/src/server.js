@@ -2,9 +2,12 @@ import express from 'express'
 import cors from 'cors'
 import compression from 'compression'
 import { productsRouter } from './routes/products.js'
+import { bodyPicksRouter } from './routes/bodyPicks.js'
 import { liveSearchRouter } from './routes/liveSearch.js'
 import { createAuthRouter } from './routes/auth.js'
 import { accountRouter } from './routes/account.js'
+import { createOrdersRouter, keepCheckingPayments, ownerOrdersRouter, stripeWebhook } from './routes/orders.js'
+import { keepSending, mailingRouter, ownerEmailsRouter } from './routes/mailing.js'
 import { consultationsRouter, ownerRouter, stylistRouter, stylistsRouter } from './routes/stylists.js'
 
 const app = express()
@@ -27,17 +30,24 @@ app.set('trust proxy', 1)
 
 // The full catalog is several MB of JSON; gzip cuts it by roughly 90%.
 app.use(compression())
+// Stripe signs the exact bytes it sends, so its messages are read before any JSON parsing.
+app.post('/api/stripe/webhook', ...stripeWebhook)
 // Account routes set their own larger limit where needed (the Look Book), so skip the default parser there.
 app.use((req, res, next) => (req.path === '/api/account/lookbook' ? next() : express.json()(req, res, next)))
 
 app.get('/health', (req, res) => res.json({ ok: true }))
 app.use('/api/products', productsRouter)
 app.use('/api/search/live', liveSearchRouter)
+app.use('/api/body-picks', bodyPicksRouter)
 app.use('/api/auth', createAuthRouter({ allowedOrigins }))
 app.use('/api/account', accountRouter)
 app.use('/api/stylists', stylistsRouter)
 app.use('/api/stylist', stylistRouter)
 app.use('/api/consultations', consultationsRouter)
+app.use('/api/orders', createOrdersRouter({ allowedOrigins }))
+app.use('/api/mailing', mailingRouter)
+app.use('/api/owner/orders', ownerOrdersRouter)
+app.use('/api/owner/emails', ownerEmailsRouter)
 app.use('/api/owner', ownerRouter)
 
 // Unexpected errors: log them here, but never send details (or anything from the request) back.
@@ -50,4 +60,6 @@ app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars
 
 app.listen(port, () => {
   console.log(`Fits Me Right API listening on port ${port}`)
+  keepSending()
+  keepCheckingPayments()
 })
