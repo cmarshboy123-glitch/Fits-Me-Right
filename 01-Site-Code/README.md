@@ -50,8 +50,9 @@ The 429 real items held by the product API (Steve Madden, Dr. Martens and Depop 
 Every search box (Shop, header, Cobbler Corner, Thrift & Vintage, Just Jewels) goes through `searchCatalog()` in `src/utils/searchIntent.js`, so the same words give the same kind of answer everywhere. Rules to keep when you change it:
 
 - **Broad and specific both work.** Exact matches come first. If a specific search has only a few (fewer than 5), the closest other pieces follow and the page says "N exact matches … come first". If nothing matches, it loosens step by step (dropping the unmatched word, then the colour) and says what it dropped. It never shows an empty page when a looser reading has results.
+- **A garment word means that garment.** "Hoodie" lists hoodies, not all knitwear, and "ring" lists rings, not dresses with a ring detail. `src/utils/garment.js` reads what each piece is from its own name; exact garments rank above their relatives (shirts before T-shirts for "white shirt").
 - **Spell-correction is cautious.** Only words of 5+ letters, sharing their first letter, and not already a real word anywhere in the catalogue (`registerCatalogWords()`, called when the catalogue loads), a store or brand name, or the built-in fashion and occasion vocabulary (`FASHION_WORDS`). Without this, small pages "corrected" real words into look-alikes ("rugby" to "ruby", "leather" to "heather"). Brands such as "nike" are matched exactly, never as typos ("bike").
-- **A product's own name always finds it.** If the typed words appear in order in a product's name, that product goes first even when a word in it (a colour, "shirt jacket") is filed differently by the store and would otherwise be filtered out. Checked by searching 600 random products by name: all 600 come back in the top 24.
+- **A product's own name always finds it.** If the typed words are a product's whole name, or appear in order in the name of a piece of the garment searched for, that product goes first even when a word in it (a colour, "shirt jacket") is filed differently by the store and would otherwise be filtered out. Checked by searching 600 random products by name: all 600 come back in the top 24.
 - **Store and brand names are one unit.** "White Fox", "Rowing Blazers" and "Marine Layer" are recognised whole (names of two or more words with 15+ items, no model numbers), so "fox" or "blazers" is not read as a colour or garment, and that store's pieces rank first. See `brandNames()` and `brandJoined`.
 - **Possessives are normalised** ("Levi's", "women's", "kids'") in both the catalogue text and the query.
 - **Occasions** ("interview", "party", "wedding guest", "beach vacation") are not product words, so `occasionGroups` points each to the kinds of piece people mean. A piece that literally says the word still ranks first.
@@ -75,6 +76,10 @@ About 7,800 items from the product API have no `productUrl`: an example name and
 The "Need it fast" page, the same-day filter in the shop (`?fast=1`), and the note on product cards come from `src/utils/fastDelivery.js`. Fits Me Right doesn't deliver anything: the page points shoppers to stores that sell through DoorDash and to same-day pickup, and says plainly what's realistic for a deadline (a tuxedo rental, for example, needs a week or more). Only retailers with a recent published announcement are listed; update `fastDeliveryRetailers` and `FAST_DELIVERY_CHECKED` when that changes, and keep the sources current.
 
 Running our own delivery (a "get it in an hour" button inside the site) would mean DoorDash Drive: a DoorDash developer account, a sandbox build and review with DoorDash before production keys, a pickup address for every store item, and per-delivery fees (reported at roughly $7 to $11 in the U.S.). It also needs stores' agreement to hand over items, so it isn't built.
+
+## Shop by body type (`/body-type`)
+
+Finds real listings for the clothes the Fit Guide suggests for a body type. It works without AI; `AI_PICKS_OPEN` in `src/data/services.js` lets an AI choose among the same listings (steps in `03-Server-Code/README.md`).
 
 ## Fit guide (`/fit-guide`)
 
