@@ -101,6 +101,19 @@ Emails (through the same mailer) go to the stylist on a new request or ended con
 accept, decline, end and new notes, to owners on a new application, and to the stylist on approve, pause or
 decline. Set `OWNER_EMAILS` on Heroku before the first stylist applies.
 
+### AI picks for Shop by body type (`src/routes/bodyPicks.js`)
+
+`POST /api/body-picks` takes a body type, the Fit Guide's tips and up to 64 numbered listings from the site, and returns `{ picks: [{ piece, why }] }`: numbers from that list only. It answers 503 while switched off, when the day's limit is used up or when the AI fails, and the site then uses its own matching.
+
+It is off until all of this is done:
+
+1. The owner decides whether the Privacy page should mention an AI service (body type and listings go to Anthropic; no name, email or account does).
+2. The owner opens a Claude Console account at <https://platform.claude.com>, adds credit, sets a monthly spend limit and creates an API key. The model used, Claude Opus 5.6, needs Anthropic's 30-day data retention.
+3. In Heroku > Settings > Config Vars, the owner adds `ANTHROPIC_API_KEY` and sets `AI_PICKS_ENABLED` to `true`. `AI_DAILY_LIMIT` (200 if left out) is the most new questions a day. Never put the key in this repo.
+4. Deploy this server, then set `AI_PICKS_OPEN = true` in `01-Site-Code/src/data/services.js`, try it on the preview, and publish.
+
+Each new question costs an estimated 2 to 3 cents; the same choices again within a day are free (until the server restarts). To turn it off fast, set `AI_PICKS_ENABLED` to `false`.
+
 ### Catalog
 
 - `GET /health` — liveness check
