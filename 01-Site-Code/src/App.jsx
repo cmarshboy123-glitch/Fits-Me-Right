@@ -9,6 +9,7 @@ const JustJewels = lazy(() => import('./pages/JustJewels'))
 const NewCreatives = lazy(() => import('./pages/NewCreatives'))
 const Shop = lazy(() => import('./pages/Shop'))
 const FastDelivery = lazy(() => import('./pages/FastDelivery'))
+const BodyTypeShop = lazy(() => import('./pages/BodyTypeShop'))
 const FitGuide = lazy(() => import('./pages/FitGuide'))
 const ThriftyShopper = lazy(() => import('./pages/ThriftyShopper'))
 const ThriftCorner = lazy(() => import('./pages/ThriftCorner'))
@@ -30,6 +31,12 @@ const StylistProfile = lazy(() => import('./pages/StylistProfile'))
 const StylistDashboard = lazy(() => import('./pages/StylistDashboard'))
 const StylistClient = lazy(() => import('./pages/StylistClient'))
 const OwnerStylists = lazy(() => import('./pages/OwnerStylists'))
+const OwnerOrders = lazy(() => import('./pages/OwnerOrders'))
+const OwnerEmails = lazy(() => import('./pages/OwnerEmails'))
+const OrderRequest = lazy(() => import('./pages/OrderRequest'))
+const Orders = lazy(() => import('./pages/Orders'))
+const OrderDetail = lazy(() => import('./pages/OrderDetail'))
+const EmailLink = lazy(() => import('./pages/EmailLink'))
 const About = lazy(() => import('./pages/About'))
 const Help = lazy(() => import('./pages/Help'))
 const Contact = lazy(() => import('./pages/Contact'))
@@ -54,6 +61,7 @@ export default function App() {
         <Route path="new-creatives" element={<Navigate to="/creative-corner" replace />} />
         <Route path="shop" element={<Shop />} />
         <Route path="fast" element={<FastDelivery />} />
+        <Route path="body-type" element={<BodyTypeShop />} />
         <Route path="fit-guide" element={<FitGuide />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="bag" element={<Bag />} />
@@ -74,6 +82,13 @@ export default function App() {
         <Route path="stylist" element={<StylistDashboard />} />
         <Route path="stylist/clients/:id" element={<StylistClient />} />
         <Route path="owner/stylists" element={<OwnerStylists />} />
+        <Route path="owner/orders" element={<OwnerOrders />} />
+        <Route path="owner/emails" element={<OwnerEmails />} />
+        <Route path="orders/new" element={<OrderRequest />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="orders/:id" element={<OrderDetail />} />
+        <Route path="email/confirm" element={<EmailLink mode="confirm" />} />
+        <Route path="email/unsubscribe" element={<EmailLink mode="unsubscribe" />} />
         <Route path="about" element={<About />} />
         <Route path="help" element={<Help />} />
         <Route path="contact" element={<Contact />} />
