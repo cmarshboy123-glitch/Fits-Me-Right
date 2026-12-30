@@ -1,13 +1,14 @@
 import { ORDERS_OPEN } from '../data/services'
 import { Building2, ChevronDown, ChevronRight, CircleHelp, FileText, Heart, Mail, Menu, Receipt, Search, Shield, ShoppingBag, Smartphone, UserRound, X } from 'lucide-react'
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
 import { useBag } from '../context/BagContext'
 import { useAuth } from '../context/AuthContext'
 import { getRealProducts } from '../services/catalogService'
 import { searchCatalog } from '../utils/searchIntent'
-import { retailerSearchUrl, webSearchDestinations } from '../utils/retailers'
+import { webSearchDestinations } from '../utils/retailers'
+import { viewHandlers } from '../utils/recentlyViewed'
 import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { menus } from '../data/navigation'
@@ -126,7 +127,7 @@ export default function Header() {
 
       {mobileSearch && (
         <div className="border-b border-neutral-200 bg-white px-4 py-3 lg:hidden">
-          <HeaderSearch autoFocus />
+          <HeaderSearch autoFocus onSearched={() => setMobileSearch(false)} />
         </div>
       )}
 
@@ -192,11 +193,16 @@ function MobileList({ title, rows }) {
 
 // The search box: one engine for the whole site (searchCatalog). Suggestions appear as you type; Enter opens
 // the shop with that search. The catalogue is large, so it is only fetched once someone uses the box.
-function HeaderSearch({ className = '', autoFocus = false }) {
+function HeaderSearch({ className = '', autoFocus = false, onSearched }) {
   const [query, setQuery] = useState('')
   const [products, setProducts] = useState([])
   const [catalogReady, setCatalogReady] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
+  // The row picked with the arrow keys; -1 is the box itself, and the last row is "See all results".
+  const [active, setActive] = useState(-1)
+  const listId = useId()
+  const inputRef = useRef(null)
+  const panelRef = useRef(null)
   const blurTimeout = useRef(null)
   const catalogRequested = useRef(false)
   const navigate = useNavigate()
@@ -205,6 +211,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
   // On a shop search the box shows what was searched, so it can be changed in place; elsewhere it starts empty.
   useEffect(() => {
     setQuery(location.pathname === '/shop' ? new URLSearchParams(location.search).get('q') || '' : '')
+    setActive(-1)
   }, [location.pathname, location.search])
 
   const requestCatalog = () => {
@@ -216,66 +223,89 @@ function HeaderSearch({ className = '', autoFocus = false }) {
 
   const trimmedQuery = query.trim()
   const deferredQuery = useDeferredValue(trimmedQuery)
-  const suggestions = useMemo(() => {
-    if (!deferredQuery || !products.length) return []
-    const { results, relaxed } = searchCatalog(products, deferredQuery)
-    return relaxed ? [] : results.slice(0, 6)
+  // When nothing matches every word, the shop shows the closest pieces, so the box offers the same ones and says so.
+  const { suggestions, closest } = useMemo(() => {
+    if (!deferredQuery || !products.length) return { suggestions: [], closest: false }
+    const { results, relaxed, partial } = searchCatalog(products, deferredQuery)
+    return { suggestions: results.slice(0, 6), closest: Boolean(relaxed || partial) }
   }, [deferredQuery, products])
   const webResults = useMemo(() => (suggestions.length === 0 ? webSearchDestinations(trimmedQuery) : []), [trimmedQuery, suggestions.length])
+  const open = showSuggestions && trimmedQuery.length > 1
+  const rowId = (index) => `${listId}-${index}`
 
   const runSearch = (value) => {
     if (!value.trim()) return
     setShowSuggestions(false)
+    setActive(-1)
+    // Leaving the box also puts a phone's keyboard away, so the results can be seen.
+    inputRef.current?.blur()
     navigate(`/shop?q=${encodeURIComponent(value.trim())}`)
+    onSearched?.()
   }
 
-  const openSuggestion = (product) => {
-    setShowSuggestions(false)
-    const url = product.productUrl || retailerSearchUrl(product)
-    if (url && url !== '#') window.open(url, '_blank', 'noreferrer')
-    else runSearch(product.name)
+  const onKeyDown = (event) => {
+    // Some keyboards use Enter and the arrows to choose the letters being typed; leave those alone.
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'Escape') {
+      if (open) { setShowSuggestions(false); setActive(-1) } else event.currentTarget.blur()
+    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && trimmedQuery.length > 1) {
+      event.preventDefault()
+      if (!open) { setShowSuggestions(true); return }
+      const rows = suggestions.length + 1
+      setActive((current) => (event.key === 'ArrowDown' ? (current + 1 >= rows ? -1 : current + 1) : (current < 0 ? rows - 1 : current - 1)))
+    } else if (event.key === 'Enter' && open && active >= 0) {
+      event.preventDefault()
+      panelRef.current?.querySelector('[aria-selected="true"]')?.click()
+    }
   }
 
   return (
     <div className={`relative ${className}`}>
       <form role="search" onSubmit={(event) => { event.preventDefault(); runSearch(query) }} className="flex items-center border-b border-neutral-400 transition focus-within:border-black">
         <input
+          ref={inputRef}
           value={query}
-          onChange={(event) => { setQuery(event.target.value); setShowSuggestions(true) }}
-          onFocus={() => { requestCatalog(); setShowSuggestions(true) }}
-          onBlur={() => { blurTimeout.current = setTimeout(() => setShowSuggestions(false), 150) }}
-          onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.blur() }}
+          onChange={(event) => { requestCatalog(); setQuery(event.target.value); setShowSuggestions(true); setActive(-1) }}
+          onFocus={() => { clearTimeout(blurTimeout.current); requestCatalog(); setShowSuggestions(true) }}
+          onClick={() => setShowSuggestions(true)}
+          onBlur={() => { blurTimeout.current = setTimeout(() => { setShowSuggestions(false); setActive(-1) }, 150) }}
+          onKeyDown={onKeyDown}
           autoFocus={autoFocus}
-          className="w-full bg-transparent py-2 text-[12px] uppercase tracking-[.12em] outline-none placeholder:text-neutral-500"
+          className="w-full min-w-0 bg-transparent py-2 text-base outline-none placeholder:text-neutral-500 lg:text-[12px] lg:uppercase lg:tracking-[.12em]"
           placeholder="Search"
           aria-label="Search every store"
           autoComplete="off"
           enterKeyHint="search"
           role="combobox"
-          aria-expanded={showSuggestions && trimmedQuery.length > 1}
-          aria-controls="header-search-suggestions"
+          aria-expanded={open}
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-activedescendant={open && active >= 0 ? rowId(active) : undefined}
         />
-        <button aria-label="Submit search" className="grid h-9 w-8 place-items-center"><Search size={16} strokeWidth={1.5} /></button>
+        {query && <button type="button" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { setQuery(''); setActive(-1); inputRef.current?.focus() }} className="grid h-9 w-8 shrink-0 place-items-center text-neutral-500 hover:text-black"><X size={15} strokeWidth={1.5} /></button>}
+        <button aria-label="Submit search" className="grid h-9 w-8 shrink-0 place-items-center"><Search size={16} strokeWidth={1.5} /></button>
       </form>
-      {showSuggestions && trimmedQuery.length > 1 && (
-        <div id="header-search-suggestions" className="absolute right-0 top-[calc(100%+8px)] z-50 w-full min-w-[320px] border border-neutral-200 bg-white">
+      {open && (
+        <div ref={panelRef} id={listId} role="listbox" aria-label="Suggestions" className="absolute right-0 top-[calc(100%+8px)] z-50 w-full min-w-[320px] border border-neutral-200 bg-white">
           {!catalogReady || (deferredQuery !== trimmedQuery && suggestions.length === 0) ? (
             <p className="px-4 py-3 text-xs text-neutral-500" role="status">Searching every store…</p>
           ) : suggestions.length > 0 ? (
-            <ul>
-              {suggestions.map((product) => (
-                <li key={product.id}>
-                  <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => openSuggestion(product)} className="flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-2.5 text-left transition hover:bg-neutral-50">
+            <>
+              {closest && <p className="border-b border-neutral-100 px-4 py-2.5 text-xs text-neutral-500" role="status">No exact match. The closest we have:</p>}
+              {suggestions.map((product, index) => {
+                const view = viewHandlers(product)
+                return (
+                  <a key={product.id} id={rowId(index)} role="option" aria-selected={active === index} tabIndex={-1} href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} onMouseDown={(event) => event.preventDefault()} {...view} onClick={(event) => { view.onClick(event); setShowSuggestions(false); setActive(-1) }} className={`flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-2.5 text-left transition hover:bg-neutral-50 ${active === index ? 'bg-neutral-100' : ''}`}>
                     <img {...photoProps(product.imageUrl, '48px')} alt="" referrerPolicy="no-referrer" className="h-12 w-9 shrink-0 bg-[#F3F2EF] object-contain mix-blend-multiply" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px]">{product.name}</span>
                       <span className="block truncate text-[10px] uppercase tracking-[.12em] text-neutral-500">{product.vendor}</span>
                     </span>
                     <span className="shrink-0 text-[12px]">{formatPrice(product, { whole: true })}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+                  </a>
+                )
+              })}
+            </>
           ) : (
             <div className="px-4 py-3">
               <p className="text-xs text-neutral-500">Not in our marketplace yet. Search the web directly:</p>
@@ -284,7 +314,7 @@ function HeaderSearch({ className = '', autoFocus = false }) {
               </div>
             </div>
           )}
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(query)} className="w-full bg-neutral-50 px-4 py-3 text-[11px] uppercase tracking-[.14em] text-neutral-800 hover:bg-neutral-100">
+          <button type="button" id={rowId(suggestions.length)} role="option" aria-selected={active === suggestions.length} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(query)} className={`w-full ${active === suggestions.length ? 'bg-neutral-200' : 'bg-neutral-50'} px-4 py-3 text-[11px] uppercase tracking-[.14em] text-neutral-800 hover:bg-neutral-100`}>
             See all results for &ldquo;{trimmedQuery}&rdquo;
           </button>
         </div>
