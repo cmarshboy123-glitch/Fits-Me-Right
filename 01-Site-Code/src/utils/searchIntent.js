@@ -770,6 +770,18 @@ function searchCore(products, rawQuery) {
   const byScore = (a, b) => (intent.order ? forChildren(a.product) - forChildren(b.product) || cost(a.product) - cost(b.product) : b.score - a.score)
   const everyWord = scored.filter((item) => item.matchedAll)
   const strict = tokens.length > 1 && everyWord.length > 0 ? everyWord : scored
+  // When no shop category was recognised, the words are what the shopper wants ("purple tuxedo size 9" means tuxedos),
+  // so the size gives way first, then the color, and only then the word itself (or when fewer than three pieces say it). Price limits always stay.
+  const keepingWords = () => {
+    if (intent.category || tokens.length === 0) return null
+    const tries = [['size'], ['color'], ['size', 'color']].filter((keys) => keys.every((key) => intent[key]))
+    for (const keys of tries) {
+      const looser = { ...intent, ...Object.fromEntries(keys.map((key) => [key, ''])), ...(keys.includes('color') ? { colorWord: '' } : {}) }
+      const found = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords }) })).filter((item) => item.matchedAll).sort(byScore)
+      if (found.length > 2) return { intent: looser, results: found.map((item) => item.product), dropped: keys.map((key) => (key === 'size' ? `size ${intent.size.toUpperCase()}` : intent.colorWord || intent.color)) }
+    }
+    return null
+  }
   // A specific search with only a few exact matches ("plus size jeans" finds 2) keeps those first and then adds the
   // closest others, so a precise search is still precise but never leaves the shopper with a near-empty page.
   const hasFilters = Boolean(intent.color || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
@@ -778,7 +790,8 @@ function searchCore(products, rawQuery) {
     const partialMatches = scored.filter((item) => !seen.has(item.product)).sort(byScore)
     partialMatches.forEach((item) => seen.add(item.product))
     // Pieces that pass every filter (size, price, category...) but don't mention the word come last.
-    const filterOnly = hasFilters ? products.filter((product) => !seen.has(product) && passesFilters(product, intent)) : []
+    const sameWords = keepingWords()?.results.filter((product) => !seen.has(product))
+    const filterOnly = sameWords?.length > 2 ? sameWords : hasFilters ? products.filter((product) => !seen.has(product) && passesFilters(product, intent)) : []
     if (partialMatches.length + filterOnly.length > 0) {
       return { intent, correctedQuery, results: [...strict.sort(byScore), ...partialMatches].map((item) => item.product).concat(filterOnly), relaxed: null, partial: false, exactCount: strict.length }
     }
@@ -791,6 +804,8 @@ function searchCore(products, rawQuery) {
   // left to search on. Otherwise "dropping the word" would just list everything.
   const hasOtherFilters = Boolean(intent.color || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
   if (tokens.length > 0 && hasOtherFilters) {
+    const closest = keepingWords()
+    if (closest) return { intent: closest.intent, correctedQuery, results: closest.results, relaxed: { dropped: closest.dropped }, partial: false }
     const withoutWords = products.filter((product) => passesFilters(product, intent))
     if (withoutWords.length > 0) return { intent, correctedQuery, results: withoutWords, relaxed: { dropped: [intent.text] }, partial: false }
 
@@ -804,6 +819,17 @@ function searchCore(products, rawQuery) {
     const { size, ...others } = intent
     const anySize = products.map((product) => ({ product, ...scoreProduct(product, others, tokens, { knownWords }) })).filter((item) => item.matchedAll)
     if (anySize.length > 0) return { intent: { ...others, size: '' }, correctedQuery, results: anySize.sort(byScore).map((item) => item.product), relaxed: { dropped: [`size ${size.toUpperCase()}`] }, partial: false }
+  }
+  // The garment exists but not in that color ("pink boots"): show it in its other colors and say so.
+  if (intent.color && intent.category) {
+    for (const keys of [['color'], ['size', 'color']]) {
+      const looser = { ...intent, colorWord: '', ...Object.fromEntries(keys.map((key) => [key, ''])) }
+      const otherColors = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords }) })).filter((item) => item.matchedAll)
+      if (otherColors.length > 0) {
+        const dropped = keys.filter((key) => intent[key]).map((key) => (key === 'size' ? `size ${intent.size.toUpperCase()}` : intent.colorWord || intent.color))
+        return { intent: looser, correctedQuery, results: otherColors.sort(byScore).map((item) => item.product), relaxed: { dropped }, partial: false }
+      }
+    }
   }
 
   return { intent, correctedQuery, results: [], relaxed: null, partial: false }
