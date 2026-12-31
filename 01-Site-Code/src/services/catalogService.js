@@ -1,5 +1,6 @@
 import { slugify } from '../utils/slugify'
 import { registerCatalogWords } from '../utils/searchIntent'
+import { correctCategory } from '../utils/garment'
 
 export const API_URL = 'https://fits-me-right-api-6d1474833fcd.herokuapp.com/api/products'
 
@@ -156,6 +157,11 @@ async function fetchCatalog() {
   const curatedNew = curated.filter((product) => !knownIds.has(product.id) && !knownPages.has(product.productUrl))
   curatedNew.forEach((product) => { knownIds.add(product.id); knownPages.add(product.productUrl) })
   const merged = [...base, ...curatedNew, ...extra.filter((product) => !knownIds.has(product.id) && !knownPages.has(product.productUrl))]
+    // Stores file some pieces under the wrong category; the name decides (see utils/garment.js). Hand-checked ones are right.
+    .map((product) => {
+      const category = product.tuxedo || !product.productUrl ? product.category : correctCategory(product)
+      return category === product.category ? product : { ...product, category }
+    })
   // Items with a real store photo come first (mixed across stores); the rest use an illustration placeholder.
   const hasPhoto = (product) => /^https?:\/\//.test(product.imageUrl || '')
   return [...mixStores(merged.filter(hasPhoto)), ...merged.filter((product) => !hasPhoto(product))]
