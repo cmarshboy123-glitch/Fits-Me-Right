@@ -9,7 +9,7 @@ export const shoppingColors = [
   { value: 'white', label: 'White', swatch: '#fffdfa', aliases: ['white', 'ivory', 'off white', 'off-white', 'eggshell', 'bone'] },
   { value: 'grey', label: 'Grey', swatch: '#8b8b86', aliases: ['grey', 'gray', 'silver grey', 'heather', 'charcoal', 'anthracite', 'graphite', 'pewter', 'basalt'] },
   { value: 'brown', label: 'Brown', swatch: '#6f442d', aliases: ['brown', 'chocolate', 'cocoa', 'camel', 'espresso', 'mocha', 'tan', 'taupe', 'tobacco', 'cognac', 'sienna', 'chestnut', 'teak', 'coffee', 'habana', 'tortoise', 'mink', 'carafe', 'palisander', 'walnut', 'mahogany', 'pecan', 'caramel', 'mole', 'hazelnut', 'toffee', 'toast', 'biscuit', 'latte', 'cinnamon'] },
-  { value: 'beige', label: 'Beige & Cream', swatch: '#d8c6a4', aliases: ['beige', 'cream', 'sand', 'ecru', 'oatmeal', 'natural', 'khaki', 'champagne', 'nude', 'desert', 'warm stone', 'pale stone', 'vanilla', 'buttercream', 'neutral'] },
+  { value: 'beige', label: 'Beige & Cream', swatch: '#d8c6a4', aliases: ['beige', 'cream', 'sand', 'ecru', 'oatmeal', 'natural', 'khaki', 'champagne', 'nude', 'desert', 'warm stone', 'pale stone', 'vanilla', 'buttercream', 'neutral', 'creme'] },
   { value: 'red', label: 'Red', swatch: '#a82c2c', aliases: ['red', 'burgundy', 'wine', 'maroon', 'crimson', 'scarlet', 'zinfandel', 'cherry', 'merlot'] },
   { value: 'orange', label: 'Orange', swatch: '#d46a22', aliases: ['orange', 'rust', 'terracotta', 'coral', 'peach'] },
   { value: 'yellow', label: 'Yellow', swatch: '#d8ad23', aliases: ['yellow', 'mustard', 'goldenrod', 'lemon', 'honey', 'butterscotch'] },
@@ -116,6 +116,32 @@ export function productColorFamily(color = '') {
   return family
 }
 
+// The colors a search names, in the order typed. "Coral pink" and "olive green" are one color each.
+const PLAIN_COLORS = new Set([...shoppingColors.map((color) => color.value), 'gray', 'navy', 'cream', 'tan', 'gold', 'silver'])
+function colorsIn(text) {
+  const found = []
+  for (const entry of colorAliases) {
+    if (PATTERN_WORDS.has(entry.alias)) continue
+    for (const match of text.matchAll(new RegExp(`\\b${escapeRegExp(entry.alias)}\\b`, 'g'))) {
+      const start = match.index
+      const end = start + entry.alias.length
+      if (!found.some((other) => start < other.end && end > other.start)) found.push({ ...entry, start, end })
+    }
+  }
+  found.sort((a, b) => a.start - b.start)
+  const joined = []
+  for (const entry of found) {
+    const last = joined[joined.length - 1]
+    if (last && entry.start === last.end + 1 && text[last.end] === ' ' && PLAIN_COLORS.has(entry.alias) && !PLAIN_COLORS.has(last.alias)) {
+      if (last.value !== entry.value) joined[joined.length - 1] = { ...entry, before: last.alias }
+      else last.end = entry.end
+    } else joined.push({ ...entry })
+  }
+  const strong = joined.filter((entry) => !WEAK_COLORS.has(entry.alias))
+  const list = strong.length > 0 ? strong : joined
+  return [list[0], list.find((entry) => entry.value !== list[0].value)]
+}
+
 export const shoppingCategories = ['Pants', 'Jeans', 'Tops', 'Dresses', 'Skirts', 'Shorts', 'Outerwear', 'Knitwear', 'Suits', 'Sets', 'Activewear', 'Swimwear', 'Intimates', 'Shoes', 'Jewelry', 'Accessories']
 
 // Shoe-type words in a query ("boots", "heels") narrow within the Shoes
@@ -128,7 +154,7 @@ const shoeTypes = [
   { query: /\bboots?\b/, name: /boot|chelsea|chukka|combat/ },
   { query: /\bloafers?\b/, name: /loafer|moccasin|monolith|penny/ },
   { query: /\bsandals?\b/, name: /sandal|slide|gizeh|arizona|slingback|thong/ },
-  { query: /\b(heels?|pumps?)\b/, name: /heel|pump|stiletto|slingback|kitten/ },
+  { query: /\b(heels?|pumps?)\b/, name: /heel|\bpumps?\b|stiletto|slingback|kitten/ },
   { query: /\bslippers?\b/, name: /slipper|scuff|tasman|tazz|slide/ },
   { query: /\bslides?\b/, name: /slide|slipper|scuff/ },
   { query: /\bclogs?\b/, name: /clog|boston/ },
@@ -147,7 +173,8 @@ function shoeTypeMatches(product, raw) {
   return !wanted || wanted.name.test(`${product.name} ${product.fitNote || ''}`.toLowerCase())
 }
 
-const kidsWords = /\b(kids?|children|childrens|child|boys?|girls?|toddlers?)'?s?\b/
+// "baby" alone is a color ("baby blue") or a cut ("baby tee"), so it only means a baby next to these words.
+const kidsWords = /\b(kids?|children|childrens|child|boys?|girls?|toddlers?|infants?|newborns?|babies|baby (?=(?:clothes|clothing|boys?|girls?|shoes|booties|outfits?|onesies?|gifts?)\b))'?s?\b/
 
 // Conversational filler ("show me some nice purple clothing") carries no
 // filtering signal and, worse, never appears verbatim in any product's
@@ -158,13 +185,18 @@ const kidsWords = /\b(kids?|children|childrens|child|boys?|girls?|toddlers?)'?s?
 const stopwordList = ['clothing', 'clothes', 'wear', 'wearing', 'apparel', 'items?', 'stuff', 'things', 'gear', 'outfits?', 'garments?', 'pieces?', 'products?', 'wardrobe', 'fashion', 'looks?', 'style', 'styles', 'some', 'any', 'a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'to', 'with', 'nice', 'good', 'cool', 'cute', 'pretty', 'want', 'wanting', 'looking', 'need', 'needs', 'find', 'show', 'me', 'please', 'for', 'something', 'anything', 'cheap', 'affordable', 'inexpensive', 'expensive', 'pricey', 'trendy', 'stylish', 'quality', 'best', 'super', 'really', 'very', 'price', 'prices', 'priced']
 const stopwords = new RegExp(`\\b(${stopwordList.join('|')})\\b`, 'gi')
 
-const NARROW_WORDS = /^(?:henley|capri|culotte|choker|lariat|pendant|hoop|stud|ear cuff|huggie|bangle|anklet|halter|tunic|bustier|cami|camisole|bomber|trucker|shacket|balaclava|visor|beret|fedora|windbreaker|anorak|espadrille|bandana|shawl|duffel|duffle|satchel|hobo|cummerbund|bow ?tie|(?:silk|knit|wool|skinny|striped|satin) tie|pocket square|robe|nightgown|sarong|cover ?up|chelsea boot|chukka|slingback|stiletto|mary jane|ballet flat|skort|gilet|waistcoat|thong|garter|sweater vest|sundress)(?:e?s)?$/
+const NARROW_WORDS = /^(?:henley|capri|culotte|choker|lariat|pendant|hoop|stud|ear cuff|huggie|bangle|anklet|halter|tunic|bustier|cami|camisole|bomber|trucker|shacket|balaclava|visor|beret|fedora|windbreaker|anorak|espadrille|bandana|shawl|duffel|duffle|satchel|hobo|cummerbund|bow ?tie|(?:silk|knit|wool|skinny|striped|satin) tie|pocket square|robe|nightgown|sarong|cover ?up|chelsea boot|chukka|slingback|stiletto|mary jane|ballet flat|skort|gilet|waistcoat|thong|garter|sweater vest|puffer vest|one piece|bikini (?:top|bottom)|pajama (?:pant|short|shirt|top|set)|sundress)(?:e?s)?$/
 
 // Words people split or join differently from the stores, and other names for a brand.
 const SPELLINGS = [
   [/\bback ?packs?\b/g, 'backpack'], [/\bbow[ -]ties?\b/g, 'bowtie'], [/\bsun dress(es)?\b/g, 'sundress$1'], [/\bover[ -]sized?\b/g, 'oversized'],
   [/\bjump suits?\b/g, 'jumpsuit'], [/\bsweat (shirt|pant)(s?)\b/g, 'sweat$1$2'], [/\bear rings?\b/g, 'earrings'], [/\bsun glasses\b/g, 'sunglasses'],
   [/\bturtle neck\b/g, 'turtleneck'], [/\b(pant|track|swim|body|cat) suit(s?)\b/g, '$1suit$2'], [/\bneck lace\b/g, 'necklace'], [/\bover coat(s?)\b/g, 'overcoat$1'], [/\bpea coat(s?)\b/g, 'peacoat$1'], [/\bunder shirt(s?)\b/g, 'undershirt$1'],
+  // One letter alone is not searched, so "v neck" would find every neckline.
+  [/\b([uv])[ -]necks?\b/g, '$1neck'], [/\bcuff[ -]links?\b/g, 'cufflinks'], [/\bhouse (?:shoes?|slippers?)\b/g, 'slippers'], [/\bdesert boots?\b/g, 'chukka boots'],
+  [/\bplus[ -]sized?\b/g, 'plussize'], [/\bbig (?:and|&|n) tall\b/g, 'bigtall'],
+  // Read word by word, "mother of the bride" is the store Mother Denim and "new years eve" is New York.
+  [/\bmother of (?:the )?(?:bride|groom)\b/g, 'wedding guest'], [/\bnew year'?s?(?: eve)?(?= |$)/g, 'party'], [/\bvalentine'?s?(?: day)?\b/g, 'date night'], [/\bbaby shower\b/g, 'shower'],
   [/\bsleep ?wear\b/g, 'pajamas'], [/\bhigh[ -]heel(?:ed)? (?=boot|bootie|sandal|shoe|pump|loafer|mule)/g, 'heeled '], [/\bhigh[ -]heels?\b/g, 'heels'],
   [/\b(?:doc|doctor) marten'?s?\b/g, 'dr martens'], [/\bme and em\b/g, 'me+em'], [/\b(?:the )?frye (?:company|co)\b/g, 'frye'], [/\bh and m\b/g, 'h&m'], [/\bdolce and gabbana\b/g, 'dolce & gabbana'],
 ]
@@ -173,7 +205,16 @@ const PRICE_NOTES = [
   [/(\d),(?=\d{3}\b)/g, '$1'], [/\$\s*(\d+(?:\.\d+)?)k\b/g, (_, n) => `$${Number(n) * 1000}`],
   [/(\$\s*\d+(?:\.\d+)?)\s*[-–—]\s*\$?\s*(?=\d)/g, '$1 to $'], [/\b(\d+)\s*[-–—]\s*(\d+)\s*dollars\b/g, '$$$1 to $$$2'],
 ]
-const tidyQuery = (query) => [...PRICE_NOTES, ...SPELLINGS].reduce((text, [from, to]) => text.replace(from, to), stripDiacritics(String(query).toLowerCase()).replace(/[‘’]/g, "'"))
+// How people ask in a sentence. Only whole phrases, so names like "What Are The Chances Shorts" are left alone.
+const SENTENCES = [
+  [/\b(?:what|where|which|how)(?: (?:kind|type|sort) of)? (?:can|should|could|do|would) (?:i|you|we)\b/g, ' '], [/\b(?:can|could|do|would|will) you (?:please )?(?:have|sell|carry|show|find|help|recommend|suggest)\b/g, ' '],
+  [/\b(?:i am|i'm|im|i) (?=(?:need|want|looking|look|searching|would|trying|going|love|like)\b)/g, ' '], [/\b(?:i would|i'd|would) like\b|\bsearching for\b|\bgoing to\b|\btrying to\b/g, ' '],
+  [/^\s*(?:buy|shop|get|wear)\b/, ' '],
+  [/\b(?:for|to) (?:my |our |a |the )?(?:wife|girlfriend|fiancee|mom|mum|mother|mama|sister|aunt|grandma|grandmother|niece)\b/g, 'for women'],
+  [/\b(?:for|to) (?:my |our |a |the )?(?:husband|boyfriend|fiance|dad|father|papa|brother|uncle|grandpa|grandfather|nephew)\b/g, 'for men'],
+  [/\b(?:for|to) (?:my |our |a |the )?(?:son|daughter|child|children|kids?|grandson|granddaughter)\b/g, 'for kids'], [/\bfor my\b/g, 'for'],
+]
+const tidyQuery = (query) => [...SENTENCES, ...PRICE_NOTES, ...SPELLINGS].reduce((text, [from, to]) => text.replace(from, to), stripDiacritics(String(query).toLowerCase()).replace(/[‘’]/g, "'")).replace(/^\s+/, '')
 
 const AMOUNT = '\\$?\\s*(\\d+(?:\\.\\d{1,2})?)(?![\\d.]*\\d|\\s*(?:%|x\\s*\\d|inch|cm\\b|mm\\b|feet|ft\\b))'
 const priceWords = (pattern) => new RegExp(pattern.replace(/AMOUNT/g, AMOUNT))
@@ -227,9 +268,10 @@ function readSize(source, wanted) {
 const SHADES = 'baby|sky|royal|powder|hot|pale|light|dark|bright|deep|pastel|neon|midnight|dusty|ice|steel|electric|cherry|forest|hunter|burnt|army|kelly'
 
 export function parseShoppingIntent(input = '') {
-  const source = normalize(tidyQuery(input.trim())).replace(/\bmngo\b/g, 'mango')
+  let source = normalize(tidyQuery(input.trim())).replace(/\bmngo\b/g, 'mango')
     // How people ask for lengths and for the classic, in the words stores use.
     .replace(/\blong (dress(?:es)?|skirts?)\b/g, 'maxi $1').replace(/\bshort (dress(?:es)?|skirts?)\b/g, 'mini $1').replace(/\blittle (?=black dress)/g, '')
+  source = source.replace(/\/(?=[a-z])/g, ' ')
   let remainder = source
   const { words: priceText, ...prices } = readPrices(source)
 
@@ -250,7 +292,8 @@ export function parseShoppingIntent(input = '') {
   const sourceForColor = sourceWithoutDressCode.replace(/\bpurple label\b/g, ' ').replace(/\brose[ -]gold\b/g, ' gold ')
   // Pattern words (floral, printed) describe the design, not a color: they stay as words to match in the name,
   // so "floral dress" lists dresses that say floral, whatever their color.
-  const colorMatch = colorAliases.find(({ alias }) => !PATTERN_WORDS.has(alias) && new RegExp(`\\b${escapeRegExp(alias)}\\b`).test(sourceForColor))
+  // "Blue and white" is a blue piece with white, or the other way round: the first color leads, the second must be there too.
+  const [colorMatch, secondColor] = colorsIn(sourceForColor)
   const color = colorMatch?.value || ''
   // Category still checks the full source (not sourceWithoutDressCode) — a
   // dress code phrase like "cocktail dress" should narrow to actual dresses,
@@ -287,6 +330,7 @@ export function parseShoppingIntent(input = '') {
     if (colorWord === color) colorWord = shoppingColors.find((entry) => entry.value === color).aliases.find((alias) => alias !== color && remainder.includes(`${alias} ${color}`)) || colorWord
     const plain = color !== 'metallic' && colorWord !== color ? new RegExp(`\\b${escapeRegExp(colorWord)} ${color}\\b`) : null
     if (shade) [colorWord] = shade
+    if (colorMatch.before) remainder = remainder.replace(new RegExp(`\\b${escapeRegExp(colorMatch.before)}\\b`), ' ')
     remainder = remainder.replace(shade ? shade[0] : plain && plain.test(remainder) ? plain : new RegExp(`\\b${escapeRegExp(colorWord)}\\b`, 'g'), ' ')
   }
   // Activewear is a broad bucket ("black joggers" shouldn't list every black
@@ -317,6 +361,8 @@ export function parseShoppingIntent(input = '') {
     raw: input,
     text,
     color,
+    secondColor: secondColor?.value || '',
+    secondColorWord: secondColor?.alias || '',
     // gold, silver, bronze or copper: all one "metallic" family, but a shopper asking for silver does not want gold.
     // Only a named metal narrows (gold vs silver); the general word "metallic" accepts any of them.
     colorShade: color === 'metallic' && ['gold', 'silver', 'bronze', 'copper'].includes(colorMatch.alias) ? colorMatch.alias : '',
@@ -359,6 +405,16 @@ const KNOWN_BRANDS = ['free people', 'todd snyder', 'banana republic', 'urban ou
 // One-word names that look like, or are one letter from, an everyday word ("hermes" and "here").
 const EXACT_NAMES = new Set(['crocs', 'hermes', 'gucci', 'prada', 'chanel', 'dior', 'fendi', 'celine', 'loewe', 'burberry', 'versace', 'valentino', 'givenchy', 'balenciaga', 'moncler', 'zara', 'mango', 'reformation', 'lululemon', 'revolve', 'coach', 'frye', 'sorel'])
 
+// Words that mean the same in a name, however the store writes them. Each piece whose name has one also answers to the others.
+const SAME_WORDS = [
+  [/\bhigh (?:rise|waist(?:ed)?)\b/, ['rise', 'waist', 'waisted', 'waisted']], [/\blow (?:rise|waist(?:ed)?)\b/, ['rise', 'waist', 'waisted']], [/\bmid (?:rise|waist(?:ed)?)\b/, ['rise', 'waist', 'waisted']],
+  [/\bcrewnecks?\b/, ['crew', 'neck']], [/\bcutouts?\b/, ['cut', 'out']], [/\bbutton (?:up|down|front)\b/, ['up', 'down']], [/\b(?:full zip|zip front)\b/, ['zip', 'up']],
+  [/\bstripe[ds]?\b/, ['stripe', 'striped']], [/\bpleat(?:s|ed)?\b/, ['pleat', 'pleated']], [/\bruffle[ds]?\b/, ['ruffle', 'ruffled']], [/\brib(?:bed)?\b/, ['rib', 'ribbed']],
+  [/\bcrop(?:ped)?\b/, ['crop', 'cropped']], [/\bbead(?:s|ed)?\b/, ['bead', 'beaded']], [/\bembroider(?:y|ed)\b/, ['embroidery', 'embroidered']], [/\bfringed?\b/, ['fringe', 'fringed']],
+  [/\b(?:distressed|ripped|destroyed|shredded)\b/, ['ripped', 'distressed']],
+]
+const alsoCalled = (name) => SAME_WORDS.flatMap(([pattern, words]) => (pattern.test(name) ? words : []))
+
 const synonymGroups = [
   ['barrel', 'horseshoe', 'balloon', 'curved leg'],
   ['baggy', 'slouchy', 'loose fit', 'oversized'],
@@ -383,6 +439,10 @@ const synonymGroups = [
   ['knit', 'knitted'],
   ['jean', 'denim'],
   ['button down', 'button up'],
+  ['checked', 'checkered', 'gingham', 'plaid', 'tartan'],
+  ['camouflage', 'camo'],
+  ['pajama', 'pyjama', 'sleep'],
+  ['sparkly', 'sparkle', 'glitter', 'sequin'],
 ]
 
 // Occasions and seasons are not product words, so nothing is *named* "interview". These point one way, from the
@@ -392,11 +452,19 @@ const occasionGroups = [
   [['party', 'club', 'nye'], ['sequin', 'satin', 'cocktail', 'velvet', 'mini dress', 'bodycon', 'metallic', 'sparkle']],
   [['date', 'night', 'dinner'], ['satin', 'silk', 'midi dress', 'mini dress', 'wrap', 'velvet', 'cocktail']],
   [['wedding', 'guest', 'bridesmaid', 'gala', 'prom', 'formal', 'evening'], ['gown', 'maxi dress', 'midi dress', 'satin', 'silk', 'floral', 'cocktail', 'tuxedo']],
-  [['brunch', 'garden'], ['floral', 'midi dress', 'linen', 'sundress', 'wrap', 'cotton']],
+  [['brunch', 'garden', 'shower'], ['floral', 'midi dress', 'linen', 'sundress', 'wrap', 'cotton']],
   [['beach', 'vacation', 'resort', 'cruise', 'honeymoon', 'summer', 'holiday'], ['linen', 'sundress', 'swim', 'sandal', 'floral', 'maxi', 'cotton', 'straw']],
-  [['winter', 'cold'], ['coat', 'wool', 'knit', 'sweater', 'puffer', 'cashmere', 'fleece']],
+  [['winter', 'cold', 'warm'], ['coat', 'wool', 'knit', 'sweater', 'puffer', 'cashmere', 'fleece']],
   [['casual', 'weekend', 'everyday', 'travel'], ['tee', 'jeans', 'sneaker', 'hoodie', 'sweatshirt', 'cotton', 'denim']],
   [['church', 'funeral'], ['midi dress', 'long sleeve', 'blouse', 'skirt', 'blazer']],
+  // The rest are not occasions, but work the same way: a word shoppers use for pieces whose names say it differently.
+  [['running', 'gym', 'workout', 'training', 'exercise'], ['performance', 'active', 'athletic', 'sport', 'training', 'running']],
+  [['snow', 'ski'], ['winter', 'shearling', 'puffer', 'insulated', 'waterproof', 'sherpa']],
+  [['waterproof'], ['rain', 'gore tex', 'water repellent', 'water resistant', 'weatherproof']],
+  [['hawaiian'], ['aloha', 'camp collar', 'camp shirt', 'tropical', 'hibiscus', 'palm']],
+  [['animal'], ['leopard', 'zebra', 'snake', 'cheetah', 'cow print', 'tiger', 'crocodile']],
+  [['sustainable'], ['organic', 'recycled', 'hemp', 'bio based']],
+  [['lounge'], ['loungewear', 'sweat', 'pajama', 'fleece']],
   [['festival', 'concert'], ['boho', 'fringe', 'crochet', 'denim short', 'boot']],
 ]
 
@@ -446,6 +514,7 @@ const searchIndex = new WeakMap()
 function indexOf(product) {
   let entry = searchIndex.get(product)
   if (entry) return entry
+  const sizes = [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].map(sizeKey)
   const spacedName = unpossess(stripDiacritics(String(product.name || '').toLowerCase())).replace(/[-_]+/g, ' ')
   // Feed and resale listings carry every body type, so theirs would make "tall jeans" match every pair.
   const rest = unpossess(stripDiacritics(`${product.brand || ''} ${product.vendor || ''} ${product.category || ''} ${product.color || ''} ${product.fitNote || ''} ${(product.dressCode || []).join(' ')} ${(product.fromFeed || (product.bodyType || []).length > 3 ? [] : product.bodyType || []).join(' ')}`.toLowerCase())).replace(/[-_]+/g, ' ')
@@ -455,6 +524,10 @@ function indexOf(product) {
     spacedName,
     joinedName: spacedName.replace(/\s+/g, ''),
     nameWords: wordsOf(spacedName).map(stem),
+    alsoWords: alsoCalled(spacedName),
+    // Cut for plus sizes, or for big and tall: the name says so, or the sizes in stock do.
+    plus: product.gender !== 'Men' && (/\b(?:curve|curvy|plus sizes?|extended sizes?)\b/.test(spacedName) || sizes.some((size) => /^(?:[1-5]x|[3-6]xl)$/.test(size))),
+    bigTall: product.gender === 'Men' && (/\b(?:tall|big)\b/.test(spacedName) || sizes.some((size) => /^(?:[3-6]xl?|x?lt|[2-5]xlt)$/.test(size))),
     // The brand and store names alone, so searching a brand lists that brand's items first.
     brandWords: wordsOf(stripDiacritics(`${product.brand || ''} ${product.vendor || ''}`.toLowerCase()).replace(/[-_]+/g, ' ')).map(stem),
     // Whole store and brand names, to tell when the shopper typed one ("white fox" is a store, not white + fox).
@@ -471,10 +544,13 @@ function indexOf(product) {
 
 // How well one search word matches a product: 0 means not at all.
 function scoreToken(entry, token, isKnownWord = false) {
+  if (token === 'plussize') return entry.plus ? 2 : 0
+  if (token === 'bigtall') return entry.bigTall ? 2 : 0
   // "crocs" is the brand, not croc-embossed leather.
   if (EXACT_NAMES.has(token)) return ` ${entry.spacedAll} `.includes(` ${token} `) ? 3 : 0
   const stemmed = stem(token)
   if (entry.nameWords.includes(stemmed)) return 3
+  if (entry.alsoWords.includes(token)) return 2.9
   if (entry.brandWords.includes(stemmed) || entry.brandJoined.includes(token)) return 2.8
   // Run-together matches ("tshirt" in "T-Shirt", "redone" in "Re/Done") only for words long enough to be
   // unambiguous; a short word must start a word, so "him" doesn't match "Chimney" or "Whimsy".
@@ -549,10 +625,17 @@ function metalShadeOk(product, shade) {
   return !/\b(gold|silver|bronze|copper)\b/.test(text)
 }
 
+function colorFits(product, intent) {
+  const family = productColorFamily(product.color)
+  if (family === intent.color) return true
+  // "White/Blue Stripe" for "blue and white": led by the second color, with the first one named as well.
+  return Boolean(intent.secondColor) && family === intent.secondColor && colorFamilyPatterns.some(([value, pattern]) => value === intent.color && pattern.test(normalize(`${product.color || ''} ${product.name || ''}`)))
+}
+
 function passesFilters(product, intent, { ignoreColor = false } = {}) {
   const priced = intent.maxPrice != null || intent.minPrice != null
   const { priceInclusive } = intent
-  return (ignoreColor || !intent.color || productColorFamily(product.color) === intent.color) &&
+  return (ignoreColor || !intent.color || colorFits(product, intent)) &&
     (ignoreColor || !intent.colorShade || metalShadeOk(product, intent.colorShade)) &&
     inCategory(product, intent) &&
     (!intent.dressCode || (product.dressCode || []).includes(intent.dressCode)) &&
@@ -564,6 +647,8 @@ function passesFilters(product, intent, { ignoreColor = false } = {}) {
     (!intent.gender || product.gender === intent.gender) &&
     (intent.garment || intent.category !== 'Shoes' || !intent.raw || shoeTypeMatches(product, intent.raw))
 }
+
+const FOR_BABIES = /\b(?:baby(?! milo)|babies|infants?|newborns?|toddlers?)\b/i
 
 // Returns null when the product fails a filter or matches none of the words,
 // otherwise a score (higher is better) and whether every word matched.
@@ -579,6 +664,8 @@ function scoreProduct(product, intent, tokens, options) {
   if (intent.colorWord && ` ${normalize(`${product.color || ''} ${product.name || ''}`)} `.replace(/[^a-z0-9]+/g, ' ').includes(` ${intent.colorWord} `)) categoryBonus += intent.colorWord.includes(' ') ? 5 : 2
   // Children's pieces come after adults' unless they were asked for.
   if (product.gender === 'Children' && !intent.gender) categoryBonus -= 3
+  // "baby clothes" lists the baby sizes before the rest of the children's pieces.
+  if (intent.gender === 'Children' && FOR_BABIES.test(intent.raw) && FOR_BABIES.test(entry.spacedName)) categoryBonus += 3
   // "tuxedo" lists the suits before the bow ties and shirts that go with one.
   if (/\btux(?:edo)?s?\b/.test(intent.text) && (product.tuxedo || ['tuxedo', 'suit jacket', 'suit'].includes(garmentType(product)))) categoryBonus += 4
   if (tokens.length === 0) return { score: 4 + categoryBonus, matchedAll: true }
@@ -598,15 +685,24 @@ function scoreProduct(product, intent, tokens, options) {
 
 // "Did you mean": swaps words that appear nowhere in the catalog for the closest
 // word that does ("dresess" becomes "dresses"), preferring the commonest one.
-const grammarWords = ['under', 'over', 'below', 'above', 'than', 'less', 'more', 'least', 'size', 'max', 'maximum', 'women', 'womens', 'men', 'mens', 'kids', 'boys', 'girls']
+const grammarWords = ['under', 'over', 'below', 'above', 'than', 'less', 'more', 'least', 'size', 'max', 'maximum', 'women', 'womens', 'men', 'mens', 'kids', 'boys', 'girls',
+  // Everyday short words, so none is taken for the start of a garment ("her" is not a half-typed "herringbone").
+  'her', 'hers', 'him', 'his', 'she', 'guy', 'guys', 'ladies', 'lady', 'son', 'mum', 'mom', 'dad', 'you', 'your', 'our', 'who', 'that', 'this', 'are', 'was', 'can', 'has', 'have', 'not', 'but', 'all', 'out', 'off', 'get', 'buy', 'day', 'way', 'from', 'like', 'just', 'see', 'big', 'old', 'low', 'hot', 'gift', 'gifts', 'present', 'presents', 'idea', 'ideas', 'date', 'nye', 'sale', 'cut', 'zip', 'top', 'hip', 'leg', 'fit', 'sun', 'rib', 'hem', 'bow', 'pea', 'car', 'cat', 'dog', 'fur', 'sea', 'sky', 'ski', 'spa', 'tux']
 // Ordinary fashion vocabulary. These are real words wherever you search, so they are never "corrected" into something
 // else just because the items on one small page happen not to use them (this once turned "leather" into "heather"
 // on the resale page), and they are valid targets when someone misspells them ("leahter").
 const FASHION_WORDS = ['leather', 'suede', 'satin', 'silk', 'linen', 'cotton', 'wool', 'cashmere', 'denim', 'tweed', 'boucle', 'velvet', 'corduroy', 'fleece', 'knit', 'crochet', 'lace', 'mesh', 'sequin', 'sequined', 'beaded', 'embroidered', 'ruffle', 'ruffled', 'pleated', 'cropped', 'oversized', 'relaxed', 'tailored', 'fitted', 'slim', 'straight', 'wide', 'flared', 'bootcut', 'skinny', 'sleeveless', 'strapless', 'halter', 'wrap', 'button', 'zipper', 'hooded', 'quilted', 'puffer', 'padded', 'waterproof', 'vegan', 'faux', 'shearling', 'sherpa', 'canvas', 'nylon', 'polyester', 'stretch', 'ribbed', 'cable', 'chunky', 'lightweight', 'platform', 'wedge', 'block', 'stiletto', 'kitten', 'pointed', 'ankle', 'knee', 'thigh', 'gold', 'silver', 'pearl', 'crystal', 'enamel', 'pendant', 'chain', 'charm', 'floral', 'striped', 'plaid', 'checked', 'gingham', 'leopard', 'camo', 'graphic', 'embellished', 'asymmetric', 'backless', 'bodycon', 'peplum', 'smocked', 'tiered', 'vintage', 'retro', 'classic', 'modern', 'boho', 'preppy', 'minimalist', 'streetwear', 'heather', 'herringbone', 'houndstooth', 'paisley', 'tartan', 'jacquard', 'terry', 'poplin', 'chiffon', 'organza', 'taffeta', 'jersey', 'twill', 'ripstop', 'flannel', 'gauze', 'hemp', 'bamboo', 'merino', 'alpaca', 'mohair', 'angora', 'nubuck', 'patent', 'python', 'woven', 'braided', 'tasseled', 'fringe', 'studded', 'distressed', 'washed', 'faded', 'selvedge', 'sweater', 'cardigan', 'hoodie', 'blouse', 'trousers', 'jumpsuit', 'romper', 'blazer', 'parka', 'trench', 'bomber', 'anorak', 'sandals', 'sneakers', 'loafers', 'boots', 'heels', 'bikini', 'necklace', 'earrings', 'bracelet', 'sunglasses', 'wallet', 'backpack', 'clutch',
   // Occasions, seasons and places people search by, none of which is a product word.
   'wedding', 'guest', 'party', 'evening', 'night', 'dinner', 'office', 'casual', 'summer', 'winter', 'spring', 'autumn', 'beach', 'vacation', 'holiday', 'brunch', 'interview', 'graduation', 'festival', 'gala', 'prom', 'cocktail', 'bridesmaid', 'church', 'travel', 'everyday', 'weekend', 'business', 'formal', 'occasion', 'honeymoon', 'engagement', 'funeral', 'concert', 'resort', 'cruise']
+// Real words and brand names the catalogue may not have today. Changing them ("skims" to "skies", "tiara" to "tara") would
+// show something nobody asked for; left alone, the page says honestly that there is no match.
+const REAL_WORDS = ['ripped', 'distressed', 'destroyed', 'sparkly', 'glitter', 'tiara', 'barrette', 'towel', 'poster', 'kurta', 'kurti', 'abaya', 'easter', 'christmas', 'halloween', 'thanksgiving', 'hanukkah', 'costume', 'gal', 'pin', 'girly', 'forty', 'shower', 'waterproof', 'hawaiian', 'animal', 'sustainable', 'maternity', 'nursing', 'infant', 'newborn', 'toddler', 'baby', 'babies', 'hiking', 'camping', 'kimono', 'umbrella', 'cufflinks', 'comfy', 'comfortable', 'loungewear', 'shapewear', 'uneck', 'vneck', 'plussize', 'bigtall',
+  'skims', 'spanx', 'shein', 'asos', 'arket', 'sezane', 'vince', 'sandro', 'maje', 'cartier', 'tiffany', 'rolex', 'pandora', 'swarovski', 'birkenstock', 'patagonia', 'columbia', 'carhartt', 'dickies', 'timberland', 'clarks', 'aldo', 'guess', 'fossil', 'puma', 'fila', 'hoka', 'asics', 'aritzia', 'abercrombie', 'hollister', 'aeropostale', 'express', 'vuori', 'alo', 'topshop', 'boohoo', 'jacquemus', 'ganni', 'theory', 'khaite', 'toteme', 'longchamp', 'telfar', 'oakley', 'lacoste', 'champion', 'supreme', 'wrangler', 'diesel', 'torrid', 'cider', 'temu', 'target', 'walmart', 'amazon']
+// Common misspellings that a one-letter check misses, or that happen to appear in some product's name.
+const TYPOS = { blak: 'black', blck: 'black', balck: 'black', wite: 'white', whte: 'white', gery: 'grey', slik: 'silk', bage: 'beige', kaki: 'khaki', dres: 'dress', drees: 'dress', sandles: 'sandals', sandle: 'sandal', snikers: 'sneakers', sneeker: 'sneaker', sneekers: 'sneakers', neckless: 'necklace', necklesses: 'necklaces', erings: 'earrings', earing: 'earring', cashmear: 'cashmere', kashmir: 'cashmere', cashmire: 'cashmere', pijama: 'pajamas', pijamas: 'pajamas', pajammas: 'pajamas', pjamas: 'pajamas', accessorys: 'accessories', rebook: 'reebok', rebok: 'reebok', scarfs: 'scarves', cheenos: 'chinos', sequence: 'sequins', lepoard: 'leopard', leapord: 'leopard', bathingsuit: 'swimsuit', jewlry: 'jewelry', jewlery: 'jewelry', tshrt: 'tshirt', trowsers: 'trousers' }
 const knownWords = new Set([
   ...grammarWords,
+  ...REAL_WORDS,
   ...FASHION_WORDS,
   // "outfits?" stands for both "outfit" and "outfits".
   ...stopwordList.flatMap((word) => (word.includes('?') ? [word.replace('?', ''), word.replace(/.\?/, '')] : [word])),
@@ -635,6 +731,15 @@ function vocabularyOf(products) {
       if (word.length >= 3) vocabulary.set(word, (vocabulary.get(word) || 0) + 1)
     }
   }
+  // First words of the bigger stores and brands, so a half-typed "adi" or "ree" is completed like a half-typed garment.
+  const brands = new Map()
+  for (const product of products) {
+    for (const name of new Set([product.vendor, product.brand])) {
+      const [word] = wordsOf(stripDiacritics(String(name || '').toLowerCase()))
+      if (word?.length >= 4 && !knownWords.has(word)) brands.set(word, (brands.get(word) || 0) + 1)
+    }
+  }
+  vocabulary.brands = [...brands].filter(([, count]) => count >= 20).map(([word]) => word)
   vocabularyCache.set(products, vocabulary)
   return vocabulary
 }
@@ -642,14 +747,14 @@ function vocabularyOf(products) {
 // Every word anywhere in the catalogue. The shoe, jewelry and resale pages only search their own slice, but a word
 // that exists elsewhere in the catalogue ("rugby", "cargo") is still a real word and must not be "corrected" into
 // a look-alike that happens to be on that page ("ruby", "caro").
-const catalogueWords = new Set()
+const catalogueWords = new Map()
 const registeredCatalogues = new WeakSet()
 export function registerCatalogWords(products) {
   if (!Array.isArray(products) || registeredCatalogues.has(products)) return
   registeredCatalogues.add(products)
   for (const product of products) {
     const text = `${product.name || ''} ${product.vendor || ''} ${product.brand || ''}`
-    for (const word of wordsOf(stripDiacritics(text.toLowerCase()))) if (word.length >= 3) catalogueWords.add(word)
+    for (const word of wordsOf(stripDiacritics(text.toLowerCase()))) if (word.length >= 3) catalogueWords.set(word, (catalogueWords.get(word) || 0) + 1)
   }
 }
 
@@ -662,10 +767,13 @@ function correctQuery(products, query) {
     // apart from a four-letter word one slip from a garment ("jens").
     // A half-typed one ("neckl", "jea") is completed.
     if (word.length < 3 || part !== word || /\d/.test(part)) return part
+    if (Object.hasOwn(TYPOS, word)) { changed = true; return TYPOS[word] }
     const plain = stripSeparators(word).replace(/'/g, '')
-    if (vocabulary.has(plain) || vocabulary.has(stem(plain)) || knownWords.has(plain) || knownWords.has(stem(plain)) || catalogueWords.has(plain) || catalogueWords.has(stem(plain))) return part
+    // Three letters that hardly any name uses ("boo", "lea") are the start of a word, not a word.
+    const halfTyped = plain.length === 3 && !knownWords.has(plain) && Math.max(vocabulary.get(plain) || 0, catalogueWords.get(plain) || 0) <= 5
+    if (!halfTyped && (vocabulary.has(plain) || vocabulary.has(stem(plain)) || knownWords.has(plain) || knownWords.has(stem(plain)) || catalogueWords.has(plain) || catalogueWords.has(stem(plain)))) return part
 
-    const started = [...startedWords].filter((candidate) => candidate.startsWith(plain)).sort((a, b) => (vocabulary.get(b) || 0) - (vocabulary.get(a) || 0))[0]
+    const started = [...startedWords, ...vocabulary.brands].filter((candidate) => candidate.startsWith(plain)).sort((a, b) => (vocabulary.get(b) || 0) - (vocabulary.get(a) || 0))[0]
     if (started) { changed = true; return started }
     if (plain.length < 4) return part
 
@@ -693,6 +801,8 @@ export function productMatchesIntent(product, intent) {
 // says what it dropped, rather than showing an empty page.
 export function searchCatalog(products, rawQuery) {
   const core = searchCore(products, rawQuery)
+  if (core.correctedQuery) core.correctedQuery = readable(core.correctedQuery)
+  if (core.relaxed) core.relaxed = { dropped: core.relaxed.dropped.map(readable) }
 
   // Typing a product's own name must always find it, even when a word in the name ("khaki", "shirt jacket") is
   // filed differently by the store and would otherwise be filtered out. Those exact-name items go first.
@@ -726,7 +836,8 @@ function brandNames(products) {
       const words = stripDiacritics(String(name || '').toLowerCase()).replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean)
       if (words.length < 2 || words.some((word) => /\d/.test(word))) continue
       const key = words.join(' ')
-      counts.set(key, (counts.get(key) || 0) + 1)
+      // "H&M" and "Re/Done" are one word to a shopper, so they count however few pieces there are.
+      counts.set(key, (counts.get(key) || 0) + (/\s/.test(String(name).trim()) ? 1 : 15))
     }
   }
   names = [...new Set([...[...counts].filter(([, count]) => count >= 15).map(([key]) => key), ...KNOWN_BRANDS])].map((key) => ({ words: key.split(' '), joined: key.replace(/ /g, '') }))
@@ -745,6 +856,8 @@ function maskBrandNames(products, text) {
   return { masked, names: restore.map((name) => name.joined), restore: (value) => restore.reduce((out, name) => out.replace(name.joined, name.words.join(' ')), value) }
 }
 
+const DRESSY = { 'Black Tie': 'formal', 'Formal Attire': 'formal', 'Semi-Formal': 'formal', 'Cocktail Dress': 'party' }
+
 function searchCore(products, rawQuery) {
   // "tuxedo asap" or "dress for tonight": the urgency isn't a product word, so it is dropped.
   const { query, changed } = correctQuery(products, tidyQuery(withoutUrgency(rawQuery) || rawQuery || ''))
@@ -756,12 +869,12 @@ function searchCore(products, rawQuery) {
 
   // Words the catalogue really contains (names, brands, stores) are matched exactly, with no typo guessing.
   const vocabulary = vocabularyOf(products)
-  const knownWords = new Set(tokens.filter((token) => names.includes(token) || vocabulary.has(token) || vocabulary.has(stem(token))))
+  const realWords = new Set(tokens.filter((token) => names.includes(token) || knownWords.has(token) || vocabulary.has(token) || vocabulary.has(stem(token))))
   // Typing a store's or brand's whole name ("white fox", "good american") ranks that store's pieces first.
   const queryPhrase = ` ${wordsOf(stripDiacritics(query.toLowerCase())).map(stem).join(' ')} `
   const scored = []
   for (const product of products) {
-    const result = scoreProduct(product, intent, tokens, { knownWords })
+    const result = scoreProduct(product, intent, tokens, { knownWords: realWords })
     if (result) {
       const byName = indexOf(product).namedBy.some((name) => queryPhrase.includes(name))
       scored.push({ product, ...result, score: result.score + (byName ? 5 : 0) })
@@ -774,6 +887,12 @@ function searchCore(products, rawQuery) {
   const byScore = (a, b) => (intent.order ? forChildren(a.product) - forChildren(b.product) || cost(a.product) - cost(b.product) : b.score - a.score)
   const everyWord = scored.filter((item) => item.matchedAll)
   const strict = tokens.length > 1 && everyWord.length > 0 ? everyWord : scored
+  // Nothing in both colors ("red and black flannel"): the first color with the rest of the words, and say what was dropped.
+  if (intent.secondColor && everyWord.length === 0) {
+    const others = tokens.filter((token) => !intent.secondColorWord.split(' ').includes(token))
+    const oneColor = products.map((product) => ({ product, ...scoreProduct(product, intent, others, { knownWords: realWords }) })).filter((item) => item.matchedAll)
+    if (oneColor.length > 0) return { intent, correctedQuery, results: oneColor.sort(byScore).map((item) => item.product), relaxed: { dropped: [intent.secondColorWord] }, partial: false }
+  }
   // When no shop category was recognised, the words are what the shopper wants ("purple tuxedo size 9" means tuxedos),
   // so the size gives way first, then the color, and only then the word itself (or when fewer than three pieces say it). Price limits always stay.
   const keepingWords = () => {
@@ -781,23 +900,26 @@ function searchCore(products, rawQuery) {
     const tries = [['size'], ['color'], ['size', 'color']].filter((keys) => keys.every((key) => intent[key]))
     for (const keys of tries) {
       const looser = { ...intent, ...Object.fromEntries(keys.map((key) => [key, ''])), ...(keys.includes('color') ? { colorWord: '' } : {}) }
-      const found = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords }) })).filter((item) => item.matchedAll).sort(byScore)
+      const found = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords: realWords }) })).filter((item) => item.matchedAll).sort(byScore)
       if (found.length > 2) return { intent: looser, results: found.map((item) => item.product), dropped: keys.map((key) => (key === 'size' ? `size ${intent.size.toUpperCase()}` : intent.colorWord || intent.color)) }
     }
     return null
   }
   // A specific search with only a few exact matches ("plus size jeans" finds 2) keeps those first and then adds the
   // closest others, so a precise search is still precise but never leaves the shopper with a near-empty page.
-  const hasFilters = Boolean(intent.color || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
+  const hasFilters = Boolean(intent.color || intent.garment || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
   if (strict.length > 0 && strict.length < 5 && (scored.length > strict.length || hasFilters)) {
     const seen = new Set(strict.map((item) => item.product))
     const partialMatches = scored.filter((item) => !seen.has(item.product)).sort(byScore)
     partialMatches.forEach((item) => seen.add(item.product))
     // Pieces that pass every filter (size, price, category...) but don't mention the word come last.
     const sameWords = keepingWords()?.results.filter((product) => !seen.has(product))
-    const filterOnly = sameWords?.length > 2 ? sameWords : hasFilters ? products.filter((product) => !seen.has(product) && passesFilters(product, intent)) : []
+    // Few stores say "black tie", so the dressiest of the same garment follow the ones that do.
+    const dressy = DRESSY[intent.dressCode] && (intent.garment || intent.category)
+      ? products.map((product) => ({ product, ...scoreProduct(product, { ...intent, dressCode: '' }, [...tokens, DRESSY[intent.dressCode]], { knownWords: realWords }) })).filter((item) => item.matchedAll && !seen.has(item.product)).sort(byScore).map((item) => item.product) : []
+    const filterOnly = dressy.length > 0 ? dressy : sameWords?.length > 2 ? sameWords : hasFilters ? products.filter((product) => !seen.has(product) && passesFilters(product, intent)) : []
     if (partialMatches.length + filterOnly.length > 0) {
-      return { intent, correctedQuery, results: [...strict.sort(byScore), ...partialMatches].map((item) => item.product).concat(filterOnly), relaxed: null, partial: false, exactCount: strict.length }
+      return { intent, correctedQuery, results: [...strict.sort(byScore), ...partialMatches].map((item) => item.product).concat(filterOnly), relaxed: null, ...(strict === scored && tokens.length > 1 ? { partial: true } : { partial: false, exactCount: strict.length }) }
     }
   }
   if (strict.length > 0) {
@@ -806,7 +928,7 @@ function searchCore(products, rawQuery) {
 
   // Loosening only makes sense when something besides the unmatched words is
   // left to search on. Otherwise "dropping the word" would just list everything.
-  const hasOtherFilters = Boolean(intent.color || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
+  const hasOtherFilters = Boolean(intent.color || intent.garment || intent.category || intent.dressCode || intent.maxPrice != null || intent.minPrice != null || intent.size || intent.gender)
   if (tokens.length > 0 && hasOtherFilters) {
     const closest = keepingWords()
     if (closest) return { intent: closest.intent, correctedQuery, results: closest.results, relaxed: { dropped: closest.dropped }, partial: false }
@@ -821,14 +943,14 @@ function searchCore(products, rawQuery) {
   // No store lists that size in stock: show the pieces anyway and say the size was dropped.
   if (intent.size) {
     const { size, ...others } = intent
-    const anySize = products.map((product) => ({ product, ...scoreProduct(product, others, tokens, { knownWords }) })).filter((item) => item.matchedAll)
+    const anySize = products.map((product) => ({ product, ...scoreProduct(product, others, tokens, { knownWords: realWords }) })).filter((item) => item.matchedAll)
     if (anySize.length > 0) return { intent: { ...others, size: '' }, correctedQuery, results: anySize.sort(byScore).map((item) => item.product), relaxed: { dropped: [`size ${size.toUpperCase()}`] }, partial: false }
   }
   // The garment exists but not in that color ("pink boots"): show it in its other colors and say so.
   if (intent.color && intent.category) {
     for (const keys of [['color'], ['size', 'color']]) {
       const looser = { ...intent, colorWord: '', ...Object.fromEntries(keys.map((key) => [key, ''])) }
-      const otherColors = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords }) })).filter((item) => item.matchedAll)
+      const otherColors = products.map((product) => ({ product, ...scoreProduct(product, looser, tokens, { knownWords: realWords }) })).filter((item) => item.matchedAll)
       if (otherColors.length > 0) {
         const dropped = keys.filter((key) => intent[key]).map((key) => (key === 'size' ? `size ${intent.size.toUpperCase()}` : intent.colorWord || intent.color))
         return { intent: looser, correctedQuery, results: otherColors.sort(byScore).map((item) => item.product), relaxed: { dropped }, partial: false }
@@ -899,6 +1021,10 @@ export function filterWebResults(results, intent) {
     .sort((a, b) => Number(b.colorConfirmed) - Number(a.colorConfirmed))
 }
 
+// Words kept in one piece while searching, written the way people read them.
+const READABLE = [[/\bplussize\b/g, 'plus size'], [/\bbigtall\b/g, 'big and tall'], [/\b([uv])neck\b/g, '$1-neck'], [/\bh m\b/g, 'h&m']]
+const readable = (text) => READABLE.reduce((out, [from, to]) => out.replace(from, to), text)
+
 export function intentLabels(intent) {
   return [
     intent.color && `${intent.color[0].toUpperCase()}${intent.color.slice(1)}`,
@@ -910,6 +1036,6 @@ export function intentLabels(intent) {
     intent.order && (intent.order === 'low' ? 'Lowest price first' : 'Highest price first'),
     intent.size && `Size ${intent.size.toUpperCase()}`,
     intent.gender,
-    intent.text && `“${intent.text}”`,
+    intent.text && `“${readable(intent.text)}”`,
   ].filter(Boolean)
 }
