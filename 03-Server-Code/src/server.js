@@ -3,6 +3,7 @@ import cors from 'cors'
 import compression from 'compression'
 import { productsRouter } from './routes/products.js'
 import { bodyPicksRouter } from './routes/bodyPicks.js'
+import { fashionGuruRouter } from './routes/fashionGuru.js'
 import { liveSearchRouter } from './routes/liveSearch.js'
 import { createAuthRouter } from './routes/auth.js'
 import { accountRouter } from './routes/account.js'
@@ -39,6 +40,7 @@ app.get('/health', (req, res) => res.json({ ok: true }))
 app.use('/api/products', productsRouter)
 app.use('/api/search/live', liveSearchRouter)
 app.use('/api/body-picks', bodyPicksRouter)
+app.use('/api/fashion-guru', fashionGuruRouter)
 app.use('/api/auth', createAuthRouter({ allowedOrigins }))
 app.use('/api/account', accountRouter)
 app.use('/api/stylists', stylistsRouter)
