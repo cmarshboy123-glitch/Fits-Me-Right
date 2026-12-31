@@ -84,6 +84,10 @@ The "Need it fast" page, the same-day filter in the shop (`?fast=1`), and the no
 
 Running our own delivery (a "get it in an hour" button inside the site) would mean DoorDash Drive: a DoorDash developer account, a sandbox build and review with DoorDash before production keys, a pickup address for every store item, and per-delivery fees (reported at roughly $7 to $11 in the U.S.). It also needs stores' agreement to hand over items, so it isn't built.
 
+## The Fashion Guru (`/concierge`)
+
+The concierge service: a consult with an AI about the fashion profile a shopper wants. Switched off by `GURU_OPEN` in `src/data/services.js`; the steps to open it are in `03-Server-Code/README.md`. The AI only gives advice and search words, and `src/utils/guruPicks.js` looks those up in our own listings.
+
 ## Shop by body type (`/body-type`)
 
 Finds real listings for the clothes the Fit Guide suggests for a body type (`src/utils/bodyTypePicks.js`), only ever from the site's own stores. It uses our own matching, no AI: `AI_PICKS_OPEN` in `src/data/services.js` stays off.
