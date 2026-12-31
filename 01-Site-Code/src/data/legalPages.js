@@ -4,7 +4,7 @@
 // Any analytics or advertising code must also check the visitor's consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
-import { AI_PICKS_OPEN } from './services'
+import { AI_PICKS_OPEN, GURU_OPEN } from './services'
 import { BUSINESS_TYPE, LEGAL_NAME, POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
 export const LEGAL_UPDATED = 'December 26, 2026'
@@ -124,7 +124,7 @@ export const legalPages = {
       },
       {
         h: 'Body types, sizes and fit',
-        p: ['Stores don’t publish which body type an item suits, so for items collected from stores, every body type for that collection is listed and the body-type filter doesn’t narrow them. Sizes are the ones the store listed on the date shown; some listings have none. Use the Fit Guide for ideas, and the store’s size chart for fit.', AI_PICKS_OPEN ? 'Shop by body type looks for the clothes the Fit Guide suggests, then an AI (Claude, made by Anthropic) chooses among the pieces we found. It reads the listing’s words, not photos, and can only choose pieces already on our site. It is sent the body type you chose, the Fit Guide’s tips and the listings we found, but not your name, email or account.' : 'Shop by body type looks for the clothes the Fit Guide suggests in our listings’ names, colors and categories.'],
+        p: ['Stores don’t publish which body type an item suits, so for items collected from stores, every body type for that collection is listed and the body-type filter doesn’t narrow them. Sizes are the ones the store listed on the date shown; some listings have none. Use the Fit Guide for ideas, and the store’s size chart for fit.', AI_PICKS_OPEN ? 'Shop by body type looks for the clothes the Fit Guide suggests, then an AI (Claude, made by Anthropic) chooses among the pieces we found. It reads the listing’s words, not photos, and can only choose pieces already on our site. It is sent the body type you chose, the Fit Guide’s tips and the listings we found, but not your name, email or account.' : 'Shop by body type looks for the clothes the Fit Guide suggests in our listings’ names, colors and categories.', ...(GURU_OPEN ? ['The Fashion Guru is an AI (Claude, made by Anthropic), not a person or a qualified adviser. It is sent your answers on the form and your messages, but not your name, email or account, and we don’t save the conversation. It suggests kinds of clothes without seeing our listings; we then search those listings for its ideas, so every piece shown is from a store on this site.'] : [])],
       },
       {
         h: 'The Fit Guide',
