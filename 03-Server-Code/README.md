@@ -101,6 +101,19 @@ Emails (through the same mailer) go to the stylist on a new request or ended con
 accept, decline, end and new notes, to owners on a new application, and to the stylist on approve, pause or
 decline. Set `OWNER_EMAILS` on Heroku before the first stylist applies.
 
+### The Fashion Guru (`src/routes/fashionGuru.js`)
+
+`POST /api/fashion-guru` takes the shopper's form choices and the conversation so far, and returns `{ reply, choices, profile, searches }`. The AI is never sent products and is told not to name any store, brand or price; a reply with a link, a price or a well-known outside shop is replaced. `searches` are plain words the site looks up in its own listings. Nothing said is stored or logged here.
+
+It is off until all of this is done:
+
+1. The owner decides whether the Privacy page should mention an AI service. Here shoppers type their own words, which go to Anthropic (no name, email or account does).
+2. The owner opens a Claude Console account at <https://platform.claude.com>, adds credit, sets a monthly spend limit and creates an API key. The model used, Claude Opus 5.6, needs Anthropic's 30-day data retention.
+3. In Heroku's Config Vars, the owner adds `ANTHROPIC_API_KEY` (never put it in this repo) and sets `FASHION_GURU_ENABLED` to `true`. `GURU_DAILY_LIMIT` (200 if left out) is the most answers a day.
+4. Deploy this server, then set `GURU_OPEN = true` in `01-Site-Code/src/data/services.js`, try it on the preview, and publish.
+
+Each answer costs an estimated 2 to 3 cents, so a five-message consult is about 10 to 15 cents. To turn it off fast, set `FASHION_GURU_ENABLED` to `false`.
+
 ### Catalog
 
 - `GET /health` — liveness check

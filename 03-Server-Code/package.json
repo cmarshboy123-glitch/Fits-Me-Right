@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "test": "node test/run.mjs",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:fix-sequence": "node scripts/fix-id-sequence.mjs",
@@ -16,6 +17,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@prisma/client": "^5.20.0",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
