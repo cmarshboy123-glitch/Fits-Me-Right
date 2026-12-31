@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import SupportPage from '../components/SupportPage'
 import { useConsent } from '../context/ConsentContext'
-import { AI_PICKS_OPEN, EMAILS_OPEN, ORDERS_OPEN } from '../data/services'
+import { AI_PICKS_OPEN, EMAILS_OPEN, GURU_OPEN, ORDERS_OPEN } from '../data/services'
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
 
 const groups = [
@@ -44,6 +44,11 @@ const groups = [
         a: 'Our Fit Guide collects published stylist tips by body type, the Style Edit narrows the shop to your body type, budget and occasion, and you can ask one of our independent stylists for personal advice (see Stylists below). For a question about one item, write to us and we’ll do our best.',
         link: ['/fit-guide', 'Open the Fit Guide'],
       },
+      ...(GURU_OPEN ? [{
+        q: 'Who is the Fashion Guru?',
+        a: 'An AI, not a person. You tell it the look you want, it helps you work out a fashion profile, and we search our own listings for its ideas, so every piece comes from a store on this site. Your answers and messages go to Claude, an AI service by Anthropic, without your name, email or account. It can be wrong, so check the photo and the store’s size chart. For advice from a person, ask one of our stylists.',
+        link: ['/concierge', 'Consult the Fashion Guru'],
+      }] : []),
       {
         q: 'How does Shop by body type choose pieces?',
         a: `You choose a body type and, if you like, a category, price and size. We look through our own listings for the clothes our Fit Guide suggests${AI_PICKS_OPEN ? ', and an AI chooses among them. It can only choose pieces already on our site, and it reads the listing rather than the photo' : ''}. Stores don’t say which body type a piece suits, so check the store’s size chart.`,
