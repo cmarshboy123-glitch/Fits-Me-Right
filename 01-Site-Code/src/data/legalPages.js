@@ -25,7 +25,7 @@ export const legalPages = {
   terms: {
     eyebrow: 'Terms of use',
     title: 'The ground rules.',
-    updated: 'December 27, 2026',
+    updated: 'December 31, 2026',
     intro: 'These terms cover your use of Fits Me Right. By using the site you agree to them; if you don’t agree, please don’t use it.',
     sections: [
       {
