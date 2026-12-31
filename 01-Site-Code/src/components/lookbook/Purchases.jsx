@@ -5,6 +5,7 @@ import { useLookBook } from '../../context/LookBookContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { formatPrice } from '../../utils/currency'
 import { Rating, dateOf, field, fitOptions, primaryButton, safeLink, smallLabel, textButton } from './shared'
+import { photoProps } from '../../utils/photos'
 
 // Things the shopper has already bought, anywhere. The site sells nothing, so a purchase is typed in or copied
 // from a saved listing; the price is what the shopper says they paid, not a catalog price.
@@ -56,7 +57,7 @@ function FromWishlist({ onDone }) {
       {available.map((product) => (
         <li key={product.id}>
           <button type="button" onClick={() => { addPurchaseFromProduct(product); onDone?.() }} className="block w-full border border-neutral-200 text-left transition hover:border-neutral-950">
-            <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
+            <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img {...photoProps(product.imageUrl, '160px')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
             <span className="block truncate px-2 pt-2 text-[11px] font-medium">{product.name}</span>
             <span className="block px-2 pb-2 text-[10px] uppercase tracking-[.14em] text-neutral-500">I bought this</span>
           </button>
@@ -76,7 +77,7 @@ function PurchaseCard({ purchase, onAddAdvice }) {
   return (
     <article className="grid gap-4 border-t border-neutral-300 py-8 sm:grid-cols-[160px_1fr] lg:grid-cols-[180px_1fr_1fr]">
       <div className="aspect-[3/4] w-32 overflow-hidden bg-[#F3F2EF] sm:w-full">
-        {purchase.imageUrl ? <img src={purchase.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" /> : <div className="grid h-full place-items-center text-neutral-400"><ShoppingBag size={28} strokeWidth={1.2} /></div>}
+        {purchase.imageUrl ? <img {...photoProps(purchase.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" /> : <div className="grid h-full place-items-center text-neutral-400"><ShoppingBag size={28} strokeWidth={1.2} /></div>}
       </div>
 
       <div className="grid content-start gap-3">
