@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import { getRealProducts } from '../services/catalogService'
+import { outboundRel } from '../utils/affiliate'
 import { parseShoppingIntent, productMatchesIntent, searchCatalog } from '../utils/searchIntent'
 
 const tabs = ['Women', 'Men', 'Children']
 const PAGE_SIZE = 24
-const quickSearches = ['Sneakers', 'Boots', 'Sandals', 'Heels', 'Loafers', 'Slippers', 'Ugg', 'Birkenstock', 'Steve Madden', 'Prada', 'Under $100']
+const quickSearches = ['Sneakers', 'Boots', 'Sandals', 'Heels', 'Loafers', 'Slippers', 'Frye', 'Ugg', 'Birkenstock', 'Steve Madden', 'Prada', 'Under $100']
+
+// Shoe brands whose own store can't be listed piece by piece (Sorel's site turns automated visits away), so the page
+// links to the store instead. Remove a brand here once its pairs are in the catalog.
+const brandStores = [{ name: 'Sorel', url: 'https://www.sorel.com/' }]
 
 export default function CobblerCorner() {
   const [active, setActive] = useState('Women')
@@ -22,6 +27,7 @@ export default function CobblerCorner() {
   const hasQuery = query.trim().length > 0
   const search = useMemo(() => (hasQuery ? searchCatalog(products, query) : null), [products, query, hasQuery])
   const matches = search ? search.results : products
+  const askedStore = brandStores.find(({ name }) => new RegExp(`\\b${name}\\b`, 'i').test(query))
 
   // A gender in the query ("women's sandals") jumps to that tab.
   useEffect(() => { if (intent.gender && intent.gender !== active) setActive(intent.gender) }, [intent.gender]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -63,7 +69,11 @@ export default function CobblerCorner() {
           {liveChips.map((chip) => (
             <button key={chip} type="button" onClick={() => setQuery(chip === query ? '' : chip)} className={`min-h-[36px] rounded-full border px-4 text-xs font-bold ${query === chip ? 'border-black bg-black text-white' : 'border-neutral-300 hover:border-black'}`}>{chip}</button>
           ))}
+          {brandStores.map(({ name, url }) => (
+            <a key={name} href={url} target="_blank" rel={outboundRel(url)} className="inline-flex min-h-[36px] items-center rounded-full border border-neutral-300 px-4 text-xs font-bold hover:border-black">{name}<span aria-hidden="true">&nbsp;↗</span><span className="sr-only"> store (opens in a new tab)</span></a>
+          ))}
         </div>
+        {askedStore && <p className="mb-6 text-sm text-neutral-600" role="status">We don’t list {askedStore.name} pairs one by one yet. <a href={askedStore.url} target="_blank" rel={outboundRel(askedStore.url)} className="font-bold text-black underline underline-offset-4">Shop {askedStore.name} at its own store<span className="sr-only"> (opens in a new tab)</span></a></p>}
         <div className="mb-8 flex border-b border-neutral-200">{tabs.map((tab) => <button key={tab} onClick={() => setActive(tab)} className={`flex-1 border-b-2 px-3 py-4 text-sm font-bold sm:flex-none sm:px-10 ${active === tab ? 'border-black' : 'border-transparent text-neutral-500'}`}>{tab.toUpperCase()}{hasQuery ? ` (${counts[tab]})` : ''}</button>)}</div>
         <div className="mb-6 flex items-end justify-between"><h2 className="text-2xl font-bold">{active}’s shoes</h2><span className="text-xs font-bold">{filtered.length.toLocaleString()} {filtered.length === 1 ? 'ITEM' : 'ITEMS'}</span></div>
         {filtered.length ? (
