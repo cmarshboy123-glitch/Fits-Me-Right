@@ -61,9 +61,9 @@ function BagLine({ line, options, live }) {
         {live && live.price !== Number(product.price) && <p className="mt-0.5 text-[11px] text-neutral-600">Was {formatPrice(product)}{date ? ` on ${date}` : ''}</p>}
         <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
           {options?.variants.length > 1 ? (
-            <label className="block">
+            <label className="block min-w-0 max-w-full">
               <span className="block text-[10px] uppercase tracking-[.14em] text-neutral-500">Your size <span className="normal-case tracking-normal">(live from {product.vendor})</span></span>
-              <select value={line.variantId || ''} onChange={(event) => { const chosen = options.variants.find((variant) => variant.id === event.target.value); update(product.id, { variantId: chosen?.id || '', size: chosen ? optionLabel(chosen.title) : '' }) }} className="mt-1 h-10 max-w-[16rem] border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
+              <select value={line.variantId || ''} onChange={(event) => { const chosen = options.variants.find((variant) => variant.id === event.target.value); update(product.id, { variantId: chosen?.id || '', size: chosen ? optionLabel(chosen.title) : '' }) }} className="mt-1 h-10 max-w-[min(16rem,100%)] border border-neutral-300 bg-white px-2 text-[13px] focus:border-neutral-950 focus:outline-none">
                 <option value="">Choose your size</option>
                 {options.variants.map((variant) => <option key={variant.id} value={variant.id} disabled={!variant.available && variant.id !== line.variantId}>{optionLabel(variant.title)}{variant.available ? '' : ' (sold out)'}</option>)}
               </select>
