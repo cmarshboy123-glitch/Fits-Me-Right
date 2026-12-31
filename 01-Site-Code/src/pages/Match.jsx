@@ -9,6 +9,7 @@ import { formatPrice } from '../utils/currency'
 import { buildRequest, describeRequest, hasRequirements, rankProducts } from '../utils/matchEngine'
 import { buildPrompt } from '../utils/matchPrompt'
 import { shoppingCategories, shoppingColors } from '../utils/searchIntent'
+import { photoProps } from '../utils/photos'
 
 const empty = { description: '', category: '', gender: '', brand: '', color: '', material: '', fit: '', style: '', details: '', minPrice: '', maxPrice: '', size: '', store: '' }
 
@@ -32,7 +33,7 @@ function Result({ result, rank }) {
   return (
     <li className="grid gap-5 border-t border-neutral-300 py-8 sm:grid-cols-[170px_1fr] md:grid-cols-[210px_1fr]">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F3F2EF]">
-        {product.imageUrl && <img src={product.imageUrl} alt={`${product.brand || product.vendor} ${product.name}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" />}
+        {product.imageUrl && <img {...photoProps(product.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')} alt={`${product.brand || product.vendor} ${product.name}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" />}
         <span className="absolute left-2 top-2 bg-white px-2 py-1 text-[11px] font-semibold tracking-wide">#{rank}</span>
       </div>
       <div className="min-w-0">

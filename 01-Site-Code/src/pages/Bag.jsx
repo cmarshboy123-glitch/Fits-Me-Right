@@ -9,6 +9,7 @@ import { outboundRel } from '../utils/affiliate'
 import { checkedAt, useLivePrices } from '../utils/livePrice'
 import { viewHandlers } from '../utils/recentlyViewed'
 import { fetchStoreOptions, optionLabel, prefilledCheckoutUrl } from '../utils/storeVariants'
+import { photoProps } from '../utils/photos'
 
 const money = (amount) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : null)
@@ -51,7 +52,7 @@ function BagLine({ line, options, live }) {
   return (
     <li className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 border-t border-neutral-200 py-5 sm:grid-cols-[96px_minmax(0,1fr)_auto]">
       <a href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} {...viewHandlers(product)} tabIndex={-1} aria-hidden="true" className="block aspect-[3/4] bg-[#F3F2EF]">
-        {photo && <img src={photo} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}
+        {photo && <img {...photoProps(photo, '96px')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}
       </a>
       <div className="min-w-0">
         {product.brand && product.brand !== product.vendor && <p className="truncate text-[10px] uppercase tracking-[.16em] text-neutral-500">{product.brand}</p>}

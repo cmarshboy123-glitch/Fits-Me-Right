@@ -11,6 +11,7 @@ import { formatPrice, isDollar } from '../utils/currency'
 import Purchases from '../components/lookbook/Purchases'
 import Advice from '../components/lookbook/Advice'
 import { Rating, field, fitOptions, occasions, smallLabel } from '../components/lookbook/shared'
+import { photoProps } from '../utils/photos'
 
 const money = (item) => formatPrice(item)
 const dateOf = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : null)
@@ -24,7 +25,7 @@ function LookItem({ item, lookId }) {
   return (
     <article className="min-w-0">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F3F2EF]">
-        {product.imageUrl && <img src={product.imageUrl} alt={`${product.brand || product.vendor} ${product.name}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-4 mix-blend-multiply" />}
+        {product.imageUrl && <img {...photoProps(product.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')} alt={`${product.brand || product.vendor} ${product.name}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-4 mix-blend-multiply" />}
         <button type="button" onClick={() => removeItem(lookId, product.id)} aria-label={`Remove ${product.name} from this look`} className="absolute right-1 top-1 grid h-11 w-11 place-items-center"><X size={19} strokeWidth={1.4} /></button>
       </div>
       <p className="mt-3 truncate text-[10px] font-semibold uppercase tracking-[.16em] text-neutral-500">{product.vendor}</p>
@@ -78,7 +79,7 @@ function WishlistPicker({ look, onClose }) {
               return (
                 <li key={product.id}>
                   <button type="button" onClick={() => toggle(product)} aria-pressed={on} className={`block w-full border text-left ${on ? 'border-neutral-950 ring-1 ring-neutral-950' : 'border-neutral-200'}`}>
-                    <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
+                    <span className="block aspect-[3/4] bg-[#F3F2EF]">{product.imageUrl && <img {...photoProps(product.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2 mix-blend-multiply" />}</span>
                     <span className="block truncate px-2 py-2 text-[11px] font-medium">{product.name}</span>
                   </button>
                 </li>
