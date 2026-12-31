@@ -114,6 +114,19 @@ It is off until all of this is done:
 
 Each new question costs an estimated 2 to 3 cents; the same choices again within a day are free (until the server restarts). To turn it off fast, set `AI_PICKS_ENABLED` to `false`.
 
+### The Fashion Guru (`src/routes/fashionGuru.js`)
+
+`POST /api/fashion-guru` takes the shopper's form choices and the conversation so far, and returns `{ reply, choices, profile, searches }`. The AI is never sent products and is told not to name any store, brand or price; a reply with a link, a price or a well-known outside shop is replaced. `searches` are plain words the site looks up in its own listings. Nothing said is stored or logged here.
+
+It is off until all of this is done:
+
+1. The owner decides whether the Privacy page should mention an AI service. Here shoppers type their own words, which go to Anthropic (no name, email or account does).
+2. The owner sets up the Claude Console account, spend limit and API key described under AI picks above. The same key works for both.
+3. In Heroku's Config Vars, the owner adds `ANTHROPIC_API_KEY` and sets `FASHION_GURU_ENABLED` to `true`. `GURU_DAILY_LIMIT` (200 if left out) is the most answers a day.
+4. Deploy this server, then set `GURU_OPEN = true` in `01-Site-Code/src/data/services.js`, try it on the preview, and publish.
+
+Each answer costs an estimated 2 to 3 cents, so a five-message consult is about 10 to 15 cents. To turn it off fast, set `FASHION_GURU_ENABLED` to `false`.
+
 ### Catalog
 
 - `GET /health` — liveness check
