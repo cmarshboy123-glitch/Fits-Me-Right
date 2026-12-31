@@ -43,15 +43,26 @@ const FRYE_COLORS = Object.fromEntries(Object.entries({
   Pink: ['rosa', 'woodrose'],
 }).flatMap(([plain, names]) => names.map((name) => [name, plain])))
 
+function kSwissName(title) {
+  const [model, color] = title.replace(/^\d[\w-]*\s*\|\s*/, '').split(/\s*\|\s*/)
+  const name = model.split(' ').map((word) => (word.length <= 3 || /\d/.test(word) ? word : titleCase(word))).join(' ')
+  return `${name} Sneaker${color ? ` | ${titleCase(color)}` : ''}`
+}
+
+// The big sneaker names, most of whose own sites turn automated visits away. Kith sells them.
+const SNEAKER_BRANDS = /^(adidas|nike|jordan|new balance|asics|puma|vans|converse|saucony|hoka|on running|reebok)\b/i
+
 // `fallback` is the gender used when a product doesn't say (a store that sells to one gender).
 // `only` keeps just those categories, `skip` leaves out products whose name, type or tags match, and `ownBrand`
 // ignores the brand field (for a store that sells only its own brand but writes its suppliers there).
 // `shoeKinds` takes the kind of shoe from the store's type field and adds it to names that don't say it, so "Billy Pull On"
 // is found as a boot. `colors` gives a plain color for the store's own color names.
+// `extraShoes` keeps every shoe by the brands it matches on top of the store's cap, and `rename` tidies a product's name.
+// `types` keeps just the products whose type field matches, and `cap` is a smaller limit for one store.
 const stores = [
   { name: 'Stüssy', base: 'https://www.stussy.com' },
   { name: 'Princess Polly', base: 'https://us.princesspolly.com', fallback: 'Women' },
-  { name: 'Kith', base: 'https://kith.com' },
+  { name: 'Kith', base: 'https://kith.com', extraShoes: SNEAKER_BRANDS },
   { name: 'Outdoor Voices', base: 'https://www.outdoorvoices.com' },
   { name: 'Taylor Stitch', base: 'https://www.taylorstitch.com', fallback: 'Men' },
   { name: 'Faherty', base: 'https://fahertybrand.com' },
@@ -125,6 +136,11 @@ const stores = [
   { name: 'Matisse Footwear', base: 'https://matissefootwear.com', fallback: 'Women' },
   // Shoes only, for Cobbler Corner. Frye also lists used ("Pre-Loved") pairs, boot care and gift cards: left out.
   { name: 'Frye', base: 'https://www.thefryecompany.com', only: ['Shoes'], skip: /pre-?loved|^used$|leather care|boot accessories|gift card/i, ownBrand: true, shoeKinds: true, colors: FRYE_COLORS },
+  // Shoes only, for Cobbler Corner.
+  { name: 'Reebok', base: 'https://www.reebok.com', only: ['Shoes'], types: /^(shoes|boots|work sneakers|cleats|sandals|slides)$/i, ownBrand: true },
+  { name: 'DC Shoes', base: 'https://www.dcshoes.com', only: ['Shoes'], types: /^(sneakers|shoes|boots|winter boots|slides|sandals)$/i, ownBrand: true },
+  // K-Swiss names look like "93426-067-M | ST329 CMF | BLACK/LILAC/WHITE"; this makes it "ST329 CMF Sneaker – Black/Lilac/White".
+  { name: 'K-Swiss', base: 'https://kswiss.com', only: ['Shoes'], types: /^footwear$/i, cap: 200, ownBrand: true, shoeKinds: true, rename: kSwissName },
 ]
 
 const slugOf = (name) => name.replace(/[^a-z0-9]/gi, '_')
@@ -189,6 +205,9 @@ function genderOf(store, product, tags) {
       if (/^men/i.test(type) || has(/^division:Mens$/i)) return 'Men'
       return ''
     case 'Kith':
+      // Sneakers say it in the name: "Nike WMNS Pegasus", "Jordan TD Jordan 4" (GS, PS and TD are children's sizes).
+      if (/\bWMNS\b/.test(product.title)) return 'Women'
+      if (/\b(GS|PS|TD)\b/.test(product.title)) return 'Children'
       if (has(/^kith womens?$/i)) return 'Women'
       if (has(/^kids$/i)) return 'Children'
       if (has(/^mens$|^ea\d+mens$|^mens_/i)) return 'Men'
@@ -322,7 +341,8 @@ function letterSizesIn(raw) {
 const BOTTOMS = ['Jeans', 'Pants', 'Shorts', 'Skirts']
 
 function numericSizeIn(raw, category) {
-  const text = String(raw).trim().replace(/^(shoe )?us\s*/i, '')
+  // Shoes also come as "Womens 5", "Womens 6 / Big Kids 4.5" and "M 5 / W 6.5": the first size is the one the pair is listed under.
+  const text = String(raw).trim().replace(/^(shoe )?us\s*/i, '').replace(category === 'Shoes' ? /^(?:(?:wo)?mens?|m|w)\s+(\d+(?:\.5)?)\b.*$/i : /$^/, '$1')
   if (category === 'Shoes' || category === 'Accessories') return /^\d{1,2}(\.5)?$/.test(text) && Number(text) >= 3 && Number(text) <= 15 ? text : ''
   // Jeans and trousers are often sized by waist in inches (23 to 48), sometimes written "W28".
   const waist = text.match(/^w?(\d{2})w?$/i)?.[1]
@@ -362,7 +382,7 @@ function sizesOf(product, variants, category) {
 // [the store's type field, the word added to the name, words that already say it]
 const SHOE_KINDS = [
   [/booties$/i, 'Bootie', /\bbooties?\b|\bboots?\b/i], [/boots$/i, 'Boot', /\bboots?\b/i], [/loafers$/i, 'Loafer', /\bloafers?\b/i],
-  [/sneakers$/i, 'Sneaker', /\bsneakers?\b/i], [/mules$/i, 'Mule', /\bmules?\b/i], [/clogs$/i, 'Clog', /\bclogs?\b/i],
+  [/sneakers$|^footwear$/i, 'Sneaker', /\bsneakers?\b|\bshoes?\b/i], [/mules$/i, 'Mule', /\bmules?\b/i], [/clogs$/i, 'Clog', /\bclogs?\b/i],
   [/oxfords$/i, 'Oxford', /\boxfords?\b/i], [/sandals$/i, 'Sandal', /\bsandals?\b/i], [/flats$/i, 'Flats', /\bflats\b/i],
 ]
 function shoeKindOf(store, product) {
@@ -400,8 +420,10 @@ function imageOf(product) {
 
 // Compact on purpose: this file is downloaded by every visitor. Fields every item shares
 // (body types, store tier, the check date, the store address) are filled in by the site.
-function convert(store, product) {
+function convert(store, raw) {
+  const product = store.rename ? { ...raw, title: store.rename(String(raw.title)) } : raw
   const tags = tagsOf(product)
+  if (store.types && !store.types.test(String(product.product_type || '').trim())) return null
   if (store.skip && [product.title, product.product_type || '', ...tags].some((text) => store.skip.test(text))) return null
   const variants = (product.variants || []).filter((variant) => variant.available)
   if (variants.length === 0) return null
@@ -615,7 +637,8 @@ for (const store of stores) {
     const key = item && `${item.name}|${item.color}`
     if (item && !seen.has(key)) { seen.add(key); converted.push(item) }
   }
-  const chosen = balanced(converted, PER_STORE_CAP)
+  const chosen = balanced(converted, Math.min(store.cap || PER_STORE_CAP, PER_STORE_CAP))
+  if (store.extraShoes) chosen.push(...converted.filter((item) => item.category === 'Shoes' && store.extraShoes.test(item.brand || '') && !chosen.includes(item)))
   items.push(...chosen)
   summary.push(`${store.name.padEnd(22)} feed ${String(feed.length).padStart(5)}  usable ${String(converted.length).padStart(5)}  added ${String(chosen.length).padStart(4)}`)
 }
