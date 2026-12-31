@@ -162,7 +162,7 @@ const SPELLINGS = [
   [/\bjump suits?\b/g, 'jumpsuit'], [/\bsweat (shirt|pant)(s?)\b/g, 'sweat$1$2'], [/\bear rings?\b/g, 'earrings'], [/\bsun glasses\b/g, 'sunglasses'],
   [/\bturtle neck\b/g, 'turtleneck'], [/\b(pant|track|swim|body|cat) suit(s?)\b/g, '$1suit$2'], [/\bneck lace\b/g, 'necklace'], [/\bover coat(s?)\b/g, 'overcoat$1'], [/\bpea coat(s?)\b/g, 'peacoat$1'], [/\bunder shirt(s?)\b/g, 'undershirt$1'],
   [/\bsleep ?wear\b/g, 'pajamas'], [/\bhigh[ -]heel(?:ed)? (?=boot|bootie|sandal|shoe|pump|loafer|mule)/g, 'heeled '], [/\bhigh[ -]heels?\b/g, 'heels'],
-  [/\b(?:doc|doctor) marten'?s?\b/g, 'dr martens'], [/\bme and em\b/g, 'me+em'], [/\bh and m\b/g, 'h&m'], [/\bdolce and gabbana\b/g, 'dolce & gabbana'],
+  [/\b(?:doc|doctor) marten'?s?\b/g, 'dr martens'], [/\bme and em\b/g, 'me+em'], [/\b(?:the )?frye (?:company|co)\b/g, 'frye'], [/\bh and m\b/g, 'h&m'], [/\bdolce and gabbana\b/g, 'dolce & gabbana'],
 ]
 const PRICE_NOTES = [
   // "$1,000" and "$1k" are numbers; "$50-$100" must keep its dash, which is dropped from words further on.
@@ -353,7 +353,7 @@ const stem = (word) => {
 // finds that brand or honestly finds nothing. Add a name here only if it is made of everyday words or first names.
 const KNOWN_BRANDS = ['free people', 'todd snyder', 'banana republic', 'urban outfitters', 'old navy', 'ralph lauren', 'calvin klein', 'tommy hilfiger', 'michael kors', 'kate spade', 'tory burch', 'marc jacobs', 'jimmy choo', 'louis vuitton', 'saint laurent', 'stella mccartney', 'rag and bone', 'north face', 'american eagle', 'brooks brothers', 'cole haan', 'dr martens', 'fashion nova', 'bottega veneta', 'miu miu', 'golden goose', 'stuart weitzman', 'sam edelman', 'under armour', 'vera wang', 'eileen fisher', 'hugo boss', 'paul smith', 'ted baker', 'river island', 'pretty little thing', 'lucky brand', 'true religion']
 // One-word names that look like, or are one letter from, an everyday word ("hermes" and "here").
-const EXACT_NAMES = new Set(['crocs', 'hermes', 'gucci', 'prada', 'chanel', 'dior', 'fendi', 'celine', 'loewe', 'burberry', 'versace', 'valentino', 'givenchy', 'balenciaga', 'moncler', 'zara', 'mango', 'reformation', 'lululemon', 'revolve', 'coach'])
+const EXACT_NAMES = new Set(['crocs', 'hermes', 'gucci', 'prada', 'chanel', 'dior', 'fendi', 'celine', 'loewe', 'burberry', 'versace', 'valentino', 'givenchy', 'balenciaga', 'moncler', 'zara', 'mango', 'reformation', 'lululemon', 'revolve', 'coach', 'frye', 'sorel'])
 
 const synonymGroups = [
   ['barrel', 'horseshoe', 'balloon', 'curved leg'],
