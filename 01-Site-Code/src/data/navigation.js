@@ -70,6 +70,7 @@ export const menus = [
     to: '/style/gender',
     columns: [
       ['The concierge', [
+        ['Shop by body type', '/body-type'],
         ['Your style edit', '/style/gender'],
         ['Find my match', '/match'],
         ['Find a stylist', '/stylists'],

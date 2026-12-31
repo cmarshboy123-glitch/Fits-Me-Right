@@ -4,6 +4,7 @@
 // Any analytics or advertising code must also check the visitor's consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
+import { AI_PICKS_OPEN } from './services'
 import { BUSINESS_TYPE, LEGAL_NAME, POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
 export const LEGAL_UPDATED = 'December 26, 2026'
@@ -56,7 +57,7 @@ export const legalPages = {
       },
       {
         h: 'Style and fit suggestions',
-        p: ['The Fit Guide, body-type options and recommendations are general styling suggestions drawn from published sources. They are opinions, not professional advice, and they won’t suit everybody. Sizing varies by brand, so always check a store’s own size chart.'],
+        p: ['The Fit Guide, body-type options and recommendations are general styling suggestions drawn from published sources. They are opinions, not professional advice, and they won’t suit everybody. Sizing varies by brand, so always check a store’s own size chart.', ...(AI_PICKS_OPEN ? ['On Shop by body type, an AI chooses among pieces already on our site. It can make mistakes, so treat its picks as ideas.'] : [])],
       },
       {
         h: 'Delivery information',
@@ -123,7 +124,7 @@ export const legalPages = {
       },
       {
         h: 'Body types, sizes and fit',
-        p: ['Stores don’t publish which body type an item suits, so for items collected from stores, every body type for that collection is listed and the body-type filter doesn’t narrow them. Sizes are the ones the store listed on the date shown; some listings have none. Use the Fit Guide for ideas, and the store’s size chart for fit.'],
+        p: ['Stores don’t publish which body type an item suits, so for items collected from stores, every body type for that collection is listed and the body-type filter doesn’t narrow them. Sizes are the ones the store listed on the date shown; some listings have none. Use the Fit Guide for ideas, and the store’s size chart for fit.', AI_PICKS_OPEN ? 'Shop by body type looks for the clothes the Fit Guide suggests, then an AI (Claude, made by Anthropic) chooses among the pieces we found. It reads the listing’s words, not photos, and can only choose pieces already on our site. It is sent the body type you chose, the Fit Guide’s tips and the listings we found, but not your name, email or account.' : 'Shop by body type looks for the clothes the Fit Guide suggests in our listings’ names, colors and categories.'],
       },
       {
         h: 'The Fit Guide',
