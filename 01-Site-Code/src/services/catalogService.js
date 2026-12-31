@@ -1,6 +1,6 @@
 import { slugify } from '../utils/slugify'
 import { registerCatalogWords } from '../utils/searchIntent'
-import { correctCategory } from '../utils/garment'
+import { correctCategory, correctGender } from '../utils/garment'
 import { guideFor, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
 
 export const API_URL = 'https://fits-me-right-api-6d1474833fcd.herokuapp.com/api/products'
@@ -161,7 +161,8 @@ async function fetchCatalog() {
     // Stores file some pieces under the wrong category; the name decides (see utils/garment.js). Hand-checked ones are right.
     .map((product) => {
       const category = product.tuxedo || !product.productUrl ? product.category : correctCategory(product)
-      return category === product.category ? product : { ...product, category }
+      const gender = correctGender(product)
+      return category === product.category && gender === product.gender ? product : { ...product, category, gender }
     })
   // Items with a real store photo come first (mixed across stores); the rest use an illustration placeholder.
   const hasPhoto = (product) => /^https?:\/\//.test(product.imageUrl || '')
