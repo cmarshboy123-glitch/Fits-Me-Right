@@ -9,7 +9,7 @@ A fashion discovery site: shoppers search real products from many stores by body
 - `01-Site-Code/` the React 19 + Vite + React Router 7 + Tailwind site (this is where most work happens)
 - `02-Public-Assets/` images, copied into `public/assets` by `scripts/copy-assets.mjs` on install and build
 - `03-Server-Code/` the Express + Prisma API on Heroku (product database)
-- Run it: `cd 01-Site-Code && npm install && npm run dev`. Build: `npm run build`. Data checks: `npm run audit`.
+- Run it: `cd 01-Site-Code && npm install && npm run dev`. Build: `npm run build` (it stops first if the business details in `src/data/privacyPolicy.js` are missing: `npm run check:business`). Data checks: `npm run audit`.
 - Read `01-Site-Code/README.md` (catalog, shop filters, fit guide, affiliate links, sample listings) and `01-Site-Code/HOSTING.md` (hosting, DNS, going live) before changing those areas.
 
 ## Design direction (set by the owner, Nov 2026)
