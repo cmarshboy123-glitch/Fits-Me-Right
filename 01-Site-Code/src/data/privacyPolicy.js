@@ -3,11 +3,11 @@
 // Do not reword it without the owner's OK. If the site starts doing something the policy does not cover, tell the owner.
 // Change POLICY_UPDATED whenever the policy text changes. No street address is shown, at the owner's request (December 2026).
 
-// NOT READY TO PUBLISH: put the corporation's exact registered name here first (the owner has to supply it).
-export const LEGAL_NAME = '[LEGAL COMPANY NAME]'
+// The corporation's registered name, as given on December 31, 2026.
+export const LEGAL_NAME = 'Fits Me Right'
 export const BUSINESS_TYPE = 'a California corporation'
 export const POLICY_EFFECTIVE = 'December 26, 2026'
-export const POLICY_UPDATED = 'December 27, 2026'
+export const POLICY_UPDATED = 'December 31, 2026'
 const BRAND_NAME = 'Fits Me Right'
 const WEBSITE_URL = 'fitsmeright.com'
 const CONTACT_EMAIL = 'hello@fitsmeright.com'
