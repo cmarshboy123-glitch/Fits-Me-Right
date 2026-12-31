@@ -53,7 +53,7 @@ export function suitsIdea(product, search) {
 }
 
 // Only results that match the whole search. When the search had to be loosened, that is nobody's idea of a match here.
-function strictSearch(products, words) {
+export function strictSearch(products, words) {
   const found = searchCatalog(products, words)
   if (found.relaxed || found.partial) return []
   return found.exactCount ? found.results.slice(0, found.exactCount) : found.results
@@ -61,7 +61,7 @@ function strictSearch(products, words) {
 
 // A short, varied list: the closest matches first, then one piece per store in turn, and one color of each style.
 // Closest means the listing itself uses the words ("shorts with belt" isn't a belt) and is filed with most of the others.
-function shortlist(products, { search, type, taken }) {
+export function shortlist(products, { search, type, taken }) {
   const words = shapeWords(search)
   const named = new Set(products.filter((product) => saysAll(`${product.name.split(/ with /i)[0]} ${product.color || ''}`, words)))
   // Counted by store, so one store's forty pinstripe caps don't decide what a pinstripe piece is.
