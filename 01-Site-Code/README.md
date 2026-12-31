@@ -23,6 +23,8 @@ Natural-language searches are parsed into structured intent. For example, `black
 
 ## Real items from store feeds
 
+Reebok, K-Swiss and DC Shoes are also read for shoes only. Adidas, Nike, New Balance, Converse, Vans, Puma and ASICS have no readable product list, so their pairs come from Kith, which sells them: `extraShoes` keeps all of Kith's pairs by the brands in `SNEAKER_BRANDS`, on top of the 500-per-store limit.
+
 Frye (added December 30, 2026) is read for shoes only, for Cobbler Corner. The builder leaves out its used ("Pre-Loved") pairs, adds the kind of shoe to names that don't say it ("Billy Pull On Boot"), and gives its own color names a plain color (`FRYE_COLORS`). Sorel's site turns automated visits away, so its pairs can't be listed: Cobbler Corner links to its store instead (`brandStores` in `src/pages/CobblerCorner.jsx`).
 
 `public/catalog-extra.json` holds about 24,100 real, in-stock products (real name, price, photo, in-stock sizes and exact product page; last refreshed December 2, 2026) from about 65 clothing stores: those that publish a public product feed (Kith, Everlane, Faherty, Cult Gaia, Frame and others; the list is in `work/build-extra-catalog.mjs`), plus ME+EM, whose product pages are read directly because it has no feed. Only stores that price in US dollars are used. The site adds the items to whatever the API returns (`src/services/catalogService.js`). The file is stored compactly (shared values in tables, one short row per item, about 0.9 MB over the wire), the search code keeps its per-item lookup tables small, and the page header only loads the catalog once someone uses search. Refresh prices and stock with:
