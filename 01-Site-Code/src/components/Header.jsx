@@ -12,6 +12,7 @@ import { outboundRel } from '../utils/affiliate'
 import { formatPrice } from '../utils/currency'
 import { menus } from '../data/navigation'
 import BrandMark from './BrandMark'
+import { photoProps } from '../utils/photos'
 
 // Boutique header: a thin announcement line, then three menus on the left (each opening a panel of small-caps
 // columns and one photo), the logo in the middle, and search, wishlist and account on the right.
@@ -294,7 +295,7 @@ function HeaderSearch({ className = '', autoFocus = false, onSearched }) {
                 const view = viewHandlers(product)
                 return (
                   <a key={product.id} id={rowId(index)} role="option" aria-selected={active === index} tabIndex={-1} href={product.productUrl} target="_blank" rel={outboundRel(product.productUrl)} onMouseDown={(event) => event.preventDefault()} {...view} onClick={(event) => { view.onClick(event); setShowSuggestions(false); setActive(-1) }} className={`flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-2.5 text-left transition hover:bg-neutral-50 ${active === index ? 'bg-neutral-100' : ''}`}>
-                    <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="h-12 w-9 shrink-0 bg-[#F3F2EF] object-contain mix-blend-multiply" />
+                    <img {...photoProps(product.imageUrl, '48px')} alt="" referrerPolicy="no-referrer" className="h-12 w-9 shrink-0 bg-[#F3F2EF] object-contain mix-blend-multiply" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px]">{product.name}</span>
                       <span className="block truncate text-[10px] uppercase tracking-[.12em] text-neutral-500">{product.vendor}</span>

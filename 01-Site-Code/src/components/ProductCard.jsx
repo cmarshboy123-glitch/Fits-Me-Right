@@ -10,6 +10,7 @@ import { formatPrice } from '../utils/currency'
 import { checkedAt, useLivePrice } from '../utils/livePrice'
 import { viewHandlers } from '../utils/recentlyViewed'
 import { shareProduct } from '../utils/share'
+import { photoProps } from '../utils/photos'
 
 export default function ProductCard({ product, live: checkLive = false }) {
   const { isSaved, toggle } = useWishlist()
@@ -56,7 +57,7 @@ export default function ProductCard({ product, live: checkLive = false }) {
           // (multiply lets the white blend into the grey stage), and fall back to the
           // illustration if the image ever disappears.
           <img
-            src={product.imageUrl}
+            {...photoProps(product.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')}
             alt={`${product.brand} ${product.name}`}
             className="h-full w-full object-contain p-4 mix-blend-multiply transition duration-700 group-hover:scale-[1.03]"
             loading="lazy"
@@ -65,7 +66,7 @@ export default function ProductCard({ product, live: checkLive = false }) {
           />
         ) : (
           <img
-            src={product.imageUrl}
+            {...photoProps(product.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')}
             alt={`Original product-specific catalog rendering of ${product.color ? `${product.color} ` : ''}${product.name}`}
             className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
             loading="lazy"
