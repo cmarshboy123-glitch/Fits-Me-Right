@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useConsent } from '../context/ConsentContext'
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
+import { privacySignalOn } from '../utils/consent'
 
 const outlineButton = 'min-h-11 flex-1 border border-neutral-950 px-4 text-[11px] font-semibold uppercase tracking-[.14em] text-neutral-950 transition hover:bg-neutral-100 sm:flex-none sm:px-6'
 const solidButton = 'min-h-11 flex-1 bg-neutral-950 px-4 text-[11px] font-semibold uppercase tracking-[.14em] text-white transition hover:bg-neutral-700 sm:flex-none sm:px-6'
@@ -57,7 +58,7 @@ function Settings() {
   useEffect(() => {
     if (!settingsOpen) return undefined
     setAnalytics(Boolean(choice?.analytics))
-    setMarketing(Boolean(choice?.marketing))
+    setMarketing(Boolean(choice?.marketing) && !privacySignalOn())
     opener.current = document.activeElement
     dialog.current?.focus()
     const onKey = (event) => {
@@ -79,10 +80,11 @@ function Settings() {
 
   if (!settingsOpen) return null
 
+  const signal = privacySignalOn()
   const rows = [
     ['Strictly necessary', 'Keeps your wishlist, shopping bag, recently viewed pieces, Look Book and saved style profiles on this device, keeps you signed in if you have an account, and remembers this choice. Always on.', true, true, () => {}, 'cookie-necessary'],
     ['Analytics', 'Would count visits so we can see what to improve. None is in use today. If we add it, it stays off unless you turn it on here.', analytics, false, setAnalytics, 'cookie-analytics'],
-    ['Advertising and affiliate', AFFILIATES_ACTIVE ? 'Lets a store’s affiliate network record that you came from us when you click through, so the store can credit us if you buy. It costs you nothing. Off unless you turn it on; with it off, store links go straight to the store. We use no advertising cookies.' : 'Would let store and affiliate partners recognise that you came from us. None is in use today. If we add it, it stays off unless you turn it on here.', marketing, false, setMarketing, 'cookie-marketing'],
+    ['Advertising and affiliate', AFFILIATES_ACTIVE ? 'Lets a store’s affiliate network record that you came from us when you click through, so the store can credit us if you buy. It costs you nothing. Off unless you turn it on; with it off, store links go straight to the store. We use no advertising cookies.' : 'Would let store and affiliate partners recognise that you came from us. None is in use today. If we add it, it stays off unless you turn it on here.', marketing, signal, setMarketing, 'cookie-marketing', signal && 'Your browser is sending a “don’t sell or share my data” signal (Global Privacy Control), so this stays off.'],
   ]
 
   return (
@@ -95,13 +97,14 @@ function Settings() {
         <p className="mt-2 text-[13px] leading-5 text-neutral-600">Choose what Fits Me Right may remember in your browser. You can change this any time with “Cookie settings” at the bottom of every page. Details are in our <Link to="/privacy" onClick={closeSettings} className="underline underline-offset-4">privacy page</Link>.</p>
 
         <ul className="mt-6 divide-y divide-neutral-200 border-y border-neutral-200">
-          {rows.map(([title, text, on, locked, setter, id]) => (
+          {rows.map(([title, text, on, locked, setter, id, note]) => (
             <li key={id} className="flex items-start justify-between gap-4 py-5">
               <div>
-                <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.18em] text-neutral-950">{title}{locked ? ' (always on)' : ''}</label>
+                <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.18em] text-neutral-950">{title}{locked ? (on ? ' (always on)' : ' (off)') : ''}</label>
                 <p className="mt-2 text-[13px] leading-5 text-neutral-600">{text}</p>
+                {note && <p className="mt-2 text-[13px] font-medium leading-5 text-neutral-950">{note}</p>}
               </div>
-              <Switch id={id} checked={on} onChange={setter} disabled={locked} label={`${title}${locked ? ', always on' : ''}`} />
+              <Switch id={id} checked={on} onChange={setter} disabled={locked} label={`${title}${locked ? (on ? ', always on' : ', kept off by your browser’s privacy signal') : ''}`} />
             </li>
           ))}
         </ul>
