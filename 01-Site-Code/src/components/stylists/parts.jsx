@@ -6,6 +6,7 @@ import { outboundRel } from '../../utils/affiliate'
 import { formatPrice } from '../../utils/currency'
 import { BODY_TYPES, BUDGETS, DRESSES } from '../../data/stylists'
 import { field, occasions, smallLabel } from '../lookbook/shared'
+import { photoProps } from '../../utils/photos'
 
 export const linkButton = 'inline-flex min-h-11 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.16em] underline decoration-neutral-300 underline-offset-[6px] transition hover:decoration-neutral-950'
 export const eyebrow = 'text-[11px] font-medium uppercase tracking-[.22em] text-neutral-500'
@@ -67,7 +68,7 @@ export function PieceCard({ piece, onRemove, plain = false }) {
   return (
     <div className="min-w-0">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F3F2EF]">
-        {piece.imageUrl && <img src={piece.imageUrl} alt={piece.name} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" />}
+        {piece.imageUrl && <img {...photoProps(piece.imageUrl, '(min-width: 1440px) 336px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw')} alt={piece.name} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain p-3 mix-blend-multiply" />}
         {onRemove
           ? <button type="button" onClick={onRemove} className="absolute right-1 top-1 min-h-9 bg-white/90 px-2 text-[10px] font-semibold uppercase tracking-[.14em]">Remove</button>
           : !plain && toggle && <button type="button" onClick={() => toggle(piece)} aria-pressed={Boolean(saved)} aria-label={saved ? `Remove ${piece.name} from your wishlist` : `Save ${piece.name} to your wishlist`} className="absolute right-1 top-1 grid h-10 w-10 place-items-center"><Heart size={17} strokeWidth={1.4} className={saved ? 'fill-black' : ''} /></button>}
