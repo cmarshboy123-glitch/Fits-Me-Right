@@ -16,6 +16,7 @@ const DEFAULT_DESCRIPTION = 'Fits Me Right is your fashion concierge — search 
 const routes = [
   [/^\/$/, DEFAULT_TITLE, DEFAULT_DESCRIPTION],
   [/^\/shop\b/, 'Shop the Marketplace', 'Search clothing, shoes, jewelry and accessories across dozens of stores at once, filtered by body type, size, color, price and brand.'],
+  [/^\/body-type\b/, 'Shop by Body Type', 'Choose your body type and see real pieces from our stores, picked to follow our Fit Guide’s suggestions.'],
   [/^\/fit-guide\b/, 'Fit Guide — Styling Tips by Body Type', 'Short, sourced styling suggestions for six women’s and six men’s body types, each with shortcuts into the shop.'],
   [/^\/fast\b/,'Need It Fast — Same-Day Delivery & Pickup', 'Need a tuxedo, suit or dress today? See same-day delivery through DoorDash, store pickup, and what is realistic for your deadline.'],
   [/^\/cobbler-corner\b/, 'Cobbler Corner — Shoes', 'Compare sneakers, boots, sandals, heels and more across leading retailers, then step directly into the store.'],
