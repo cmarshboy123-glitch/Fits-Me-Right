@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import BodyShape from '../components/BodyShape'
+import ProductCard from '../components/ProductCard'
+import { ProductGridSkeleton } from '../components/ProductGrid'
+import { fitGuide } from '../data/fitGuide'
+import { categoryLabel } from '../data/navigation'
+import { AI_PICKS_OPEN } from '../data/services'
+import { getRealProducts } from '../services/catalogService'
+import { aiPicks, bodyCategories, guideFor, ideasFor, matchedPicks, shortlistsFor } from '../utils/bodyTypePicks'
+import { SIZE_OPTIONS } from '../utils/sizes'
+
+const PRICES = [['', 'Any price'], ['budget', 'Under $60'], ['treat', '$60 to $179'], ['splurge', '$180 and up']]
+const field = 'min-h-11 w-full border border-neutral-300 bg-white px-3 text-sm outline-none transition focus:border-neutral-900'
+const label = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500'
+const link = 'inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.14em] underline underline-offset-[6px]'
+
+function Choice({ text, value, onChange, options }) {
+  return (
+    <label><span className={label}>{text}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className={field}>
+        {options.map(([option, name]) => <option key={option} value={option}>{name}</option>)}
+      </select>
+    </label>
+  )
+}
+
+export default function BodyTypeShop() {
+  const [params, setParams] = useSearchParams()
+  const gender = params.get('gender') === 'Men' ? 'Men' : 'Women'
+  const guide = guideFor(gender, params.get('type'))
+  const type = guide?.type || ''
+  const oneOf = (key, options) => (options.includes(params.get(key)) ? params.get(key) : '')
+  const category = oneOf('category', bodyCategories(gender))
+  const priceTier = oneOf('priceTier', PRICES.map(([value]) => value))
+  const size = oneOf('size', SIZE_OPTIONS.map(([, value]) => value))
+
+  const [result, setResult] = useState(null) // { groups, ai, note }
+  const [busy, setBusy] = useState(false)
+  const latest = useRef(0)
+  const resultsRef = useRef(null)
+  const panelRef = useRef(null)
+
+  // Any change of choice clears the old picks, so what's shown always belongs to the choices above it.
+  const choices = [gender, type, category, priceTier, size].join('|')
+  useEffect(() => { latest.current += 1; setResult(null); setBusy(false) }, [choices])
+  useEffect(() => { getRealProducts().catch(() => {}) }, [])
+  useEffect(() => () => { latest.current += 1 }, [])
+
+  const update = (changes) => setParams((current) => {
+    const next = new URLSearchParams(current)
+    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)))
+    return next
+  }, { replace: true, preventScrollReset: true })
+
+  // On a phone the choices sit below the tiles, so bring them into view after a tap.
+  const tapped = useRef(false)
+  const chooseType = (next) => {
+    tapped.current = true
+    update({ gender, type: next })
+  }
+  useEffect(() => {
+    if (tapped.current) panelRef.current?.scrollIntoView({ block: 'nearest' })
+    tapped.current = false
+  }, [type])
+
+  const choose = async () => {
+    latest.current += 1
+    const asked = latest.current
+    const show = (next) => { if (latest.current === asked) { setResult(next); setBusy(false) } }
+    setBusy(true)
+    setResult(null)
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ block: 'start' }))
+    try {
+      const catalog = await getRealProducts()
+      if (latest.current !== asked) return
+      const groups = shortlistsFor(catalog, { gender, type, category, priceTier, size })
+      if (!groups.length || !AI_PICKS_OPEN) return show({ groups: matchedPicks(groups), ai: false })
+      try {
+        show({ groups: await aiPicks(groups, { gender, type }), ai: true })
+      } catch {
+        show({ groups: matchedPicks(groups), ai: false, note: 'Our AI couldn’t choose just now, so these come from our own matching.' })
+      }
+    } catch {
+      show({ groups: [], failed: true })
+    }
+  }
+
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-14 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="text-3xl sm:text-4xl">Shop by body type.</h1>
+        <p className="mt-4 text-sm leading-6 text-neutral-600">{AI_PICKS_OPEN ? 'Choose the shape closest to yours. Our AI picks pieces from the stores on this site, following our Fit Guide.' : 'Choose the shape closest to yours. We find pieces from the stores on this site that follow our Fit Guide.'}</p>
+      </div>
+
+      <div className="mt-10 flex justify-center gap-8" role="group" aria-label="Collection">
+        {Object.keys(fitGuide).map((value) => (
+          <button key={value} type="button" aria-pressed={gender === value} onClick={() => update({ gender: value, type: '', category: '' })} className={`min-h-11 border-b text-[11px] font-semibold uppercase tracking-[.18em] transition ${gender === value ? 'border-neutral-950' : 'border-transparent text-neutral-500 hover:text-neutral-950'}`}>{value}</button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 border-l border-t border-neutral-300 sm:grid-cols-3 lg:grid-cols-6" role="group" aria-label="Body type">
+        {fitGuide[gender].map((entry) => (
+          <button key={entry.type} type="button" aria-pressed={type === entry.type} onClick={() => chooseType(entry.type)} className={`flex min-h-56 flex-col items-center justify-between gap-3 border-b border-r border-neutral-300 p-4 text-center transition-colors ${type === entry.type ? 'bg-neutral-950 text-white' : 'bg-white hover:bg-neutral-100'}`}>
+            <BodyShape type={entry.type} gender={gender} />
+            <span><span className="block text-base font-semibold">{entry.type}</span><span className={`mt-1 block text-xs leading-5 ${type === entry.type ? 'text-neutral-300' : 'text-neutral-600'}`}>{entry.also}</span></span>
+          </button>
+        ))}
+      </div>
+
+      {guide && (
+        <div ref={panelRef} className="mt-10 grid scroll-mb-6 scroll-mt-28 gap-8 border border-neutral-300 bg-white p-5 sm:p-8 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl">{type}</h2>
+            <p className="mt-3 text-sm leading-6 text-neutral-700">{guide.blurb}</p>
+            <p className="mt-3 text-sm leading-6 text-neutral-700">Our Fit Guide suggests: {ideasFor(guide).map((idea) => idea.label.toLowerCase().replace('2xl', '2XL')).join(', ')}.</p>
+            <Link to={`/fit-guide?gender=${gender}&type=${encodeURIComponent(type)}`} className={`${link} mt-2`}>Read the Fit Guide</Link>
+          </div>
+          <div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Choice text="Item" value={category} onChange={(value) => update({ category: value })} options={[['', 'Fit Guide ideas'], ...bodyCategories(gender).map((value) => [value, categoryLabel(value)])]} />
+              <Choice text="Price" value={priceTier} onChange={(value) => update({ priceTier: value })} options={PRICES} />
+              <Choice text="Size" value={size} onChange={(value) => update({ size: value })} options={SIZE_OPTIONS.map(([name, value]) => [value, name])} />
+            </div>
+            <button type="button" onClick={choose} disabled={busy} className="mt-5 min-h-12 w-full bg-neutral-950 px-8 text-xs font-semibold uppercase tracking-[.14em] text-white transition hover:bg-neutral-700 disabled:opacity-50 sm:w-auto">{busy ? 'Choosing…' : 'Choose pieces for me'}</button>
+            {AI_PICKS_OPEN && <p className="mt-4 text-xs leading-5 text-neutral-500">Pressing this sends your body type and matching listings from our site to an AI service, Claude by Anthropic. Your name, email and account aren&rsquo;t sent.</p>}
+          </div>
+        </div>
+      )}
+
+      <div ref={resultsRef} className="scroll-mt-28" aria-live="polite">
+        {busy && <div className="mt-14"><ProductGridSkeleton count={4} label="Choosing pieces…" /></div>}
+        {result?.failed && <p className="mt-14 text-center text-sm leading-6 text-neutral-600">We couldn&rsquo;t load our listings. Check your connection and try again.</p>}
+        {result && !result.failed && !result.groups.length && (
+          <div className="mt-14 text-center">
+            <h2 className="text-2xl">Nothing on our site fits all of that.</h2>
+            <p className="mt-3 text-sm leading-6 text-neutral-600">Try another item, price or size.</p>
+          </div>
+        )}
+        {result?.groups.length > 0 && (
+          <>
+            <div className="mt-14 border-b border-neutral-300 pb-5">
+              <h2 className="text-2xl">{result.ai ? `Picked by AI for ${type}` : `Pieces for ${type}`}</h2>
+              <p className="mt-2 max-w-2xl text-[13px] leading-5 text-neutral-600">{result.note ? `${result.note} ` : ''}Every piece is from a store on this site. We match the listing&rsquo;s words, not how it fits, so check the store&rsquo;s size chart.</p>
+            </div>
+            {result.groups.map((group) => (
+              <section key={group.label} className="mt-10" aria-label={group.label}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-xl">{group.label}</h3>
+                  <Link to={`/shop?${new URLSearchParams({ gender, ...(group.search ? { q: group.search } : { category }), ...(priceTier ? { priceTier } : {}), ...(size ? { size } : {}) })}`} className={`${link} shrink-0`}>See more</Link>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-4 lg:grid-cols-4">
+                  {group.picks.map(({ product, why }) => (
+                    <div key={product.id} className="min-w-0">
+                      <ProductCard product={product} />
+                      {why && <p className="mt-1 border-t border-neutral-200 pt-2 text-xs leading-5 text-neutral-600"><span className="font-semibold text-neutral-950">Fit Guide tip:</span> {why}</p>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+    </section>
+  )
+}

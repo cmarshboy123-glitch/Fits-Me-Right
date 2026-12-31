@@ -1,3 +1,4 @@
+import { AI_PICKS_OPEN } from '../data/services'
 import { Link } from 'react-router-dom'
 import SupportPage from '../components/SupportPage'
 import { useConsent } from '../context/ConsentContext'
@@ -40,6 +41,11 @@ const groups = [
         q: 'Do you offer sizing and style advice?',
         a: 'Our Fit Guide collects published stylist tips by body type, the Style Edit narrows the shop to your body type, budget and occasion, and you can ask one of our independent stylists for personal advice (see Stylists below). For a question about one item, write to us and we’ll do our best.',
         link: ['/fit-guide', 'Open the Fit Guide'],
+      },
+      {
+        q: 'How does Shop by body type choose pieces?',
+        a: `You choose a body type and, if you like, a category, price and size. We look through our own listings for the clothes our Fit Guide suggests${AI_PICKS_OPEN ? ', and an AI chooses among them. It can only choose pieces already on our site, and it reads the listing rather than the photo' : ''}. Stores don’t say which body type a piece suits, so check the store’s size chart.`,
+        link: ['/body-type', 'Shop by body type'],
       },
       {
         q: 'Can I sell my own clothes on Fits Me Right?',

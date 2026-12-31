@@ -12,6 +12,8 @@ import { luxuryRetailers, webSearchDestinations } from '../utils/retailers'
 import { outboundRel } from '../utils/affiliate'
 import { roughUsd } from '../utils/currency'
 import { isSportswear, SPORT_KINDS, sportKind } from '../utils/sportswear'
+import { BODY_SIGNALS, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
+import { SIZE_OPTIONS, sizeKey, sizeMatches } from '../utils/sizes'
 import { doorDashSearchUrl, fastDeliveryFor, mapsSearchUrl, urgencyPattern, withoutUrgency } from '../utils/fastDelivery'
 
 // The tiers are exact: budget is under $60, treat is $60 to $179.99, splurge is $180 and up.
@@ -24,38 +26,25 @@ const CATEGORY_RANK = { Dresses: 0, Tops: 0, Pants: 0, Jeans: 0, Skirts: 0, Shor
 
 // Stores rarely say which body types a piece suits, so almost every listing carries all of them and picking one
 // would change nothing. Where a listing does say it (petite, tall, plus in the name) we narrow to those.
-const BODY_SIGNALS = { Petite: /petite/i, Tall: /\btall\b/i, Plus: /\bplus\b|\bcurve\b|\b[1-4]x\b/i, 'Big & Tall': /\bbig\b|\btall\b/i }
 function bodyTypeMatches(product, selected) {
   if (!selected) return true
   const signal = BODY_SIGNALS[selected]
   if (signal && product.fromFeed) return signal.test(product.name || '')
+  // Pieces cut for another height or size range ("Petite", "Tall", "Plus" in the name) don't belong.
+  if (wrongCut(product.name || '', selected)) return false
   return Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
 }
 // Body types without a word stores use (Curvy, Straight, Slim, Broad and so on) don't narrow anything. Instead the
 // shapes our Fit Guide suggests for that body type (its "shop" searches, for example pencil skirts for Curvy) come
 // first. A piece counts when its name has every word of one of those searches.
-const shapeWords = (term) => term.toLowerCase().replace(/-/g, ' ').replace(/\bsize \S+/g, '').split(/\s+/).filter(Boolean).map((word) => word.replace(/s$/, ''))
 function shapeGuide(gender, selected) {
   if (!selected || BODY_SIGNALS[selected]) return null
   const entry = (fitGuide[gender] || []).find((item) => item.type === selected) || [...fitGuide.Women, ...fitGuide.Men].find((item) => item.type === selected)
   if (!entry) return null
-  return { labels: entry.shop.map(([label]) => label), terms: entry.shop.map(([, words]) => shapeWords(words)), gender: fitGuide.Women.includes(entry) ? 'Women' : 'Men' }
+  return { labels: entry.shop.map(([label]) => label), terms: entry.shop.map(([, words]) => words), gender: fitGuide.Women.includes(entry) ? 'Women' : 'Men' }
 }
-function suitsShape(product, guide) {
-  const words = ` ${(product.name || '').toLowerCase().replace(/[-/]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).map((word) => word.replace(/s$/, '')).join(' ')} `
-  return guide.terms.some((term) => term.every((word) => words.includes(` ${word} `)))
-}
+const suitsShape = (product, guide) => guide.terms.some((term) => suitsIdea(product, term))
 
-// The Size filter. Sizes come from the store feeds (the sizes a store listed as in stock on the feed date),
-// so a piece with no size list is left out while a size is chosen. XXL and 2XL are the same size.
-const SIZE_OPTIONS = [['All sizes', ''], ...['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].map((size) => [size, size.toLowerCase()]), ...['0', '2', '4', '6', '8', '10', '12', '14', '16'].map((size) => [`Size ${size}`, size]), ['One size', 'one size']]
-const sizeKey = (size) => String(size).trim().toLowerCase().replace(/^0+(?=\d)/, '').replace(/^xxxl$/, '3xl').replace(/^xxl$/, '2xl').replace(/^os$|^o\/s$|^one size fits all$/, 'one size')
-function sizeMatches(product, size) {
-  if (!size) return true
-  // Links typed or shared by hand may say size=M or size=XXL; the menu writes size=m.
-  const wanted = sizeKey(size)
-  return [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].some((listed) => sizeKey(listed) === wanted)
-}
 // Words in a search that ask for a fit stores do name (a petite blazer, tall jeans, plus-size dresses).
 const FIT_WORDS = [['petite', /\bpetites?\b/i], ['tall', /\btall\b/i], ['plus size', /\bplus(?:[- ]size)?\b|\bcurve\b/i]]
 
@@ -411,7 +400,7 @@ export default function Shop() {
       {bodyType && !BODY_SIGNALS[bodyType] && loaded && (
         <p className="mt-3 text-[12px] leading-5 text-neutral-500">
           {shape && shapeCount > 0
-            ? <>Shapes our Fit Guide suggests for {bodyType.toLowerCase()} figures ({shape.labels.join(', ').toLowerCase()}) come first: {shapeCount.toLocaleString()} {shapeCount === 1 ? 'piece' : 'pieces'} here. Stores don&rsquo;t say which body types a piece suits, so nothing else is hidden.{' '}</>
+            ? <>Shapes our Fit Guide suggests for {bodyType.toLowerCase()} figures ({shape.labels.join(', ').toLowerCase()}) come first: {shapeCount.toLocaleString()} {shapeCount === 1 ? 'piece' : 'pieces'} here. Pieces labelled for another height or size range are left out. Stores don&rsquo;t say which body types the rest suit, so you still see them after those.{' '}</>
             : <>Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results{shape ? ', and none of them is a shape our Fit Guide suggests for it' : ''}.{' '}</>}
           <Link to={`/fit-guide?gender=${shape?.gender || (gender === 'Men' ? 'Men' : 'Women')}`} className="underline underline-offset-4">Styling tips for {bodyType.toLowerCase()} shapes</Link>
         </p>

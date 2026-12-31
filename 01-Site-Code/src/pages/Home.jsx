@@ -29,6 +29,7 @@ export default function Home() {
       <section className="border-b border-neutral-200 bg-white px-4 py-10 text-center" aria-label="What Fits Me Right does">
         <p className="mx-auto max-w-2xl font-serif text-2xl italic leading-snug sm:text-3xl">Every store, one search, sorted by your size, shape and budget.</p>
         <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1">
+          <Link to="/body-type" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Shop by body type</Link>
           <Link to="/style/gender" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Start your style edit</Link>
           <Link to="/match" className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[.18em] underline underline-offset-[6px]">Describe a piece</Link>
         </p>
