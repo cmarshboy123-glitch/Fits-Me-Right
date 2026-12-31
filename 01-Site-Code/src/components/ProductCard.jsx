@@ -80,11 +80,12 @@ export default function ProductCard({ product, live: checkLive = false }) {
           aria-label={saved ? `Remove ${product.name} from your wishlist` : `Save ${product.name} to your wishlist`}
           className="absolute right-1 top-1 z-10 grid h-11 w-11 place-items-center"
         >
-          <Heart size={19} strokeWidth={1.4} fill={saved ? '#111' : 'none'} stroke="#111" />
+          {/* A pale disc behind each icon keeps it visible on dark photos. */}
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/80"><Heart size={18} strokeWidth={1.4} fill={saved ? '#111' : 'none'} stroke="#111" /></span>
         </button>
         {isExact && (
-          <button type="button" onClick={() => shareProduct(product)} aria-label={`Share ${product.name}`} title="Share" className="absolute right-1 top-12 z-10 grid h-11 w-11 place-items-center">
-            <Share2 size={18} strokeWidth={1.4} stroke="#111" aria-hidden="true" />
+          <button type="button" onClick={() => shareProduct(product)} aria-label={`Share ${product.name}`} title="Share" className="absolute right-1 top-11 z-10 grid h-11 w-11 place-items-center">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/80"><Share2 size={16} strokeWidth={1.4} stroke="#111" aria-hidden="true" /></span>
           </button>
         )}
       </div>
