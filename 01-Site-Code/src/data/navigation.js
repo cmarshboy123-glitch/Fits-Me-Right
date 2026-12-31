@@ -1,3 +1,4 @@
+import { GURU_OPEN } from './services'
 // One map of how the site is organised, shared by the header menus, the footer and the shop's category row,
 // so a link added here shows up everywhere it should. Layout follows the boutique pattern (Women, Men, Find your fit,
 // each opening a menu of small-caps columns with plain links and one photo).
@@ -70,6 +71,7 @@ export const menus = [
     to: '/style/gender',
     columns: [
       ['The concierge', [
+        ...(GURU_OPEN ? [['Consult the Fashion Guru', '/concierge']] : []),
         ['Shop by body type', '/body-type'],
         ['Your style edit', '/style/gender'],
         ['Find my match', '/match'],

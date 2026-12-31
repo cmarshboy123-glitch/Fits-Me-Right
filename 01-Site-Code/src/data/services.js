@@ -8,6 +8,10 @@ export const EMAILS_OPEN = false
 // pieces (the server also needs AI_PICKS_ENABLED and a key; steps in 03-Server-Code/README.md).
 export const AI_PICKS_OPEN = false
 
+// The concierge service: a chat with the AI Fashion Guru (/concierge). Off: no links to it, and the page says it isn't
+// open yet. The server also needs FASHION_GURU_ENABLED and a key (steps in 03-Server-Code/README.md).
+export const GURU_OPEN = false
+
 // What each step of an order is called, for the shopper.
 export const ORDER_STATUS = {
   requested: ['Waiting for your quote', 'We’re checking your pieces with the stores. You haven’t paid anything.'],
