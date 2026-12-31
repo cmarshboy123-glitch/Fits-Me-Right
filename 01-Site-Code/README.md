@@ -60,9 +60,15 @@ Every search box (Shop, header, Cobbler Corner, Thrift & Vintage, Just Jewels) g
 - **Prices.** `under`, `over`, `up to`, `or less`, `$50 to $100`, `$1,000` and `$1k` all work; `$80` or `around $80` means within a quarter of it. A dollar limit leaves out pieces priced in other currencies. `cheap` and `expensive` order the matches by price.
 - **Sizes.** `size medium`, `xl hoodie`, `jeans size 28` and `28x32` work (rules in `src/utils/sizes.js`): a waist of 28 also fits a pair listed as 28 × 32. If no match lists the size, the page says the size was dropped.
 - **Spellings and names.** Add split words and other names for a brand to `SPELLINGS`, and brands made of everyday words (`free people`) to `KNOWN_BRANDS`, so they never match other pieces word by word.
-- **Store and brand names are one unit.** "White Fox", "Rowing Blazers" and "Marine Layer" are recognised whole (names of two or more words with 15+ items, no model numbers), so "fox" or "blazers" is not read as a colour or garment, and that store's pieces rank first. See `brandNames()` and `brandJoined`.
+- **Store and brand names are one unit.** "White Fox", "Rowing Blazers" and "Marine Layer" are recognised whole (names of two or more words with 15+ items, or any joined by a mark like "H&M"; no model numbers), so "fox" or "blazers" is not read as a colour or garment, and that store's pieces rank first. See `brandNames()` and `brandJoined`.
 - **Possessives are normalised** ("Levi's", "women's", "kids'") in both the catalogue text and the query.
 - **Occasions** ("interview", "party", "wedding guest", "beach vacation") are not product words, so `occasionGroups` points each to the kinds of piece people mean. A piece that literally says the word still ranks first.
+- **Same thing, different words.** `SAME_WORDS` makes "high waisted" find "high rise", "crew neck" find "crewneck", "striped" find "stripe" and "ripped" find "distressed". Add a pair there when stores and shoppers write one thing two ways; `synonymGroups` is for words that are only close.
+- **Sentences work.** "What should I wear to work" and "dress for my wife" are read through `SENTENCES`, which drops asking words and turns family words into women's, men's or children's.
+- **Two colors.** "Blue and white" wants a piece with both, led by either; "coral pink" and "olive green" are one color. If nothing has both, the first color is kept and the page says the second was dropped.
+- **Plus sizes, and big and tall,** are read from the name (curve, tall, extended) or the sizes in stock (3XL and up).
+- **Names we don't carry stay as typed.** `REAL_WORDS` holds brands and words that must not be "corrected" into something else ("skims" to "skies"); `TYPOS` holds common misspellings the one-letter check misses ("blak", "sandles").
+- **Whose piece it is** follows the name when the name says so (`correctGender` in `src/utils/garment.js`): "Shoes - Big Kids" is children's even when the store's feed says men's.
 - Size words are only read as a size when they look like one ("size 10", "in medium"), so "oversized" is not read as "over".
 - Test changes against the whole catalogue, not a few queries: run the most common 700 words through `searchCatalog` on each page's slice of the catalogue and confirm none is "corrected".
 
