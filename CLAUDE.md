@@ -48,6 +48,7 @@ The look should follow a quiet luxury-boutique storefront (the owner pointed at 
 - Ask before anything outward-facing or hard to reverse: deploying, deleting domains or DNS records, sending email, signing in to accounts, changing account security settings. A user's approval of one action does not cover a different one.
 - Never type or store a user's password. If a sign-in page appears, ask the user to sign in.
 - Search through `src/utils/searchIntent.js`; `retailers.js` builds store links. Test a shop shortcut against the real catalog before adding it (some searches match loosely, for example "dress shirt" returns shirt dresses).
+- Show product photos with `photoProps(url, sizes)` from `src/utils/photos.js`, never the bare address: stored addresses ask for small pictures (Depop's are 40 pixels wide) and look blurry.
 - Windows shell quirk: regex escapes (`\s`, `\b`) can get corrupted when passed through shell one-liners. Use the editor tools for regex-heavy edits, and check for stray control characters.
 - Verify UI changes in the dev server at desktop and phone widths, and check the console. Commit to `main` with clear messages; do not publish unless asked.
 
