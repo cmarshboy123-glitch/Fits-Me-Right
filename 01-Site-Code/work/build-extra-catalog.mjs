@@ -31,7 +31,23 @@ const MAX_PAGES = 40
 // Says plainly that this is a script. Shopify refuses (403) scripts that pretend to be a browser (Dec 2026).
 const UA = 'catalog-refresh/1.0'
 
+// Frye's own color names that no shopper would type, matched to a plain color by looking at Frye's photos (Dec 2026).
+// Shown as "Saddle (Brown)", so the color filter and a search for "brown boots" find them.
+const FRYE_COLORS = Object.fromEntries(Object.entries({
+  Brown: ['almond', 'amber', 'auburn', 'bark', 'bourbon', 'brownie', 'dark ash', 'dark truffle', 'driftwood', 'gaucho', 'luggage', 'mushroom', 'redwood', 'saddle', 'sepia', 'smoke', 'sunrise', 'tuscan sun', 'whiskey'],
+  Black: ['bluestone', 'granite'],
+  Red: ['bordeaux', 'brick', 'chianti', 'garnet', 'tomato'],
+  Yellow: ['banana', 'golden rod'],
+  Blue: ['denim', 'midnight', 'sky'],
+  Beige: ['eucalyptus', 'stone'],
+  Pink: ['rosa', 'woodrose'],
+}).flatMap(([plain, names]) => names.map((name) => [name, plain])))
+
 // `fallback` is the gender used when a product doesn't say (a store that sells to one gender).
+// `only` keeps just those categories, `skip` leaves out products whose name, type or tags match, and `ownBrand`
+// ignores the brand field (for a store that sells only its own brand but writes its suppliers there).
+// `shoeKinds` takes the kind of shoe from the store's type field and adds it to names that don't say it, so "Billy Pull On"
+// is found as a boot. `colors` gives a plain color for the store's own color names.
 const stores = [
   { name: 'Stüssy', base: 'https://www.stussy.com' },
   { name: 'Princess Polly', base: 'https://us.princesspolly.com', fallback: 'Women' },
@@ -107,6 +123,8 @@ const stores = [
   { name: 'Dolce Vita', base: 'https://www.dolcevita.com', fallback: 'Women' },
   { name: 'Brandy Melville', base: 'https://www.brandymelvilleusa.com', fallback: 'Women' },
   { name: 'Matisse Footwear', base: 'https://matissefootwear.com', fallback: 'Women' },
+  // Shoes only, for Cobbler Corner. Frye also lists used ("Pre-Loved") pairs, boot care and gift cards: left out.
+  { name: 'Frye', base: 'https://www.thefryecompany.com', only: ['Shoes'], skip: /pre-?loved|^used$|leather care|boot accessories|gift card/i, ownBrand: true, shoeKinds: true, colors: FRYE_COLORS },
 ]
 
 const slugOf = (name) => name.replace(/[^a-z0-9]/gi, '_')
@@ -279,6 +297,13 @@ function colorOf(product, tags, variants) {
   return hit ? titleCase(hit) : ''
 }
 
+function plainColorOf(store, product, variants) {
+  const at = (product.options || []).findIndex((option) => /colou?r/i.test(option.name))
+  const value = at >= 0 ? String(variants[0]?.[`option${at + 1}`] || '').trim() : ''
+  const plain = store.colors?.[value.toLowerCase()]
+  return plain ? `${titleCase(value)} (${plain})` : ''
+}
+
 // ---- sizes ------------------------------------------------------------------
 const LETTER = {
   xxs: 'XXS', xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: '2XL', '2xl': '2XL', xxxl: '3XL', '3xl': '3XL', '4xl': '4XL',
@@ -333,6 +358,19 @@ function sizesOf(product, variants, category) {
   }
 }
 
+// ---- kinds of shoe ----------------------------------------------------------
+// [the store's type field, the word added to the name, words that already say it]
+const SHOE_KINDS = [
+  [/booties$/i, 'Bootie', /\bbooties?\b|\bboots?\b/i], [/boots$/i, 'Boot', /\bboots?\b/i], [/loafers$/i, 'Loafer', /\bloafers?\b/i],
+  [/sneakers$/i, 'Sneaker', /\bsneakers?\b/i], [/mules$/i, 'Mule', /\bmules?\b/i], [/clogs$/i, 'Clog', /\bclogs?\b/i],
+  [/oxfords$/i, 'Oxford', /\boxfords?\b/i], [/sandals$/i, 'Sandal', /\bsandals?\b/i], [/flats$/i, 'Flats', /\bflats\b/i],
+]
+function shoeKindOf(store, product) {
+  if (!store.shoeKinds) return null
+  const kind = SHOE_KINDS.find(([type]) => type.test(String(product.product_type || '').trim()))
+  return kind && { title: kind[2].test(product.title) ? product.title : `${product.title} ${kind[1]}` }
+}
+
 // ---- the rest ---------------------------------------------------------------
 // Some stores put a stock code in the brand field ("S22382_NAVY"); that isn't a brand, so it's left out.
 const looksLikeCode = (value) => /\d/.test(value) && /^[A-Z0-9_\-./ ]+$/.test(value) && !/\s[a-z]/.test(value)
@@ -364,22 +402,25 @@ function imageOf(product) {
 // (body types, store tier, the check date, the store address) are filled in by the site.
 function convert(store, product) {
   const tags = tagsOf(product)
+  if (store.skip && [product.title, product.product_type || '', ...tags].some((text) => store.skip.test(text))) return null
   const variants = (product.variants || []).filter((variant) => variant.available)
   if (variants.length === 0) return null
 
   const gender = genderOf(store, product, tags)
-  const category = categoryOf(product.title, product.product_type)
+  const shoe = shoeKindOf(store, product)
+  const category = shoe ? 'Shoes' : categoryOf(product.title, product.product_type)
   const image = imageOf(product)
   const prices = variants.map((variant) => Number(variant.price)).filter((value) => value > 0)
   const price = prices.length ? Math.min(...prices) : NaN
+  if (store.only && !store.only.includes(category)) return null
   if (!gender || !category || !image || !Number.isFinite(price) || !product.handle) return null
 
-  const color = colorOf(product, tags, variants)
+  const color = colorOf(product, tags, variants) || plainColorOf(store, product, variants)
   if (!color) return null
 
-  const name = cleanName(product.title)
+  const name = cleanName(shoe ? shoe.title : product.title)
   const sizes = sizesOf(product, variants, category)
-  const brand = String(product.vendor || '').trim()
+  const brand = store.ownBrand ? '' : String(product.vendor || '').trim()
   return {
     name,
     gender,
