@@ -138,8 +138,12 @@ const shoeTypes = [
   { query: /\bflats?\b/, name: /flat|ballet|mary jane/ },
   { query: /\bmoccasins?\b/, name: /moccasin|loafer/ },
 ]
+const SNEAKER_MAKERS = /^(adidas|nike|jordan|new balance|asics|puma|vans|converse|saucony|hoka|on running|reebok|k-swiss|dc shoes)\b/i
+const NOT_SNEAKERS = /\b(boots?|booties?|slides?|sandals?|flip|clogs?|mules?|slippers?|loafers?|cleats?|heels?)\b/i
 function shoeTypeMatches(product, raw) {
   const wanted = shoeTypes.find(({ query }) => query.test(raw.toLowerCase()))
+  // "Samba" and "Club C" don't say sneaker, so a sneaker maker's pair counts as one unless its name says otherwise.
+  if (wanted === shoeTypes[0] && /\b(sneakers?|trainers?)\b/i.test(raw) && SNEAKER_MAKERS.test(product.brand || product.vendor || '') && !NOT_SNEAKERS.test(product.name)) return true
   return !wanted || wanted.name.test(`${product.name} ${product.fitNote || ''}`.toLowerCase())
 }
 

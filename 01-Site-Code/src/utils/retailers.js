@@ -7,7 +7,7 @@ export const retailerNames = [
   'UNIQLO', 'GU', 'MUJI', 'YesStyle', 'MUSINSA', 'W Concept', 'Cider',
   'Pomelo', 'Love, Bonito', 'Charles & Keith',
   'Nike', 'Adidas', 'Lululemon', 'Puma', 'Under Armour', 'Supreme', 'Stüssy',
-  'Reformation', 'Reiss', 'Ugg', 'Birkenstock', 'Steve Madden', 'Vans', 'Converse', 'Dr. Martens', 'Frye', 'Sorel',
+  'Reformation', 'Reiss', 'Ugg', 'Birkenstock', 'Steve Madden', 'Vans', 'Converse', 'Dr. Martens', 'Frye', 'Sorel', 'Reebok', 'K-Swiss', 'DC Shoes',
   'Princess Polly', 'Kith', 'Outdoor Voices', 'Taylor Stitch', 'Faherty', 'Everlane',
   'Marine Layer', 'Pangaia', 'Girlfriend Collective', 'Culture Kings', 'Mack Weldon',
   'Aimé Leon Dore', 'Show Me Your Mumu', 'Edikted', 'White Fox', 'Meshki', 'Los Angeles Apparel',
@@ -86,6 +86,9 @@ function buildDestinations(query, slug) {
     Vans: `https://www.vans.com/en-us/search?q=${query}`,
     Converse: `https://www.converse.com/search?q=${query}`,
     'Dr. Martens': `https://www.drmartens.com/us/en/search?q=${query}`,
+    Reebok: `https://www.reebok.com/search?q=${query}`,
+    'K-Swiss': `https://kswiss.com/search?q=${query}`,
+    'DC Shoes': `https://www.dcshoes.com/search?q=${query}`,
     Frye: `https://www.thefryecompany.com/search?q=${query}`,
     // Sorel's site turns automated visits away, so its search address couldn't be checked: this opens its home page.
     Sorel: 'https://www.sorel.com/',
