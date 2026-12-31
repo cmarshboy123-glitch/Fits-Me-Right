@@ -6,7 +6,7 @@ import { parseShoppingIntent, productMatchesIntent, searchCatalog } from '../uti
 
 const tabs = ['Women', 'Men', 'Children']
 const PAGE_SIZE = 24
-const quickSearches = ['Sneakers', 'Boots', 'Sandals', 'Heels', 'Loafers', 'Slippers', 'Frye', 'Ugg', 'Birkenstock', 'Steve Madden', 'Prada', 'Under $100']
+const quickSearches = ['Sneakers', 'Boots', 'Sandals', 'Heels', 'Loafers', 'Slippers', 'Under $100', 'Adidas', 'Reebok', 'Nike', 'New Balance', 'Converse', 'Vans', 'Puma', 'ASICS', 'K-Swiss', 'DC Shoes', 'Frye', 'Steve Madden', 'Ugg', 'Birkenstock', 'Prada']
 
 // Shoe brands whose own store can't be listed piece by piece (Sorel's site turns automated visits away), so the page
 // links to the store instead. Remove a brand here once its pairs are in the catalog.
