@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { createBodyPicks } from './bodyPicks.js'
 import { createClaude } from './claude.js'
+import { createFashionGuru } from './fashionGuru.js'
 import { emailConfigured, sendMail } from './mailer.js'
 import { createMailing } from './mailing.js'
 import { createOrders } from './orders.js'
@@ -43,3 +44,10 @@ export const bodyPicks = createBodyPicks({
   dailyLimit: /^\d+$/.test(env.AI_DAILY_LIMIT || '') ? Number(env.AI_DAILY_LIMIT) : 200,
 })
 export const bodyPicksOpen = () => env.AI_PICKS_ENABLED === 'true' && Boolean(env.ANTHROPIC_API_KEY)
+
+// The Fashion Guru consult. Each answer costs a few cents, so a day is capped here too, separately.
+export const fashionGuru = createFashionGuru({
+  ask: createClaude({ key: env.ANTHROPIC_API_KEY }),
+  dailyLimit: /^\d+$/.test(env.GURU_DAILY_LIMIT || '') ? Number(env.GURU_DAILY_LIMIT) : 200,
+})
+export const fashionGuruOpen = () => env.FASHION_GURU_ENABLED === 'true' && Boolean(env.ANTHROPIC_API_KEY)
