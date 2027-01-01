@@ -17,11 +17,11 @@ const TYPES = [
   ['dress shoe', 'dress shoes?|formal shoes?|monk ?straps?', 'Shoes', ['shoe']],
   ['clog', 'clogs?', 'Shoes', ['shoe', 'mule']],
   ['mule', 'mules?', 'Shoes', ['shoe']],
-  ['flat', 'flats|ballet flats?|mary janes?', 'Shoes', ['shoe']],
+  ['flat', 'flats|(?:ballet|ox\\w*ord) flats?|mary janes?', 'Shoes', ['shoe']],
   ['shoe', 'shoes?|footwear|slip ons?', 'Shoes', []],
   // Swimwear and underwear
   ['swim trunks', 'swim (?:trunks?|shorts?)|boardshorts?|board shorts?|swimming trunks?', 'Swimwear', ['swimwear']],
-  ['bikini', 'bikini (?:tops?|bottoms?|sets?)|bikinis?|swim (?:tops?|bottoms?)|triangle tops?', 'Swimwear', ['swimwear']],
+  ['bikini', 'bikini (?:tops?|bottoms?|sets?)|bikinis?|swim (?:tops?|bottoms?)|triangle tops?', 'Swimwear', ['swimwear', 'swimsuit']],
   ['swimsuit', 'swimsuits?|swim ?suits?|bathing suits?|one pieces?(?! (?:pajama|set))', 'Swimwear', ['swimwear']],
   ['swimwear', 'swimwear|cover ?ups?|sarongs?|rash ?guards?', 'Swimwear', []],
   ['sports bra', 'sports? bras?', 'Activewear', ['bra']],
@@ -50,7 +50,7 @@ const TYPES = [
   ['hat', 'hats?|fedoras?|berets?|visors?|balaclavas?', 'Accessories', []],
   ['scarf', 'scarf|scarves|bandanas?|shawls?', 'Accessories', []],
   ['gloves', 'gloves?|mittens?', 'Accessories', []],
-  ['sunglasses', 'sunglasses|eyeglasses|shades', 'Accessories', []],
+  ['sunglasses', 'sunglasses|eyeglasses|shades(?! of)', 'Accessories', []],
   ['socks', 'socks?', 'Accessories', []],
   ['tights', 'tights|hosiery|stockings?', 'Accessories', []],
   ['tie', 'ties|neckties?|(?:silk|knit|wool|skinny|striped|satin) tie|bow ?ties?|cummerbunds?|pocket squares?', 'Accessories', []],
@@ -64,7 +64,7 @@ const TYPES = [
   ['bodysuit', 'body ?suits?', 'Tops', []],
   ['gown', 'gowns?', 'Dresses', ['dress']],
   ['slip dress', 'slip dress(?:es)?|slips?', 'Dresses', ['dress']],
-  ['dress', 'dress(?:es)?|sundress(?:es)?|minidress(?:es)?', 'Dresses', []],
+  ['dress', 'dress(?:es)?|(?:sun|mini|shirt|sweater)dress(?:es)?', 'Dresses', []],
   // Tailoring and outerwear
   ['tuxedo', 'tuxedos?|tuxes', 'Suits', ['suit']],
   ['suit jacket', 'suit jackets?|(?:suit|tuxedo) blazers?', 'Suits', ['blazer', 'jacket', 'suit']],
@@ -140,6 +140,10 @@ export function garmentIn(text) {
   const found = readGarment(text)
   // "High Rise Skinny Boot" and "The Mid Rise Dazzler Flood - Hoop Earrings" are jeans named after their cut: only trousers have a rise.
   if (found && ['Shoes', 'Jewelry'].includes(categoryOfType(found.type)) && /\b(?:high|mid|low)[ -]rise\b/i.test(text)) return { type: /leather/i.test(text) ? 'pants' : 'jeans', words: found.words }
+  // Bikinis sold by the pack are underwear.
+  if (found?.type === 'bikini' && /\b\d+[ -]?pack\b/i.test(text)) return { type: 'briefs', words: found.words }
+  // "Women's Alta High Top" is a sneaker, not a top.
+  if (!found && /\bhi(?:gh)?[ -]tops?\b/i.test(text)) return { type: 'sneaker', words: 'high top' }
   return found
 }
 
@@ -165,7 +169,8 @@ export function garmentType(product) {
   if (!cache.has(key)) {
     // A store or brand called "Rowing Blazers" or "Wicked Slippers" says nothing about the piece.
     let name = product.name || ''
-    for (const label of [product.vendor, product.brand]) if (label && label.includes(' ')) name = name.split(label).join(' ')
+    // A "brand" like "Men's Apollo Dress Shirt" is the piece itself, so that one stays.
+    for (const label of [product.vendor, product.brand]) if (label && label.includes(' ') && !/^(?:wo)?men[’']s |^unisex /i.test(label)) name = name.split(label).join(' ')
     cache.set(key, garmentIn(name)?.type || '')
   }
   return cache.get(key)
@@ -185,6 +190,19 @@ export function garmentWanted(query) {
   return { ...found, category: categoryOfType(found.type), whole: WHOLE_CATEGORY.has(found.type) }
 }
 
+const SHOES = new Set(TYPES.filter(([, , category]) => category === 'Shoes').map(([type]) => type))
+// The name says the word too, just not last: "Penny Loafer Mule", "Cardigan Sweater", "Quilted Puffer Vest", "Necklace & Earrings Set".
+function saysToo(product, type, wanted) {
+  const related = INFO.get(wanted)?.broader.includes(type) || (SHOES.has(wanted) && SHOES.has(type)) || (wanted === 'vest' && ['puffer', 'jacket'].includes(type)) || (wanted === 'leggings' && type === 'pants') ||
+    (product.category === 'Jewelry' && categoryOfType(type) === 'Jewelry' && categoryOfType(wanted) === 'Jewelry' && /&|\band\b/i.test(product.name))
+  if (!related || wanted === 'shoe') return false
+  const pattern = PATTERNS.find(([name]) => name === wanted)[1]
+  pattern.lastIndex = 0
+  const says = parts(product.name).slice(0, 1).some((part) => pattern.test(part.replace(DETAILS, ' ').replace(/[-_/]+/g, ' ')))
+  pattern.lastIndex = 0
+  return says
+}
+
 // Names that don't say what the piece is ("501 Original") are taken at the store's word for these.
 const PLAIN = new Set(['jeans', 'pants', 'dress', 'skirt', 'shorts', 'jacket'])
 // 2 when the piece is that garment, 1 when it is a kind of it (a cardigan for "sweater"), 0 when it is something else.
@@ -198,14 +216,18 @@ export function garmentMatch(product, wanted) {
     if (type === wanted || type === 'loafer' || /\b(?:oxfords?|derby|derbies|brogues?|wing ?tips?|dress shoes?)\b/i.test(product.name)) return 2
     return type === 'heel' ? 1 : 0
   }
+  // "Trunks" are swim trunks when the store sells them as swimwear, and underwear otherwise.
+  if (type === 'boxers' && product.category === 'Swimwear' && /\btrunks?\b/i.test(product.name)) return wanted === 'swim trunks' ? 2 : wanted === 'swimwear' ? 1 : 0
   if (type === wanted) return 2
+  // A turtleneck dress or leotard is not a sweater.
+  if (type === 'turtleneck' && wanted === 'sweater' && !['Knitwear', 'Tops'].includes(product.category)) return 0
   // Few stores write "tracksuit": matching track or sweat sets and their pieces are what it means.
   if (wanted === 'tracksuit' && /\btrack (?:pants?|jackets?|tops?|suits?)\b|\bsweat ?suits?\b/i.test(product.name)) return 1
   // Sleep sets, shorts and trousers are pajamas too, whatever the store files them under.
   if (wanted === 'pajamas' && /\b(?:pajamas?|pyjamas?|pjs?|sleep (?:shorts?|sets?|pants?|shirts?|trousers?))\b/i.test(product.name)) return 2
   if (wanted === 'slide' && product.category === 'Shoes' && /\bslides?\b/i.test(product.name)) return 1
   if (wanted === 'chinos' && isType(type, 'pants') && /\bkhakis?\b/i.test(`${product.name} ${product.color}`)) return 1
-  if (isType(type, wanted)) return 1
+  if (isType(type, wanted) || saysToo(product, type, wanted)) return 1
   // "Denim Slim Pants" filed under Jeans.
   if (wanted === 'jeans' && isType(type, 'pants') && product.category === 'Jeans') return 1
   // Any pants but sweatpants will do for "trousers".
@@ -235,6 +257,14 @@ const NOT_KEPT = [
   [/^Pants$/, /^(jeans)$/],
 ]
 
+// Whose piece it is, when the name says it outright and the store's feed says otherwise ("Shoes - Big Kids" filed under Men).
+export function correctGender(product) {
+  const name = String(product.name || '')
+  if (/\b(?:big|little) kids\b|^(?:the )?(?:kids|toddler|infant)[’']?s?\b/i.test(name)) return 'Children'
+  if (/^women[’']s\b/i.test(name)) return 'Women'
+  return product.gender
+}
+
 export function correctCategory(product) {
   const type = garmentType(product)
   const right = categoryOfType(type)
@@ -242,6 +272,7 @@ export function correctCategory(product) {
   // Shoe names are full of colors and styles that are also garments ("Peacoat Blue", "Halter Back").
   if (category === 'Shoes' && !/\b(?:jeans?|pants?|shorts|t-?shirt|tank top|sweater|charm|dangle|bag|bracelet|(?:high|mid|low)[ -]rise)\b/i.test(product.name)) return category
   if (!right || right === category) return category
+  if (category === 'Swimwear' && type === 'briefs' && !/swim/i.test(product.name)) return right
   // Suits stay suits when the name says so; a tie or a dress filed there does not.
   if (category === 'Suits' && !/suit(?! yourself)|tux/i.test(product.name)) return right
   if ((KEEP[category] || []).includes(right) && !NOT_KEPT.some(([from, types]) => from.test(category) && types.test(type))) return category
