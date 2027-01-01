@@ -57,7 +57,7 @@ const popularSearches = [
   ['Linen shirt', '/shop?q=linen+shirt'],
 ]
 // With no category or search chosen, the shop is laid out in sections, one per category, this many pieces each.
-const SECTION_SIZE = 4
+const SECTION_SIZE = 8
 // The Item filter: the same test the search engine uses, so a category's count and its page always agree.
 const matchesCategory = (product, category) => (category === 'Activewear' ? isSportswear(product) : productMatchesIntent(product, { text: '', color: '', category, maxPrice: null, minPrice: null, size: '', gender: '' }))
 const womenBodyTypes =['Straight', 'Curvy', 'Athletic', 'Petite', 'Tall', 'Plus']
