@@ -112,9 +112,12 @@ export function strictSearch(products, words) {
 
 // A short, varied list: the closest matches first, then one piece per store in turn, and one color of each style.
 // Closest means the listing itself uses the words ("shorts with belt" isn't a belt) and is filed with most of the others.
-export function shortlist(products, { search, type, taken }) {
+// Whether the name (before any "with …") or color says every word, so "charcoal trousers" really are charcoal.
+const saysIt = (product, words) => saysAll(`${product.name.split(/ with /i)[0]} ${product.color || ''}`, words)
+
+export function shortlist(products, { search, type, taken, limit = SHORTLIST }) {
   const words = shapeWords(search)
-  const named = new Set(products.filter((product) => saysAll(`${product.name.split(/ with /i)[0]} ${product.color || ''}`, words)))
+  const named = new Set(products.filter((product) => saysIt(product, words)))
   // Counted by store, so one store's forty pinstripe caps don't decide what a pinstripe piece is.
   const stores = {}
   ;(named.size ? named : products).forEach((product) => { (stores[product.category] ||= new Set()).add(product.vendor) })
@@ -132,23 +135,62 @@ export function shortlist(products, { search, type, taken }) {
     if (taken.has(product.id) || styles.has(style)) continue
     styles.add(style)
     const byStore = ranks[rank(product)]
-    byStore.set(product.vendor, [...(byStore.get(product.vendor) || []), product])
+    if (!byStore.has(product.vendor)) byStore.set(product.vendor, [])
+    byStore.get(product.vendor).push(product)
   }
   const list = []
   for (const byStore of ranks) {
-    for (let turn = 0; list.length < SHORTLIST; turn += 1) {
+    for (let turn = 0; list.length < limit; turn += 1) {
       const round = [...byStore.values()].map((items) => items[turn]).filter(Boolean)
       if (!round.length) break
       list.push(...round)
     }
   }
-  return list.slice(0, SHORTLIST)
+  return list.slice(0, limit)
 }
 
 // catalog must be the site's real listings (getRealProducts). Returns [{ label, search, products }].
-export function shortlistsFor(catalog, { gender, type, category = '', priceTier = '', size = '' }) {
+export const shortlistsFor = (catalog, choices) => lookFor(catalog, choices).groups.map(({ label, search, products }) => ({ label, search, products }))
+
+// Everything on the site that suits the choices, nothing left behind: the same lists carried on to their end, then the
+// rest of the catalog by category. Returns { groups: [{ label, search, products }], rest: [{ category, label, products }] }.
+export function everythingFor(catalog, choices) {
+  const { type, category = '' } = choices
+  const { own, groups: found, sure } = lookFor(catalog, choices)
+  // An idea with only a few true matches keeps its short row; its looser ones go back to their own category.
+  const thin = (group) => group.search && group.certain.filter((product) => saysIt(product, shapeWords(group.search))).length < PICKS
+  const short = found.map((group) => (thin(group) ? { ...group, products: group.products.slice(0, PICKS), certain: [] } : group))
+  const taken = new Set(short.flatMap(({ products }) => products.map((product) => product.id)))
+  const carryOn = (found, search, first = []) => {
+    const more = shortlist(found, { search, type, taken, limit: Infinity })
+    more.forEach((product) => taken.add(product.id))
+    return [...first, ...more]
+  }
+  const groups = short.map(({ label, search, products, certain }) => ({ label, search, products: carryOn(certain, search || '', products) }))
+  const byCategory = new Map()
+  own.forEach((product) => {
+    if (taken.has(product.id) || (category && product.category !== category)) return
+    if (!byCategory.has(product.category)) byCategory.set(product.category, [])
+    byCategory.get(product.category).push(product)
+  })
+  const order = bodyCategories(choices.gender)
+  const place = (key) => (order.includes(key) ? order.indexOf(key) : order.length)
+  const rest = [...byCategory.keys()].sort((a, b) => place(a) - place(b)).map((key) => {
+    const all = byCategory.get(key)
+    const certain = all.filter(sure)
+    const pool = certain.length >= PICKS ? certain : [...certain, ...all.filter((product) => !sure(product))]
+    // One of each style first, then its other colors.
+    const styles = carryOn(pool, '')
+    return { category: key, label: key === 'Dresses' && choices.gender === 'Men' ? 'Jumpsuits' : categoryLabel(key), products: [...styles, ...pool.filter((product) => !taken.has(product.id))] }
+  }).filter(({ products }) => products.length)
+  // With one category chosen, the rest belongs to the same list.
+  if (category && groups.length) return { groups: [{ ...groups[0], products: [...groups[0].products, ...rest.flatMap(({ products }) => products)] }], rest: [] }
+  return { groups, rest }
+}
+
+function lookFor(catalog, { gender, type, category = '', priceTier = '', size = '' }) {
   const guide = guideFor(gender, type)
-  if (!guide) return []
+  if (!guide) return { own: [], groups: [], sure: () => false }
   // A size the shopper picked is the one that counts. Otherwise Plus and Big & Tall pieces must come in larger sizes;
   // men's jackets and suits rarely list any, so for Big & Tall those without a size list fill in after the sure ones.
   const sure = (product) => Boolean(size) || comesInSize(product, type)
@@ -166,18 +208,16 @@ export function shortlistsFor(catalog, { gender, type, category = '', priceTier 
         return [{ label: categoryLabel(category), found: [...suggested, ...inCategory] }]
       })()
     : ideas
-  return groups.map(({ label, search, found }) => {
+  const lists = groups.map(({ label, search, found }) => {
     const certain = SIZED_TYPES.includes(type) ? found.filter(sure) : found
     const first = shortlist(certain, { search: search || '', type, taken })
     const rest = certain.length < found.length && first.length < PICKS ? shortlist(found.filter((product) => !sure(product)), { search: search || '', type, taken }) : []
     const products = [...first, ...rest].slice(0, SHORTLIST)
     products.forEach((product) => taken.add(product.id))
-    return { label, search, products }
+    return { label, search, products, certain }
   }).filter((group) => group.products.length)
+  return { own, groups: lists, sure }
 }
-
-// Our own matching: the first pieces of each list. Used while the AI is switched off, busy or unreachable.
-export const matchedPicks = (groups) => groups.map(({ products, ...group }) => ({ ...group, picks: products.slice(0, PICKS).map((product) => ({ product, why: '' })) }))
 
 // Asks our server to have the AI choose. Only numbers come back; each is looked up in the lists we already hold.
 export async function aiPicks(groups, { gender, type }) {
