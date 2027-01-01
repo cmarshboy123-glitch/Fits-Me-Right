@@ -51,7 +51,7 @@ const groups = [
       }] : []),
       {
         q: 'How does Shop by body type choose pieces?',
-        a: `You choose a body type and, if you like, a category, price and size. We look through our own listings for the clothes our Fit Guide suggests${AI_PICKS_OPEN ? ', and an AI chooses among them. It can only choose pieces already on our site, and it reads the listing rather than the photo' : ''}. Stores don’t say which body type a piece suits, so check the store’s size chart.`,
+        a: `You choose a body type and, if you like, a category, price and size. We show everything on our site that suits those choices, starting with the clothes our Fit Guide suggests${AI_PICKS_OPEN ? ', and an AI chooses among them. It can only choose pieces already on our site, and it reads the listing rather than the photo' : ''}. Stores don’t say which body type a piece suits, so check the store’s size chart.`,
         link: ['/body-type', 'Shop by body type'],
       },
       {
