@@ -153,6 +153,7 @@ export default function Admin() {
             value={keyInput}
             onChange={(event) => setKeyInput(event.target.value)}
             placeholder="Admin key"
+            aria-label="Admin key"
             className="min-h-12 flex-1 rounded-xl border border-neutral-300 px-4 outline-none focus:border-black"
             autoFocus
           />
