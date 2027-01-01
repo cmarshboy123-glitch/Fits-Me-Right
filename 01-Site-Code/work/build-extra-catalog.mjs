@@ -99,10 +99,14 @@ function kSwissName(title) {
   return `${name} Sneaker${color ? ` | ${titleCase(color)}` : ''}`
 }
 
+// "Copper Crew Neck" and "Navy Tall V-Neck" are T-shirts; without the word they read as sweaters.
+const basicsName = (title) => (/\b(?:tees?|shirt|t-shirt|polo|henley|sweatshirt|hoodie|sweater|shorts?|pants?|joggers?|jeans?|chinos?|boxers?|briefs?|trunks?|tank|zip|jacket|socks?|hat|dress|leggings?|set)\b(?! sleeve)/i.test(title) ? title : /\b(?:crew|v-?neck|scoop neck)\b/i.test(title) ? `${title} T-Shirt` : title)
+
 // The big sneaker names, most of whose own sites turn automated visits away. Kith sells them.
 const SNEAKER_BRANDS = /^(adidas|nike|jordan|new balance|asics|puma|vans|converse|saucony|hoka|on running|reebok)\b/i
 
-// `fallback` is the gender used when a product doesn't say (a store that sells to one gender).
+// `fallback` is the gender used when a product doesn't say (a store that sells to one gender), `sells` the only one a store has.
+// `typeAs` files the store's own types in a category of ours.
 // `only` keeps just those categories, `skip` leaves out products whose name, type or tags match, and `ownBrand`
 // ignores the brand field (for a store that sells only its own brand but writes its suppliers there).
 // `shoeKinds` takes the kind of shoe from the store's type field and adds it to names that don't say it, so "Billy Pull On"
@@ -186,6 +190,25 @@ const stores = [
   { name: 'Brandy Melville', base: 'https://www.brandymelvilleusa.com', fallback: 'Women' },
   { name: 'Matisse Footwear', base: 'https://matissefootwear.com', fallback: 'Women' },
   { name: 'AYR', base: 'https://www.ayr.com', skip: /gift card/i, ownBrand: true, colors: AYR_COLORS, piece: ayrPiece, variantPhoto: true },
+  // Plus sizes (added January 1, 2027). `dressSizes` reads US dress sizes out of "14/16" or "1X (14-16)", `sizeText` turns
+  // a store's own way of writing sizes into the usual one, and `max` lets a store go over the cap: few stores make these sizes.
+  { name: 'BloomChic', base: 'https://bloomchic.com', sells: 'Women', ownBrand: true, dressSizes: true, max: 800, skip: /gift card/i },
+  // Ashley Stewart's list also holds other sellers' perfume, mugs, slogan bags and bridal wear: only its own clothes are taken.
+  { name: 'Ashley Stewart', base: 'https://www.ashleystewart.com', sells: 'Women', ownBrand: true, dressSizes: true, max: 800, vendors: /^ashley stewart$/i, skip: /gift card|^growth initiatives$|fragrance|\bmug\b|canvas tote|wedding gown/i, typeAs: [[/^(bras|foundations|lingerie)$/i, 'Intimates']] },
+  { name: 'Kiyonna', base: 'https://www.kiyonna.com', sells: 'Women', ownBrand: true, dressSizes: true, rename: (title) => title.replace(/\s+-\s+(?:final )?sale!?$/i, ''), skip: /gift ?card|izigift|mystery/i },
+  // Universal Standard's S is a US 14-16, so its letters would mislead: only the dress sizes are kept. `needs` leaves out
+  // pieces whose sizes from 18 up are sold out.
+  { name: 'Universal Standard', base: 'https://www.universalstandard.com', sells: 'Women', ownBrand: true, dressSizes: true, max: 800, sizeText: (size) => size.replace(/^\w+_/, ''), needs: 18, skip: /gift card|mystery|swatch kit/i },
+  { name: 'SWAK Designs', base: 'https://www.swakdesigns.com', sells: 'Women', ownBrand: true, types: /^(dress|tops|pants|bottoms|skirt|outerwear)$/i, skip: /gift card|\bmask\b/i },
+  { name: 'See Rose Go', base: 'https://seerosego.com', sells: 'Women', ownBrand: true, sizeText: (size) => size.replace(/^(\d)$/, '$1X') },
+  { name: 'Superfit Hero', base: 'https://superfithero.com', sells: 'Women', ownBrand: true, skip: /gift card/i },
+  // Big and tall. Westport's "2XB" is a big 2XL and "2XT" a tall one; its brand is in a tag ("brand_Peter Millar").
+  { name: 'Westport Big & Tall', base: 'https://www.westportbigandtall.com', sells: 'Men', brandTag: /^brand_(.+)$/i, max: 800, sizeText: (size) => size.replace(/["\u201d]/g, '').replace(/^(\d)XT$/i, '$1XLT').replace(/^(\d)XB$/i, '$1XL'), skip: /gift card|^team-shop/i },
+  // Names say "for Tall Men" or "for Tall Women".
+  { name: 'American Tall', base: 'https://americantall.com', ownBrand: true, max: 800, skip: /gift card/i },
+  // Everyday basics up to 4XL, many in tall cuts. Multi-packs and children's clothes are left out.
+  { name: 'True Classic', base: 'https://trueclassictees.com', fallback: 'Men', ownBrand: true, rename: basicsName, skip: /gift card|\b\d+-packs?\b|variety pack|core outfitting|\b(?:boys?|girls?|kids?|toddler|youth|baby)\b/i },
+  { name: 'Fresh Clean Threads', base: 'https://www.freshcleantees.com', fallback: 'Men', ownBrand: true, rename: basicsName, skip: /gift card|\b\d+-packs?\b|^packs$|subscription|fondue|canada|membership|\b(?:boys?|girls?|kids?|toddler|youth|baby)\b/i },
   // Shoes only, for Cobbler Corner. Frye also lists used ("Pre-Loved") pairs, boot care and gift cards: left out.
   { name: 'Frye', base: 'https://www.thefryecompany.com', only: ['Shoes'], skip: /pre-?loved|^used$|leather care|boot accessories|gift card/i, ownBrand: true, shoeKinds: true, colors: FRYE_COLORS },
   // Shoes only, for Cobbler Corner.
@@ -241,6 +264,7 @@ const tagsOf = (product) => (Array.isArray(product.tags) ? product.tags : String
 function genderOf(store, product, tags) {
   const type = String(product.product_type || '')
   const has = (pattern) => tags.some((tag) => pattern.test(tag))
+  if (store.sells) return store.sells
   switch (store.name) {
     case 'AYR':
       if (has(/^womenswear$/i)) return 'Women'
@@ -319,7 +343,7 @@ const rules = [
   ['Activewear', /sports? bra|legging|bike short|tracksuit|\bbra\b/i],
   ['Suits', /\bsuits?\b(?!case)|tuxedo/i],
   ['Outerwear', /jacket|\bcoat|overcoat|parka|puffer|anorak|windbreaker|trench|bomber|blazer|shacket|poncho|\bcape\b(?![\w ]{0,14}\b(top|tee|tank)\b)|gilet/i],
-  ['Knitwear', /sweater|cardigan|hoodie|sweatshirt|crewneck|crew neck|pullover|jumper|turtleneck|fleece/i],
+  ['Knitwear', /sweater|cardigan|hoodie|sweatshirt|crew ?neck(?!.*\b(?:tees?|t-?shirts?|shirts?|tank|dress|bodysuit)\b)|pullover|jumper|turtleneck|fleece/i],
   ['Outerwear', /\bvest\b/i],
   ['Jeans', /\bjeans?\b|\bdenim\b(?!.*(jacket|shirt|vest|top|dress|skirt|short|cap|hat|bag))/i],
   ['Skirts', /\bskirts?\b|\bskort/i],
@@ -381,16 +405,20 @@ function plainColorOf(store, product, variants) {
 
 // ---- sizes ------------------------------------------------------------------
 const LETTER = {
-  xxs: 'XXS', xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: '2XL', '2xl': '2XL', xxxl: '3XL', '3xl': '3XL', '4xl': '4XL',
+  xxs: 'XXS', xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: '2XL', '2xl': '2XL', xxxl: '3XL', '3xl': '3XL', '4xl': '4XL', '5xl': '5XL', '6xl': '6XL',
+  xsmall: 'XS', xlarge: 'XL', '2xlarge': '2XL', '3xlarge': '3XL', '4xlarge': '4XL',
+  // Women's plus sizes ("1XL" is how some stores write 1X) and men's tall sizes.
+  '0x': '0X', '1x': '1X', '1xl': '1X', '2x': '2X', '3x': '3X', '4x': '4X', '5x': '5X', '6x': '6X', '7x': '7X',
+  lt: 'LT', xlt: 'XLT', '2xlt': '2XLT', '3xlt': '3XLT', '4xlt': '4XLT',
   extrasmall: 'XS', small: 'S', medium: 'M', large: 'L', extralarge: 'XL',
 }
-const LETTER_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', 'ONE SIZE']
+const LETTER_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '0X', '1X', '2X', '3X', '4X', '5X', '6X', '7X', 'LT', 'XLT', '2XLT', '3XLT', '4XLT', 'ONE SIZE']
 
 // "S", "Small", "XS - 36", "S || 2", "S/M" -> the letter sizes they stand for.
 function letterSizesIn(raw) {
   const text = String(raw).trim()
   if (/^(one ?size|one|os|o\/s)$/i.test(text)) return ['ONE SIZE']
-  const head = text.split(/\s*\|\||\s+-\s+\d/)[0].trim()
+  const head = text.split(/\s*\|\||\s+-\s+\d|\s*\(/)[0].trim()
   return head.split(/\/|\s+-\s+/).map((part) => LETTER[part.toLowerCase().replace(/[\s-]+/g, '')]).filter(Boolean)
 }
 
@@ -400,31 +428,37 @@ function numericSizeIn(raw, category) {
   // Shoes also come as "Womens 5", "Womens 6 / Big Kids 4.5" and "M 5 / W 6.5": the first size is the one the pair is listed under.
   const text = String(raw).trim().replace(/^(shoe )?us\s*/i, '').replace(category === 'Shoes' ? /^(?:(?:wo)?mens?|m|w)\s+(\d+(?:\.5)?)\b.*$/i : /$^/, '$1')
   if (category === 'Shoes' || category === 'Accessories') return /^\d{1,2}(\.5)?$/.test(text) && Number(text) >= 3 && Number(text) <= 15 ? text : ''
-  // Jeans and trousers are often sized by waist in inches (23 to 48), sometimes written "W28".
+  // Jeans and trousers are often sized by waist in inches (23 to 60), sometimes written "W28".
   const waist = text.match(/^w?(\d{2})w?$/i)?.[1]
-  if (BOTTOMS.includes(category) && Number(waist) >= 22 && Number(waist) <= 48) return waist
+  if (BOTTOMS.includes(category) && Number(waist) >= 22 && Number(waist) <= 60) return waist
   return /^(0?0|[0-9]|1[0-9]|2[0-4])$/.test(text) ? text : ''
 }
 
-function sizesOf(product, variants, category) {
+function sizesOf(store, product, variants, category) {
   const options = product.options || []
   const indexOf = (pattern) => options.findIndex((option) => pattern.test(option.name))
-  const sizeIndex = indexOf(/^(size|waist)$/i)
+  const sizeIndex = indexOf(/^(size|waist|waist size)$/i)
   const inseamIndex = indexOf(/^(inseam|length)$/i)
   const shirt = new Set()
   const pants = new Set()
   if (sizeIndex < 0) return { shirt: [], pants: [] }
 
   for (const variant of variants) {
-    const value = String(variant[`option${sizeIndex + 1}`] || '').trim()
+    const listed = String(variant[`option${sizeIndex + 1}`] || '').trim()
+    const value = store.sizeText ? store.sizeText(listed) : listed
     letterSizesIn(value).forEach((size) => shirt.add(size))
     if (/^\d{1,2}-\d{1,2}YR$/i.test(value)) shirt.add(value.toUpperCase())
 
-    const numeric = numericSizeIn(value, category)
+    // US dress sizes: "14/16", "1X (14-16)", "26/4X". Shoes and belts are sized another way.
+    if (store.dressSizes && !['Shoes', 'Accessories', 'Jewelry'].includes(category) && !/\bbras?\b/i.test(product.title)) {
+      const numbers = (value.match(/(?<![\d.])\d{1,2}(?![\dX.])/gi) || []).filter((size) => Number(size) <= 40)
+      if (numbers.length) { numbers.forEach((size) => pants.add(size)); continue }
+    }
+    const numeric = store.dressSizes && /\bbras?\b/i.test(product.title) ? '' : numericSizeIn(value, category)
     // Waist plus inseam ("32" and "32") is the "32 × 32" form the style flow uses.
     const waist = Number(value)
     const inseam = inseamIndex >= 0 ? Number(String(variant[`option${inseamIndex + 1}`] || '').replace(/[^0-9]/g, '')) : 0
-    if (['Pants', 'Jeans', 'Shorts'].includes(category) && waist >= 26 && waist <= 48 && inseam >= 26 && inseam <= 38) pants.add(`${waist} × ${inseam}`)
+    if (['Pants', 'Jeans', 'Shorts'].includes(category) && waist >= 26 && waist <= 60 && inseam >= 26 && inseam <= 40) pants.add(`${waist} × ${inseam}`)
     else if (numeric) pants.add(numeric)
   }
   const rank = (size) => (LETTER_ORDER.indexOf(size) === -1 ? 99 : LETTER_ORDER.indexOf(size))
@@ -481,6 +515,7 @@ function convert(store, raw) {
   const title = piece ? piece.title : store.rename?.(String(raw.title))
   const product = title ? { ...raw, title } : raw
   const tags = tagsOf(product)
+  if (store.vendors && !store.vendors.test(String(product.vendor || '').trim())) return null
   if (store.types && !store.types.test(String(product.product_type || '').trim())) return null
   if (store.skip && [product.title, product.product_type || '', ...tags].some((text) => store.skip.test(text))) return null
   const variants = (product.variants || []).filter((variant) => variant.available)
@@ -490,7 +525,8 @@ function convert(store, raw) {
 
   const gender = genderOf(store, product, tags)
   const shoe = shoeKindOf(store, product)
-  const category = shoe ? 'Shoes' : piece ? categoryOf(piece.garment, '') : categoryOf(product.title, product.product_type)
+  const named = shoe ? 'Shoes' : piece ? categoryOf(piece.garment, '') : categoryOf(product.title, product.product_type)
+  const category = store.typeAs?.find(([type]) => type.test(String(product.product_type || '').trim()))?.[1] || named
   const image = imageOf(product, store.variantPhoto ? variants[0] : null)
   const prices = variants.map((variant) => Number(variant.price)).filter((value) => value > 0)
   const price = prices.length ? Math.min(...prices) : NaN
@@ -501,9 +537,11 @@ function convert(store, raw) {
   if (!color) return null
 
   const name = cleanName(shoe ? shoe.title : product.title)
-  const sizes = sizesOf(product, variants, category)
+  const sizes = sizesOf(store, product, variants, category)
+  if (store.needs && sizes.pants.length && !sizes.pants.some((size) => Number(size) >= store.needs)) return null
   if (piece && category === 'Accessories') sizes.pants = [] // AYR's belts are sized 1 to 5, which would read as shoe or clothing sizes
-  const brand = store.ownBrand ? '' : String(product.vendor || '').trim()
+  const tagged = store.brandTag && tags.map((tag) => tag.match(store.brandTag)?.[1]).find(Boolean)
+  const brand = store.ownBrand ? '' : store.brandTag ? tagged || '' : String(product.vendor || '').trim()
   return {
     name,
     gender,
@@ -698,7 +736,7 @@ for (const store of stores) {
     const key = item && `${item.name}|${item.color}`
     if (item && !seen.has(key)) { seen.add(key); converted.push(item) }
   }
-  const chosen = balanced(converted, Math.min(store.cap || PER_STORE_CAP, PER_STORE_CAP))
+  const chosen = balanced(converted, store.max ? Math.max(PER_STORE_CAP, store.max) : Math.min(store.cap || PER_STORE_CAP, PER_STORE_CAP))
   if (store.extraShoes) chosen.push(...converted.filter((item) => item.category === 'Shoes' && store.extraShoes.test(item.brand || '') && !chosen.includes(item)))
   items.push(...chosen)
   summary.push(`${store.name.padEnd(22)} feed ${String(feed.length).padStart(5)}  usable ${String(converted.length).padStart(5)}  added ${String(chosen.length).padStart(4)}`)
