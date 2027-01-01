@@ -12,7 +12,7 @@ import { luxuryRetailers, webSearchDestinations } from '../utils/retailers'
 import { outboundRel } from '../utils/affiliate'
 import { roughUsd } from '../utils/currency'
 import { isSportswear, SPORT_KINDS, sportKind } from '../utils/sportswear'
-import { BODY_SIGNALS, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
+import { BODY_SIGNALS, comesInSize, goEasyOn, ideasFor, SIZED_TYPES, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
 import { SIZE_OPTIONS, sizeKey, sizeMatches } from '../utils/sizes'
 import { doorDashSearchUrl, fastDeliveryFor, mapsSearchUrl, urgencyPattern, withoutUrgency } from '../utils/fastDelivery'
 
@@ -24,26 +24,26 @@ const sortOptions = [['Best first', ''], ['Price: low to high', 'low'], ['Price:
 // (socks, scrunchies, bracelets, underwear) last, instead of a random mix of everything.
 const CATEGORY_RANK = { Dresses: 0, Tops: 0, Pants: 0, Jeans: 0, Skirts: 0, Shorts: 0, Outerwear: 0, Knitwear: 0, Suits: 0, Shoes: 0, Activewear: 1, Swimwear: 1, Accessories: 2, Jewelry: 2, Intimates: 2 }
 
-// Stores rarely say which body types a piece suits, so almost every listing carries all of them and picking one
-// would change nothing. Where a listing does say it (petite, tall, plus in the name) we narrow to those.
+// Stores rarely say which body types a piece suits, so almost every listing carries all of them. Sizes they do list, so
+// Plus and Big & Tall show what comes in larger sizes. The others only leave out pieces cut for someone else.
 function bodyTypeMatches(product, selected) {
   if (!selected) return true
-  const signal = BODY_SIGNALS[selected]
-  if (signal && product.fromFeed) return signal.test(product.name || '')
   // Pieces cut for another height or size range ("Petite", "Tall", "Plus" in the name) don't belong.
   if (wrongCut(product.name || '', selected)) return false
-  return Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
+  return comesInSize(product, selected) && Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
 }
-// Body types without a word stores use (Curvy, Straight, Slim, Broad and so on) don't narrow anything. Instead the
-// shapes our Fit Guide suggests for that body type (its "shop" searches, for example pencil skirts for Curvy) come
-// first. A piece counts when its name has every word of one of those searches.
+// Pieces whose name says the body type ("petite", "tall") come first, then the shapes our Fit Guide suggests for it (its
+// "shop" searches, for example pencil skirts for Curvy). A piece counts when its name has every word of one of those
+// searches. What the guide says to go easy on comes last.
 function shapeGuide(gender, selected) {
-  if (!selected || BODY_SIGNALS[selected]) return null
+  if (!selected) return null
   const entry = (fitGuide[gender] || []).find((item) => item.type === selected) || [...fitGuide.Women, ...fitGuide.Men].find((item) => item.type === selected)
   if (!entry) return null
-  return { labels: entry.shop.map(([label]) => label), terms: entry.shop.map(([, words]) => words), gender: fitGuide.Women.includes(entry) ? 'Women' : 'Men' }
+  const ideas = ideasFor(entry)
+  return { type: entry.type, labels: ideas.map(({ label }) => label), ideas, gender: fitGuide.Women.includes(entry) ? 'Women' : 'Men' }
 }
-const suitsShape = (product, guide) => guide.terms.some((term) => suitsIdea(product, term))
+const suitsShape = (product, guide) => product.gender === guide.gender && !goEasyOn(product, guide.gender, guide.type) && guide.ideas.some(({ search, skip }) => suitsIdea(product, search) && !skip?.(product))
+const shapePlace = (product, guide) => (BODY_SIGNALS[guide.type]?.test(product.name || '') ? 0 : suitsShape(product, guide) ? 1 : goEasyOn(product, guide.gender, guide.type) ? 3 : 2)
 
 // Words in a search that ask for a fit stores do name (a petite blazer, tall jeans, plus-size dresses).
 const FIT_WORDS = [['petite', /\bpetites?\b/i], ['tall', /\btall\b/i], ['plus size', /\bplus(?:[- ]size)?\b|\bcurve\b/i]]
@@ -145,6 +145,7 @@ export default function Shop() {
   const activeFilters = { retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind, size }
   const passesFilters = useMemo(() => makePasses(activeFilters), [retailer, brand, gender, bodyType, priceTier, market, category, color, fast, collection, kind, size]) // eslint-disable-line react-hooks/exhaustive-deps
   const shape = useMemo(() => shapeGuide(gender, bodyType), [gender, bodyType])
+  const sizedWords = bodyType === 'Big & Tall' ? 'larger or tall sizes' : 'larger sizes'
   // A search that asks for petite, tall or plus: stores don't tag those, so pieces whose name says it come first.
   const fitWord = search ? FIT_WORDS.find(([, pattern]) => pattern.test(deferredQuery)) : null
   const filtered = useMemo(() => {
@@ -154,12 +155,11 @@ export default function Shop() {
     if (fitWord) first((product) => fitWord[1].test(product.name || ''))
     if (sort === 'low') return [...matching].sort((a, b) => roughUsd(a) - roughUsd(b))
     if (sort === 'high') return [...matching].sort((a, b) => roughUsd(b) - roughUsd(a))
-    if (shape) first((product) => suitsShape(product, shape))
+    if (shape) matching = matching.map((product, index) => [shapePlace(product, shape), index, product]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , product]) => product)
     // Search results are already in order of relevance. Otherwise keep the store mix but put everyday clothing first.
     if (search) return matching
     const rank = (product) => CATEGORY_RANK[product.category] ?? 1
-    const shapeRank = (product) => (shape && suitsShape(product, shape) ? 0 : 1)
-    return matching.map((product, index) => [product, index]).sort((a, b) => shapeRank(a[0]) - shapeRank(b[0]) || rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([product]) => product)
+    return matching.map((product, index) => [product, index, shape ? shapePlace(product, shape) : 0]).sort((a, b) => a[2] - b[2] || rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([product]) => product)
   }, [catalogProducts, search, passesFilters, sort, shape, fitWord?.[0]]) // eslint-disable-line react-hooks/exhaustive-deps
   const shapeCount = useMemo(() => (shape ? filtered.filter((product) => suitsShape(product, shape)).length : 0), [filtered, shape])
   const fitCount = useMemo(() => (fitWord ? filtered.filter((product) => fitWord[1].test(product.name || '')).length : 0), [filtered, fitWord?.[0]]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -201,8 +201,9 @@ export default function Shop() {
       .map(([label, key]) => [label, key, (search ? search.results : catalogProducts).filter(makePasses({ ...activeFilters, [filterKeyOf[key]]: '' })).length])
       .filter(([, , matches]) => matches > 0).sort((a, b) => b[2] - a[2]).slice(0, 3)
     : []
-  // Only the Style Edit sends all three (collection, body type and budget), so a plain budget filter doesn't show its banner.
-  const guidedSearch = Boolean(searchParams.get('gender') && searchParams.get('bodyType') && searchParams.get('priceTier'))
+  // Only the Style Edit sends just these three, so a plain budget filter or a "See more" link from Shop by body type
+  // (which also sends a search or a category) doesn't show its banner.
+  const guidedSearch = Boolean(searchParams.get('gender') && searchParams.get('bodyType') && searchParams.get('priceTier') && !searchParams.get('q') && !searchParams.get('category'))
 
   // How many results are showing. Each visit (history entry) remembers its own count, so after "Load more",
   // going to another page and pressing Back brings back the same pieces (and the scroll position with them).
@@ -378,7 +379,7 @@ export default function Shop() {
           <FilterSelect label="Fashion brand" value={brand} onChange={(value) => update({ brand: value })} options={[['All brands', ''], ...brands.map((value) => [value, value])]} />
           <div>
             <FilterSelect label="Body type" value={bodyType} onChange={(value) => update({ bodyType: value })} options={[['All body types', ''], ...bodyTypes.map((value) => [value, value])]} />
-            <p className="mt-1.5 text-[11px] leading-4 text-neutral-500">{bodyType && BODY_SIGNALS[bodyType] ? `Showing only items whose name says “${bodyType.toLowerCase()}”.` : 'Stores don’t say which body types a piece suits. Petite, tall and plus show pieces named that way; other body types put the shapes our Fit Guide suggests first.'}</p>
+            <p className="mt-1.5 text-[11px] leading-4 text-neutral-500">{SIZED_TYPES.includes(bodyType) ? `Showing clothes the store lists in ${sizedWords}, and pieces without clothing sizes, such as shoes and bags.` : 'Stores don’t say which body types a piece suits, so the shapes our Fit Guide suggests come first. Plus and Big & Tall show what comes in larger sizes.'}</p>
           </div>
           <FilterSelect label="Market" value={market} onChange={(value) => update({ market: value })} options={[['All fashion', ''], ['Luxury', 'Luxury'], ['Asian Market', 'Asian Market'], ['Everyday & Designer', 'Everyday & Designer'], ['Resale & Vintage', 'Resale & Vintage']]} />
         </div>
@@ -397,11 +398,11 @@ export default function Shop() {
         </div>
       )}
       {/* Body types other than petite, tall and plus can't narrow store listings: the Fit Guide's suggested shapes come first instead, and the page says so. */}
-      {bodyType && !BODY_SIGNALS[bodyType] && loaded && (
+      {bodyType && loaded && (
         <p className="mt-3 text-[12px] leading-5 text-neutral-500">
           {shape && shapeCount > 0
-            ? <>Shapes our Fit Guide suggests for {bodyType.toLowerCase()} figures ({shape.labels.join(', ').toLowerCase()}) come first: {shapeCount.toLocaleString()} {shapeCount === 1 ? 'piece' : 'pieces'} here. Pieces labelled for another height or size range are left out. Stores don&rsquo;t say which body types the rest suit, so you still see them after those.{' '}</>
-            : <>Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results{shape ? ', and none of them is a shape our Fit Guide suggests for it' : ''}.{' '}</>}
+            ? <>Shapes our Fit Guide suggests for {bodyType.toLowerCase()} figures ({shape.labels.join(', ').toLowerCase()}) come first: {shapeCount.toLocaleString()} {shapeCount === 1 ? 'piece' : 'pieces'} here. {SIZED_TYPES.includes(bodyType) ? `Clothes here are listed by the store in ${sizedWords}. ` : 'Pieces labelled for another height or size range are left out. Stores don’t say which body types the rest suit, so you still see them after those. '}</>
+            : <>{SIZED_TYPES.includes(bodyType) ? `Clothes here are listed by the store in ${sizedWords}.` : <>Stores don&rsquo;t say which body types a piece suits, so &ldquo;{bodyType}&rdquo; doesn&rsquo;t narrow these results{shape ? ', and none of them is a shape our Fit Guide suggests for it' : ''}.</>}{' '}</>}
           <Link to={`/fit-guide?gender=${shape?.gender || (gender === 'Men' ? 'Men' : 'Women')}`} className="underline underline-offset-4">Styling tips for {bodyType.toLowerCase()} shapes</Link>
         </p>
       )}
