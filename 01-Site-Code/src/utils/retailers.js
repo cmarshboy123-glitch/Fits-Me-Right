@@ -8,7 +8,7 @@ export const retailerNames = [
   'Pomelo', 'Love, Bonito', 'Charles & Keith',
   'Nike', 'Adidas', 'Lululemon', 'Puma', 'Under Armour', 'Supreme', 'Stüssy',
   'Reformation', 'Reiss', 'Ugg', 'Birkenstock', 'Steve Madden', 'Vans', 'Converse', 'Dr. Martens', 'Frye', 'Sorel', 'Reebok', 'K-Swiss', 'DC Shoes',
-  'Princess Polly', 'Kith', 'Outdoor Voices', 'Taylor Stitch', 'Faherty', 'Everlane',
+  'Princess Polly', 'Kith', 'Outdoor Voices', 'Taylor Stitch', 'Faherty', 'Everlane', 'AYR',
   'Marine Layer', 'Pangaia', 'Girlfriend Collective', 'Culture Kings', 'Mack Weldon',
   'Aimé Leon Dore', 'Show Me Your Mumu', 'Edikted', 'White Fox', 'Meshki', 'Los Angeles Apparel',
   'Bode', 'Tentree', 'Bonobos', 'Johnnie-O', 'Southern Tide', 'Tommy John', 'Ministry of Supply', 'Rails',
@@ -98,6 +98,7 @@ function buildDestinations(query, slug) {
     'Taylor Stitch': `https://www.taylorstitch.com/search?q=${query}`,
     Faherty: `https://fahertybrand.com/search?q=${query}`,
     Everlane: `https://www.everlane.com/search?q=${query}`,
+    AYR: `https://www.ayr.com/search?q=${query}`,
     'Marine Layer': `https://www.marinelayer.com/search?q=${query}`,
     Pangaia: `https://pangaia.com/search?q=${query}`,
     'Girlfriend Collective': `https://girlfriend.com/search?q=${query}`,
@@ -170,12 +171,14 @@ export function webSearchDestinations(rawQuery) {
   const destinations = buildDestinations(query, slug)
 
   const lowerText = text.toLowerCase()
-  const matchedRetailer = retailerNames.find((name) => lowerText.includes(name.toLowerCase()))
+  // Whole names only, so "gucci bag" isn't taken for GU or "Mayra dress" for AYR.
+  const nameStart = (name) => ` ${lowerText} `.search(new RegExp(`[^a-z0-9]${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`))
+  const matchedRetailer = retailerNames.find((name) => nameStart(name) >= 0)
 
   const results = []
   if (matchedRetailer && destinations[matchedRetailer] && destinations[matchedRetailer] !== '#') {
     // Searching a store for its own name adds nothing ("Bergdorf Goodman silk dress" -> "silk dress").
-    const nameAt = lowerText.indexOf(matchedRetailer.toLowerCase())
+    const nameAt = nameStart(matchedRetailer)
     const itemText = `${text.slice(0, nameAt)} ${text.slice(nameAt + matchedRetailer.length)}`.replace(/\s+/g, ' ').trim() || text
     const storeUrl = buildDestinations(encodeURIComponent(itemText), itemText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))[matchedRetailer]
     const viaGoogle = storeUrl.startsWith('https://www.google.com/')
