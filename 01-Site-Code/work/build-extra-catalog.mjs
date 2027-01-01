@@ -43,6 +43,56 @@ const FRYE_COLORS = Object.fromEntries(Object.entries({
   Pink: ['rosa', 'woodrose'],
 }).flatMap(([plain, names]) => names.map((name) => [name, plain])))
 
+// AYR's color names ("Husk", "Good Mood") matched to a plain color the same way, from AYR's own photos (Dec 2026).
+// A new name that isn't here or in the site's color words leaves the item out until it is added.
+const AYR_COLORS = Object.fromEntries(Object.entries({
+  Black: ['asphalt', 'asphalt sport rib', 'asphalt dime knit', 'asphalt linen', 'asphalt brushed twill', 'asphalt waffle', 'asphalt sun', 'asphalt/greyrock/kale', 'asphalt/limestone/seattle', 'caviar', 'cosmos', 'date night', 'dirtbike', 'ecstasy', 'film noir', 'hush hush', 'macadam', 'moods', 'multiverse', 'nightswimming', 'nox', 'shark', 'skydust scatterdot', 'space opera', 'turbo', 'valet', 'nebula', 'cape fog', 'char wool'],
+  Blue: ['adoro', 'air kisses', 'babes', 'baltic', 'beep beep', 'bluto', 'cay', 'cowboss', 'cumulonimbus', 'eternity', 'eternity cord', 'five year', 'galaxie', 'ghost ranch', 'glizzy stripe', 'good mood', 'halliard', 'hawari', 'hero baby', 'hickory stripe', 'hinano', 'holiday', 'hud', 'ink', 'ink brushed twill', 'izakaya', 'kiki', 'let go', 'like it', 'lost + found', 'lost canyon', 'milano', 'moonlit', 'moonstone', 'nimbus ripstop', 'nocturnes donegal', 'obsessed', 'odeon', 'odyssey', 'offshore', 'overcast', 'palm springs', 'panorama', 'paradise', 'pool house', 'prussian', 'puddle', 'rinse repeat', 'russell', 'selvedge ranchero', 'selvedge rinse', 'skyscraper', 'sloane', 'solstice', 'sonny', 'sparky', 'stoked', 'supernova', 'tell me', 'tidepool', 'tidepool heavyweight silk', 'to later chambray', 'transatlantic', 'triumph', 'true story', 'trucks', 'turq yak', 'underground hustle', 'visionaire', 'waylon', 'wildflowers', 'yada yada'],
+  Grey: ['greyrock', 'limestone sport rib', 'loon', 'nocturne', 'pine fir', 'rock wool', 'weimaraner', 'zuko'],
+  White: ['blanc de blanc', 'chalk', 'luncheon', 'mascarpone', 'oyster', 'oyster dime knit', 'oyster linen', 'oyster sport rib', 'oyster waffle', 'oyster/kale', 'plein air', 'rhodes', 'stone', 'wafer'],
+  Brown: ['afterhours', 'bark', 'beignet', 'brass knuckles', 'brodo', 'brodo brushed twill', 'brodo cord', 'buck', 'cacao', 'chard', 'cigar', 'coyote herringbone', 'dirt', 'fakie', 'hashbrown', 'havana', 'hazelnutty', 'helios', 'hickory', 'kudos', 'malt', 'mulch', 'oxblood leather', 'porcini yak', 'praline', 'rye', 'seattle', 'seattle sport rib', 'seattle brushed twill', 'seattle heavy silk', 'shiitake heather', 'sicilian umber', 'snuff', 'sparrow'],
+  Beige: ['alabaster', 'cafe au lait', 'clay', 'cloud', 'cortado', 'dune', 'dune chino', 'grout', 'limestone', 'limestone brushed twill', 'manila', 'old wood', 'old wood twill', 'pasta', 'sea pebble', 'seashell', 'sourdough'],
+  Green: ['algae', 'bud', 'chloro yak', 'cress', 'fern frond', 'ferngully', 'great outdoors', 'hash', 'herb', 'kale', 'kale brushed twill', 'kombu', 'kush', 'monstera', 'moss', 'moss cord', 'moss herringbone', 'moss wool', 'parachute', 'parachute ripstop', 'pesto', 'shiso', 'upland'],
+  Red: ['barolo', 'concord', 'flame', 'fruit punch', 'hibiscus', 'maraschino', 'romeo', 'ruddy', 'sauce'],
+  Pink: ['banquette', 'eraser donegal'],
+  Purple: ['aunt flora', 'buzz', 'skydust', 'whit'],
+  Yellow: ['husk'],
+}).flatMap(([plain, names]) => names.map((name) => [name, plain])))
+
+// AYR's names don't say what the piece is ("The Vista", "The Trials"), so the garment is added: "The Vista Top".
+// It comes from AYR's own type for the piece, made exact by the first such word in AYR's description of it.
+// [the type field, the words looked for, the garment when none is found]
+const AYR_GARMENTS = [
+  [/^sweaters$/i, [['Sweater Dress', /\bsweater dress\b/i], ['Cardigan', /\bcardigan\b/i]], 'Sweater'],
+  [/^knits$/i, [['Tank Top', /\btank\b|\bsinglet\b/i], ['Bodysuit', /\bbodysuit\b/i], ['Polo Shirt', /\bpolo\b/i], ['Rugby Shirt', /\brugby\b/i], ['Tee', /\btees?\b|\bt-shirt\b/i], ['Shirt', /\bshirt\b/i], ['Sweatpants', /\bsweatpants?\b/i], ['Sweatshirt', /\bsweatshirt\b|\bquarter zip\b/i], ['Skirt', /\bskirt\b/i]], 'Top'],
+  [/^woven shirts$/i, [['Camisole', /\bcamisole\b/i], ['Overshirt', /\bovershirt\b|\bshirt-jacket\b/i], ['Jacket', /\bjacket\b|\bwindbreaker\b/i], ['Shirt', /\bbutton-? ?(?:up|down)\b|\bshirt\b/i]], 'Top'],
+  [/^denim$/i, [['Denim Skirt', /\bskirt\b/i], ['Denim Shorts', /\bshorts?\b(?! inseam)/i], ['Denim Jacket', /\bjacket\b/i], ['Pants', /\bpull-on pants\b/i]], 'Jeans'],
+  [/^(jackets|outerwear)$/i, [['Puffer Vest', /\bpuffer vest\b/i], ['Anorak', /\banorak\b/i], ['Trench Coat', /\btrench\b/i], ['Blazer', /^[^.]{0,40}\bblazer\b/i], ['Cardigan', /\bcardigan\b/i], ['Coat', /\bcoat that\b|\bclassic mac\b|\ba coat\b/i]], 'Jacket'],
+  [/^pants$/i, [], 'Pants'], [/^shorts$/i, [], 'Shorts'], [/^dresses$/i, [], 'Dress'], [/^skirts$/i, [], 'Skirt'], [/^belts$/i, [], 'Belt'], [/^hats$/i, [], 'Beanie'],
+  [/^accessories$/i, [['Bandana', /\bbandana\b/i]], ''],
+]
+
+// Pieces whose type and description both mislead, named from AYR's photos.
+const AYR_EXACT = {
+  'The Afterglow': 'Skirt', 'The Bodega Run': 'Sweatpants', 'The BFF': 'Sweatshirt', 'The BLT Zip': 'Hoodie', 'The Espionage': 'Trench Coat', 'The Everyday in Plaid': 'Shirt',
+  'The Exec': 'Tee', 'The Flex': 'Tank Top', 'The High Hopes': 'Pants', 'The Old Sport': 'Sweater', 'The Open Ended': 'Tee', 'The Summerday in Linen': 'Shirt',
+}
+
+// The garment for one AYR piece and its name with that garment in it: { title, garment }.
+function ayrPiece(title, product) {
+  const text = String(product.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300)
+  const named = title.replace(/ T$/, ' T-Shirt').replace(/ Sweatshort$/, ' Sweatshorts')
+  const own = named.match(/\b(t-shirt|tee|top|shirt|skirt|trouser|sweatshirt|sweatpant|sweatshorts|hoodie|jacket|pants?|bandana|belt|bodysuit)$/i)
+  if (own) return { title: named, garment: own[1] }
+  const row = AYR_GARMENTS.find(([type]) => type.test(String(product.product_type || '').trim()))
+  if (!row) return { title: named, garment: '' }
+  const hits = row[1].map(([garment, words]) => [garment, text.search(words)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1])
+  const garment = AYR_EXACT[title] || hits[0]?.[0] || row[2]
+  // "The Everyday in Plaid" -> "The Everyday Shirt in Plaid"
+  const [, head, tail] = named.match(/^(.*?)( in .*)?$/)
+  return { title: garment ? `${head} ${garment}${tail || ''}` : named, garment }
+}
+
 function kSwissName(title) {
   const [model, color] = title.replace(/^\d[\w-]*\s*\|\s*/, '').split(/\s*\|\s*/)
   const name = model.split(' ').map((word) => (word.length <= 3 || /\d/.test(word) ? word : titleCase(word))).join(' ')
@@ -57,6 +107,8 @@ const SNEAKER_BRANDS = /^(adidas|nike|jordan|new balance|asics|puma|vans|convers
 // ignores the brand field (for a store that sells only its own brand but writes its suppliers there).
 // `shoeKinds` takes the kind of shoe from the store's type field and adds it to names that don't say it, so "Billy Pull On"
 // is found as a boot. `colors` gives a plain color for the store's own color names.
+// `piece` names the garment for a store whose names don't, and `variantPhoto` lists the color that
+// has the lowest price, with that color's photo.
 // `extraShoes` keeps every shoe by the brands it matches on top of the store's cap, and `rename` tidies a product's name.
 // `types` keeps just the products whose type field matches, and `cap` is a smaller limit for one store.
 const stores = [
@@ -134,6 +186,7 @@ const stores = [
   { name: 'Dolce Vita', base: 'https://www.dolcevita.com', fallback: 'Women' },
   { name: 'Brandy Melville', base: 'https://www.brandymelvilleusa.com', fallback: 'Women' },
   { name: 'Matisse Footwear', base: 'https://matissefootwear.com', fallback: 'Women' },
+  { name: 'AYR', base: 'https://www.ayr.com', skip: /gift card/i, ownBrand: true, colors: AYR_COLORS, piece: ayrPiece, variantPhoto: true },
   // Shoes only, for Cobbler Corner. Frye also lists used ("Pre-Loved") pairs, boot care and gift cards: left out.
   { name: 'Frye', base: 'https://www.thefryecompany.com', only: ['Shoes'], skip: /pre-?loved|^used$|leather care|boot accessories|gift card/i, ownBrand: true, shoeKinds: true, colors: FRYE_COLORS },
   // Shoes only, for Cobbler Corner.
@@ -190,6 +243,10 @@ function genderOf(store, product, tags) {
   const type = String(product.product_type || '')
   const has = (pattern) => tags.some((tag) => pattern.test(tag))
   switch (store.name) {
+    case 'AYR':
+      if (has(/^womenswear$/i)) return 'Women'
+      if (has(/^menswear$/i)) return 'Men'
+      return ''
     case 'Culture Kings':
       if (has(/^gender-mens$/i)) return 'Men'
       if (has(/^gender-womens$/i)) return 'Women'
@@ -412,8 +469,8 @@ function cleanName(title) {
   return name === name.toUpperCase() ? titleCase(name) : name
 }
 
-function imageOf(product) {
-  const src = product.images?.[0]?.src || product.image?.src
+function imageOf(product, variant) {
+  const src = variant?.featured_image?.src || product.images?.[0]?.src || product.image?.src
   if (!src) return ''
   return src.includes('cdn.shopify.com') ? `${src}${src.includes('?') ? '&' : '?'}width=640` : src
 }
@@ -421,27 +478,32 @@ function imageOf(product) {
 // Compact on purpose: this file is downloaded by every visitor. Fields every item shares
 // (body types, store tier, the check date, the store address) are filled in by the site.
 function convert(store, raw) {
-  const product = store.rename ? { ...raw, title: store.rename(String(raw.title)) } : raw
+  const piece = store.piece?.(String(raw.title).trim(), raw)
+  const title = piece ? piece.title : store.rename?.(String(raw.title))
+  const product = title ? { ...raw, title } : raw
   const tags = tagsOf(product)
   if (store.types && !store.types.test(String(product.product_type || '').trim())) return null
   if (store.skip && [product.title, product.product_type || '', ...tags].some((text) => store.skip.test(text))) return null
   const variants = (product.variants || []).filter((variant) => variant.available)
   if (variants.length === 0) return null
+  // The color shown is the one that has the price shown.
+  if (store.variantPhoto) variants.sort((a, b) => Number(a.price) - Number(b.price))
 
   const gender = genderOf(store, product, tags)
   const shoe = shoeKindOf(store, product)
-  const category = shoe ? 'Shoes' : categoryOf(product.title, product.product_type)
-  const image = imageOf(product)
+  const category = shoe ? 'Shoes' : piece ? categoryOf(piece.garment, '') : categoryOf(product.title, product.product_type)
+  const image = imageOf(product, store.variantPhoto ? variants[0] : null)
   const prices = variants.map((variant) => Number(variant.price)).filter((value) => value > 0)
   const price = prices.length ? Math.min(...prices) : NaN
   if (store.only && !store.only.includes(category)) return null
   if (!gender || !category || !image || !Number.isFinite(price) || !product.handle) return null
 
-  const color = colorOf(product, tags, variants) || plainColorOf(store, product, variants)
+  const color = (piece && plainColorOf(store, product, variants)) || colorOf(product, tags, variants) || plainColorOf(store, product, variants)
   if (!color) return null
 
   const name = cleanName(shoe ? shoe.title : product.title)
   const sizes = sizesOf(product, variants, category)
+  if (piece && category === 'Accessories') sizes.pants = [] // AYR's belts are sized 1 to 5, which would read as shoe or clothing sizes
   const brand = store.ownBrand ? '' : String(product.vendor || '').trim()
   return {
     name,
