@@ -100,6 +100,8 @@ The concierge service: a consult with an AI about the fashion profile a shopper 
 
 Finds real listings for the clothes the Fit Guide suggests for a body type (`src/utils/bodyTypePicks.js`), only ever from the site's own stores. It uses our own matching, no AI: `AI_PICKS_OPEN` in `src/data/services.js` stays off.
 
+Picks leave out cuts the Fit Guide says to go easy on (`GO_EASY`; keep it in step with `goEasy` in `src/data/fitGuide.js`) and pieces cut for another height or size range. Plus and Big & Tall pieces must be listed in larger sizes, unless the shopper picks a size. Men's jackets and suits rarely list sizes, so for Big & Tall those fill in last.
+
 ## Fit guide (`/fit-guide`)
 
 Short styling suggestions for each of the site's body types, written from published stylist guides and kept in `src/data/fitGuide.js` (the page is `src/pages/FitGuide.jsx`; the body-type step of the style flow links to it). Every entry names its sources, and the page says plainly that these are opinions that the guides don't always agree on. Each "shop the ideas" button is a plain `/shop?gender=…&q=…` search for a garment the advice mentions; stores don't publish body-type fit, so results are not filtered by shape. When you change a button's search, check that it still returns plenty of items.
