@@ -64,7 +64,7 @@ export default function SignIn({ mode = 'sign-in' }) {
         <p className="text-sm text-neutral-600">{creating ? 'Already have an account?' : 'New to Fits Me Right?'}</p>
         <Link to={creating ? '/sign-in' : '/sign-up'} state={{ email, from: location.state?.from }} className="mt-2 inline-flex min-h-11 items-center text-[11px] font-semibold uppercase tracking-[.16em] underline underline-offset-[6px]">{creating ? 'Sign in' : 'Create an account'}</Link>
         <p className="mx-auto mt-6 max-w-sm text-[12px] leading-5 text-neutral-500">
-          {creating ? 'We keep your email address, a scrambled form of your password and your Look Book. Nothing else, and no marketing emails. ' : ''}
+          {creating ? 'We keep your email address, a scrambled form of your password and your Look Book. Nothing else, and having an account never signs you up for marketing emails. ' : ''}
           <Link to="/privacy" className="underline underline-offset-4">Privacy</Link> · <Link to="/terms" className="underline underline-offset-4">Terms</Link>
         </p>
       </div>

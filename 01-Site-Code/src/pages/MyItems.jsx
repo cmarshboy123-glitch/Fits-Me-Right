@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, Clock, Heart, Receipt, ShoppingBag, Sparkles, UserRound } from 'lucide-react'
+import { BookOpen, ChevronRight, Clock, Heart, Package, Receipt, ShoppingBag, Sparkles, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useWishlist } from '../context/WishlistContext'
@@ -6,6 +6,7 @@ import { useBag } from '../context/BagContext'
 import { useLookBook } from '../context/LookBookContext'
 import { useStyle } from '../context/StyleContext'
 import { useAuth } from '../context/AuthContext'
+import { ORDERS_OPEN } from '../data/services'
 import { useRecentlyViewed } from '../utils/recentlyViewed'
 
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
@@ -23,6 +24,7 @@ export default function MyItems() {
   const rows = [
     [Heart, 'Wishlist', '/wishlist', saved ? plural(saved, 'saved piece') : 'Tap the heart on anything you like'],
     [ShoppingBag, 'Shopping bag', '/bag', inBag ? plural(inBag, 'piece') + ' to buy, sorted by store' : 'Pieces you plan to buy, sorted by store'],
+    ...(ORDERS_OPEN ? [[Package, 'Orders', '/orders', 'Pieces you asked us to buy for you']] : []),
     [Clock, 'Recently viewed', '/recently-viewed', recent.length ? plural(recent.length, 'piece') + ' you opened' : 'Pieces you open are kept here'],
     [BookOpen, 'Looks', '/look-book', looks.length ? plural(looks.length, 'look') : 'Put saved pieces together into outfits'],
     [Receipt, 'Purchase history', '/look-book?tab=purchases', purchases.length ? plural(purchases.length, 'purchase') : 'What you bought, the size and how it fit'],
