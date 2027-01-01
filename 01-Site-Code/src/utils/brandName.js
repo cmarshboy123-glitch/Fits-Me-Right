@@ -16,7 +16,6 @@ const SPELLINGS = new Map([
 ].map((name) => [keyOf(name), name]))
 SPELLINGS.set('uggboots', 'Ugg')
 SPELLINGS.set('saturdaysnyc', 'Saturday NYC')
-SPELLINGS.set('pincesspolly', 'Princess Polly')
 
 function keyOf(name) {
   return String(name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '')
@@ -28,7 +27,7 @@ export function brandName(brand, vendor) {
   // Work made with another label ("Rowing Blazers x Babar") says something real.
   if (/\sx\s/i.test(name)) return name
   const key = keyOf(name)
-  // "Vessi Footwear", "RE/DONE Vintage" and "Princess Polly Petite" are the store's own pieces.
+  // "Vessi Footwear", "RE/DONE Vintage" and "White Fox Boutique" are the store's own pieces.
   if (OWN_LABEL.has(vendor) || key.startsWith(keyOf(vendor))) return vendor
   return SPELLINGS.get(key) || name
 }

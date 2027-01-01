@@ -93,10 +93,10 @@ const TYPES = [
   ['chinos', 'chinos?(?: pants?| trousers?)?|khakis', 'Pants', ['pants']],
   ['trousers', 'trousers?|slacks|(?:dress|tailored|suiting) pants?', 'Pants', ['pants']],
   ['pants', 'pants?|culottes?|capris?', 'Pants', []],
-  ['shorts', 'shorts|jorts?|(?:\\w+ )?short', 'Shorts', []],
+  ['shorts', 'shorts|hot ?pants|jorts?|(?:\\w+ )?short', 'Shorts', []],
   ['skirt', 'skirts?|skorts?', 'Skirts', []],
   // Tops
-  ['pajamas', 'pajama (?:sets?|pants?|shirts?|tops?|shorts?|bottoms?)|pajamas?|pyjamas?|pjs?|nightgowns?|nightshirts?|sleep (?:shirts?|sets?|pants?|shorts?)|robes?', null, []],
+  ['pajamas', '(?:pajama|pj) (?:sets?|pants?|shirts?|tops?|shorts?|bottoms?)|pajamas?|pyjamas?|pjs?|nightgowns?|nightshirts?|sleep (?:shirts?|sets?|pants?|shorts?)|robes?', null, []],
   ['overshirt', 'over ?shirts?|shirt jackets?', null, ['shirt', 'jacket']],
   ['t-shirt', 't ?shirts?|tshirts?|tees?', 'Tops', ['shirt', 'top']],
   ['polo', 'polo shirts?|polos?', 'Tops', ['shirt', 'top']],
