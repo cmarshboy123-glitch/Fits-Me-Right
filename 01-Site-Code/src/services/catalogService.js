@@ -1,4 +1,5 @@
 import { slugify } from '../utils/slugify'
+import { brandName } from '../utils/brandName'
 import { registerCatalogWords } from '../utils/searchIntent'
 import { correctCategory, correctGender } from '../utils/garment'
 import { guideFor, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
@@ -86,7 +87,7 @@ function expandExtraCatalog(data) {
       priceTier: price < 60 ? 'budget' : price < 180 ? 'treat' : 'splurge',
       imageUrl: currentPhoto(imageBases[imageBaseAt] + imageFile + imageTails[imageTailAt]),
       vendor,
-      brand: brand && !looksLikeCode(brand) ? brand : vendor,
+      brand: brandName(looksLikeCode(brand || '') ? '' : brand, vendor),
       color: colors[colorAt],
       storeTier: 'Everyday & Designer',
       bodyType: FEED_BODY_TYPES[gender] || FEED_BODY_TYPES.Women,
@@ -162,7 +163,8 @@ async function fetchCatalog() {
     .map((product) => {
       const category = product.tuxedo || !product.productUrl ? product.category : correctCategory(product)
       const gender = correctGender(product)
-      return category === product.category && gender === product.gender ? product : { ...product, category, gender }
+      const brand = product.brand && brandName(product.brand, product.vendor)
+      return category === product.category && gender === product.gender && brand === product.brand ? product : { ...product, category, gender, brand }
     })
   // Items with a real store photo come first (mixed across stores); the rest use an illustration placeholder.
   const hasPhoto = (product) => /^https?:\/\//.test(product.imageUrl || '')
