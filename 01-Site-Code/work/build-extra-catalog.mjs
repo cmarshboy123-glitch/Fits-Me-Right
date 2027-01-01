@@ -113,7 +113,6 @@ const SNEAKER_BRANDS = /^(adidas|nike|jordan|new balance|asics|puma|vans|convers
 // `types` keeps just the products whose type field matches, and `cap` is a smaller limit for one store.
 const stores = [
   { name: 'Stüssy', base: 'https://www.stussy.com' },
-  { name: 'Princess Polly', base: 'https://us.princesspolly.com', fallback: 'Women' },
   { name: 'Kith', base: 'https://kith.com', extraShoes: SNEAKER_BRANDS },
   { name: 'Outdoor Voices', base: 'https://www.outdoorvoices.com' },
   { name: 'Taylor Stitch', base: 'https://www.taylorstitch.com', fallback: 'Men' },
