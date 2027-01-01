@@ -18,7 +18,7 @@ function looser(search) {
 export function guruPicks(catalog, { gender, bodyType = '', priceTier = '', size = '' }, searches, avoid = []) {
   const unwanted = avoid.map(shapeWords).filter((words) => words.length)
   const own = catalog.filter((product) => product.gender === gender
-    && (!bodyType || !wrongCut(product.name, bodyType))
+    && (!bodyType || !wrongCut(product.name, bodyType, product.vendor))
     && (!priceTier || product.priceTier === priceTier)
     && !unwanted.some((words) => saysAll(`${product.name} ${product.color || ''}`, words))
     && (NO_CLOTHING_SIZE.includes(product.category) || sizeMatches(product, size)))

@@ -3,6 +3,7 @@ import { withoutUrgency } from './fastDelivery.js'
 import { isDollar, roughUsd } from './currency.js'
 import { categoryOfType, garmentIn, garmentMatch, garmentType, garmentWanted, isType } from './garment.js'
 import { sizeKey, waistFits } from './sizes.js'
+import { comesInPlus, storeCut } from './storeCuts.js'
 
 export const shoppingColors = [
   { value: 'black', label: 'Black', swatch: '#171717', aliases: ['black', 'onyx', 'jet', 'pepper'] },
@@ -86,7 +87,9 @@ const dressCodeAliases = Object.fromEntries(
 // One spelling per size: "Medium" and "M", "XXL" and "2XL", "30 × 32" and "30x32".
 const normalizeSize = (size) => sizeKey(size).replace(/\s*[x×]\s*(?=\d)/, 'x').replace(/^(x*|\dx)-?(small|medium|large)$/, (_, x, word) => sizeKey(x + word[0]))
 // A waist size on its own ("28") also fits a pair listed with its length ("28 × 32").
-const hasSize = (product, wanted) => [...(product.availablePantsSizes || []), ...(product.availableShirtSizes || [])].map(normalizeSize).some((size) => size === wanted || waistFits(size, wanted))
+// Shoppers type "3x" and "3xl" for the same thing; plus-size stores list 3X.
+const asXl = (size) => size.replace(/^(\dx)$/, '$1l')
+const hasSize = (product, wanted) => [...(product.availablePantsSizes || []), ...(product.availableShirtSizes || [])].map(normalizeSize).some((size) => size === wanted || asXl(size) === asXl(wanted) || waistFits(size, wanted))
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -256,7 +259,7 @@ function readSize(source, wanted) {
   // "xl hoodie", "2xl", "30x32 jeans", "28 waist", "w30 l32".
   const pair = source.match(/\bw?(\d\d)\s*(?:[x×]|w?\s*[/ ]?\s*l)\s*(\d\d)l?\b/)
   if (pair) return { size: `${pair[1]}x${pair[2]}`, words: pair[0] }
-  const alone = source.match(/\b(\d\d)(?= (?:inch )?waist\b)|\b(x{1,3}(?:s|l|small|large)|[2-5]xl?)\b/)
+  const alone = source.match(/\b(\d\d)(?= (?:inch )?waist\b)|\b(x{1,3}(?:s|l|small|large)|[1-7]xl?|[2-4]?xlt)\b/)
   if (alone) return { size: (alone[1] || alone[2]).replace(/^(\d)x$/, '$1xl'), words: alone[1] ? `${alone[1]} waist` : alone[0] }
   // "medium sweater", but not "medium wash jeans", "large tote" or "small floral print dress".
   if (!wanted || ['Accessories', 'Jewelry', 'Shoes'].includes(wanted.category)) return null
@@ -526,8 +529,8 @@ function indexOf(product) {
     nameWords: wordsOf(spacedName).map(stem),
     alsoWords: alsoCalled(spacedName),
     // Cut for plus sizes, or for big and tall: the name says so, or the sizes in stock do.
-    plus: product.gender !== 'Men' && (/\b(?:curve|curvy|plus sizes?|extended sizes?)\b/.test(spacedName) || sizes.some((size) => /^(?:[1-5]x|[3-6]xl)$/.test(size))),
-    bigTall: product.gender === 'Men' && (/\b(?:tall|big)\b/.test(spacedName) || sizes.some((size) => /^(?:[3-6]xl?|x?lt|[2-5]xlt)$/.test(size))),
+    plus: product.gender !== 'Men' && (/\b(?:curve|curvy|plus sizes?|extended sizes?)\b/.test(spacedName) || sizes.some((size) => /^(?:[0-7]x|[3-6]xl)$/.test(size)) || storeCut(product.vendor) === 'plus' || comesInPlus(product)),
+    bigTall: product.gender === 'Men' && (/\b(?:tall|big)\b/.test(spacedName) || sizes.some((size) => /^(?:[3-6]xl?|x?lt|[2-5]xlt)$/.test(size)) || Boolean(storeCut(product.vendor))),
     // The brand and store names alone, so searching a brand lists that brand's items first.
     brandWords: wordsOf(stripDiacritics(`${product.brand || ''} ${product.vendor || ''}`.toLowerCase()).replace(/[-_]+/g, ' ')).map(stem),
     // Whole store and brand names, to tell when the shopper typed one ("white fox" is a store, not white + fox).

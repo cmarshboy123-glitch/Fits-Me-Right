@@ -5,6 +5,7 @@ import { formatPrice } from './currency'
 import { garmentMatch, garmentWanted } from './garment'
 import { searchCatalog } from './searchIntent'
 import { sizeKey, sizeMatches } from './sizes'
+import { comesInPlus, storeCut } from './storeCuts'
 
 // "Shop by body type". The clothes on offer are fixed: the Fit Guide's own list for the chosen body type, or one of the
 // shop's categories. This file finds real pieces for each from the catalogue. The AI, when switched on, only chooses
@@ -48,17 +49,18 @@ function ideaFor(label, search) {
 const PICKS = 4
 const SHORTLIST = 16
 
-// Cuts made for a different height or size range ("Petite", "Tall", "Plus") are left out.
+// Cuts made for a different height or size range ("Petite", "Tall", "Plus") are left out, whether the name says so or
+// the store makes nothing else.
 const cutFor = { petite: BODY_SIGNALS.Petite, tall: TALL, plus: PLUS }
 const ownCuts = { Petite: ['petite'], Tall: ['tall'], Plus: ['plus'], 'Big & Tall': ['tall', 'plus'], Short: ['petite'] }
-export const wrongCut = (name, type) => Object.entries(cutFor).some(([cut, pattern]) => pattern.test(name) && !(ownCuts[type] || []).includes(cut))
+export const wrongCut = (name, type, vendor = '') => Object.entries(cutFor).some(([cut, pattern]) => (pattern.test(name) || storeCut(vendor) === cut) && !(ownCuts[type] || []).includes(cut))
 
 // Whether a listing comes in larger sizes: 2XL and up, a dress size of 18 and up, or a waist of 34 (women) or 40 (men)
 // and up. Dress sizes, waists and European sizes share numbers, so a waist only counts beside other waist sizes.
 const WAIST_CATEGORIES = ['Pants', 'Jeans', 'Shorts', 'Swimwear', 'Activewear', 'Skirts']
 export function largerSizes(product) {
   const sizes = [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].map(sizeKey)
-  if (sizes.some((size) => /^(?:[2-6]xl|[1-5]x|(?:1[4-9]|2\d|3\d)w)$/.test(size))) return true
+  if (sizes.some((size) => /^(?:[2-6]xl|[0-7]x|(?:1[4-9]|2\d|3\d)w)$/.test(size))) return true
   const numbers = sizes.map((size) => Number(size.match(/^\d+(?=$|\s*[x×])/)?.[0])).filter(Boolean)
   if (product.gender === 'Men') return WAIST_CATEGORIES.includes(product.category) && numbers.some((size) => size >= 40 && size <= 60)
   if (['Shoes', 'Accessories', 'Jewelry'].includes(product.category)) return false
@@ -75,7 +77,7 @@ const listsSizes = (product) => Boolean(product.availableShirtSizes?.length || p
 // Plus and Big & Tall are about size, and stores do list sizes, so a piece must say it comes in one (or say it in its
 // name). Every other body type is about shape, which stores don't list.
 export const SIZED_TYPES = ['Plus', 'Big & Tall']
-export const comesInSize = (product, type) => !SIZED_TYPES.includes(type) || unsized(product) || BODY_SIGNALS[type].test(product.name || '') || largerSizes(product)
+export const comesInSize = (product, type) => !SIZED_TYPES.includes(type) || unsized(product) || BODY_SIGNALS[type].test(product.name || '') || Boolean(storeCut(product.vendor)) || comesInPlus(product) || largerSizes(product)
 
 // The cuts the Fit Guide says to go easy on ("goEasy" in src/data/fitGuide.js), as the words stores use for them.
 const LEGS = '(?=.*\\b(?:pants?|trousers?|chinos?|jeans?|denim)\\b)'
@@ -194,7 +196,7 @@ function lookFor(catalog, { gender, type, category = '', priceTier = '', size = 
   // A size the shopper picked is the one that counts. Otherwise Plus and Big & Tall pieces must come in larger sizes;
   // men's jackets and suits rarely list any, so for Big & Tall those without a size list fill in after the sure ones.
   const sure = (product) => Boolean(size) || comesInSize(product, type)
-  const suits = (product) => product.gender === gender && !wrongCut(product.name, type) && !goEasyOn(product, gender, type)
+  const suits = (product) => product.gender === gender && !wrongCut(product.name, type, product.vendor) && !goEasyOn(product, gender, type)
     && (sure(product) || (type === 'Big & Tall' && !listsSizes(product))) && (!priceTier || product.priceTier === priceTier) && sizeMatches(product, size)
   const own = catalog.filter(suits)
   const ideas = ideasFor(guide).map(({ label, search, skip }) => ({ label, search, found: strictSearch(own, search).filter((product) => !skip?.(product)) }))
