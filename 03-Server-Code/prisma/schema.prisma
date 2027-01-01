@@ -66,6 +66,8 @@ model User {
   id                Int             @id @default(autoincrement())
   email             String          @unique
   passwordHash      String
+  // When they used a link we emailed them, which proves the address is theirs. Owner pages need it.
+  emailVerifiedAt   DateTime?
   // The shopper's Look Book (looks, purchases, styling advice), kept so it follows them between devices.
   lookBook          Json?
   lookBookUpdatedAt DateTime?
@@ -77,6 +79,8 @@ model User {
   stylist           StylistProfile?
   // Consultations this account asked for as a shopper.
   consultations     Consultation[]
+  // Orders this account asked us to place. A paid order outlives the account (kept as a business record).
+  orders            Order[]
 }
 
 // A stylist's public profile. Anyone with an account can apply; the profile stays hidden from shoppers until
@@ -169,4 +173,97 @@ model PasswordReset {
   usedAt    DateTime?
 
   @@index([userId])
+}
+
+// A shopper asking us to buy pieces for them (rules in src/lib/orders.js). Money is in whole US cents. Card details
+// never reach this server: only Stripe's ids for the payment page and the payment are kept.
+model Order {
+  id              Int          @id @default(autoincrement())
+  reference       String       @unique
+  userId          Int?
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email           String
+  // requested, quoted, paid, placed, sent, completed, cancelled, declined, refunded.
+  status          String       @default("requested")
+  items           Json
+  address         Json
+  shopperNote     String?
+  quote           Json?
+  // Goes up with every new quote, so a payment can only match the quote the shopper saw.
+  quoteVersion    Int          @default(0)
+  totalCents      Int?
+  quotedAt        DateTime?
+  quoteExpiresAt  DateTime?
+  stripeSessionId String?
+  stripePaymentId String?      @unique
+  paidCents       Int          @default(0)
+  paidAt          DateTime?
+  refundedCents   Int          @default(0)
+  tracking        Json?
+  ownerMessage    String?
+  // A payment problem only the owner can settle. Never shown to the shopper.
+  attention       String?
+  endedAt         DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  events          OrderEvent[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderEvent {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // shopper, owner or system (system entries are shown to the owner only).
+  by        String
+  what      String
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+// People who asked for promotional emails (rules in src/lib/mailing.js). Separate from accounts: having an account
+// never puts anyone on the list.
+model Subscriber {
+  id               Int                @id @default(autoincrement())
+  email            String             @unique
+  // pending (hasn't confirmed), active, unsubscribed.
+  status           String             @default("pending")
+  confirmTokenHash String?            @unique
+  unsubscribeToken String             @unique
+  askedAt          DateTime
+  confirmedAt      DateTime?
+  unsubscribedAt   DateTime?
+  createdAt        DateTime           @default(now())
+  deliveries       CampaignDelivery[]
+
+  @@index([status])
+}
+
+model Campaign {
+  id         Int                @id @default(autoincrement())
+  subject    String
+  body       String
+  // draft, preparing, sending, sent, stopped.
+  status     String             @default("draft")
+  sentAt     DateTime?
+  createdAt  DateTime           @default(now())
+  deliveries CampaignDelivery[]
+}
+
+model CampaignDelivery {
+  id           Int        @id @default(autoincrement())
+  campaignId   Int
+  campaign     Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriberId Int
+  subscriber   Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  // waiting, claimed (about to send), sent, failed, skipped (unsubscribed in the meantime).
+  status       String     @default("waiting")
+  claimedAt    DateTime?
+
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
+  @@index([claimedAt])
 }
