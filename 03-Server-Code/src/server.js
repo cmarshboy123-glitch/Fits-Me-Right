@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import express from 'express'
 import cors from 'cors'
 import compression from 'compression'
@@ -10,13 +11,19 @@ import { consultationsRouter, ownerRouter, stylistRouter, stylistsRouter } from 
 
 const app = express()
 const port = process.env.PORT || 3000
-const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean)
+const listedOrigins = (process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean)
+// The private preview site may use the server too. This repository is public and that link is private, so only the
+// SHA-256 of its address is kept here. Remove this when the preview site is removed.
+const PREVIEW_SITE_SHA256 = '1666b1d17da255bc593f2b7abf3ca5782153937c27487d78bc6cbd4506e09379'
+const allowedOrigins = {
+  includes: (origin) => listedOrigins.includes(origin) || createHash('sha256').update(String(origin)).digest('hex') === PREVIEW_SITE_SHA256,
+}
 
 app.use(cors({
   origin(origin, callback) {
     // Allow tools with no Origin header (curl, health checks) and any
     // origin explicitly listed in CORS_ORIGINS.
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true)
+    if (!origin || listedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true)
     callback(new Error(`Origin ${origin} is not allowed.`))
   },
   // The site sends the sign-in token in this header (no cookies).
