@@ -4,7 +4,7 @@
 // Any analytics or advertising code must also check the visitor's consent (src/utils/consent.js) before it runs.
 
 import { AFFILIATES_ACTIVE } from '../utils/affiliate'
-import { AI_PICKS_OPEN, GURU_OPEN } from './services'
+import { AI_PICKS_OPEN, EMAILS_OPEN, GURU_OPEN, ORDERS_OPEN } from './services'
 import { BUSINESS_TYPE, LEGAL_NAME, POLICY_EFFECTIVE, POLICY_UPDATED, policySections } from './privacyPolicy'
 
 export const LEGAL_UPDATED = 'December 26, 2026'
@@ -30,8 +30,19 @@ export const legalPages = {
     sections: [
       {
         h: 'What Fits Me Right is',
-        p: ['Fits Me Right is an independent site for discovering clothing. We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store. Your shopping bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.'],
+        p: [`Fits Me Right is an independent site for discovering clothing. ${ORDERS_OPEN ? 'Every item links to the store that sells it. If you buy there yourself, that purchase is between you and that store. You can also ask us to buy pieces for you (see Orders below).' : 'We don’t sell products, take orders or process payments. Every item links to the store that sells it, and any purchase is between you and that store.'} Your shopping bag is a list that sorts the pieces you pick by store so you can check out on each store’s own site; putting something in it isn’t an order and doesn’t reserve it.`],
       },
+      // A plain draft of what the order pages do. The owner's lawyer should read it before ORDERS_OPEN is turned on.
+      ...(ORDERS_OPEN ? [{
+        h: 'Orders',
+        p: ['You can ask us to buy pieces from stores for you. Asking is free and isn’t an order. We check the pieces and send you a quote that lists each price, the stores’ delivery charges, sales tax, our service fee, when the stores expect the pieces to arrive, and how returns and refunds work for that order. A quote is good for three days. You can cancel, and owe nothing, at any time before you pay.',
+          'When you accept a quote and pay, you are asking us to buy those pieces, in the sizes shown, for delivery to the address you gave. Check them carefully first. Payments are handled by Stripe; we don’t see or keep your card number. If we can’t buy a piece after you have paid, we will refund what you paid for it.',
+          'Each store sends its own pieces straight to you. We don’t hold or ship anything, and arrival dates are the stores’ estimates. To buy for you we give each store your name, address and, if you gave it, phone number. Tell us straight away if something is missing, damaged or wrong and we will take it up with the store. Nothing here limits refund or other rights the law gives you.'],
+      }] : []),
+      ...(EMAILS_OPEN ? [{
+        h: 'Promotional emails',
+        p: ['We send these only if you sign up and confirm. Every one has an unsubscribe link. Unsubscribing doesn’t stop emails about an order or your account.'],
+      }] : []),
       {
         h: 'Who runs Fits Me Right',
         p: [`Fits Me Right is operated by ${LEGAL_NAME}, ${BUSINESS_TYPE}. You can reach us at ${CONTACT_EMAIL}.`],
@@ -102,8 +113,8 @@ export const legalPages = {
           'Stores don’t pay to be listed or to rank higher, and a commission never changes which items we show or in what order. Stores that don’t have an affiliate program with us are listed exactly the same way.',
           'A link only counts as an affiliate link if you allowed “Advertising and affiliate” in your cookie choices; otherwise it takes you straight to the store and we earn nothing from it.'],
       } : {
-        h: 'We don’t earn money from your clicks or purchases',
-        p: ['Today Fits Me Right earns nothing when you click a link or buy something, and no store pays to be listed or ranked higher. If that ever changes, for example by adding affiliate links, we will mark those links clearly and update this page before it does.'],
+        h: ORDERS_OPEN ? 'How we earn money' : 'We don’t earn money from your clicks or purchases',
+        p: [ORDERS_OPEN ? 'If you ask us to buy pieces for you, we charge a service fee, which your quote shows before you pay. We earn nothing when you click a link or buy from a store yourself, and no store pays to be listed or ranked higher.' : 'Today Fits Me Right earns nothing when you click a link or buy something, and no store pays to be listed or ranked higher. If that ever changes, for example by adding affiliate links, we will mark those links clearly and update this page before it does.'],
       },
       {
         h: 'Where the products come from',
