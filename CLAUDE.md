@@ -24,7 +24,7 @@ Read `SELLING.md` first; it has the owner's steps. The shopper asks us to buy ba
 - Pages: `/orders/new`, `/orders`, `/orders/:id`, `/owner/orders`, `/owner/emails`, `/email/confirm`, `/email/unsubscribe`.
 
 ## Shop by body type (built Dec 28, 2026; its AI is SWITCHED OFF)
-- `/body-type` (`src/pages/BodyTypeShop.jsx`): body type, then the Fit Guide's `shop` list for it (or one shop category), price and size. `src/utils/bodyTypePicks.js` finds real listings for each; with the AI off the page shows the first few of those and never mentions AI.
+- `/body-type` (`src/pages/BodyTypeShop.jsx`): body type, then the Fit Guide's `shop` list for it (or one shop category), price and size. `src/utils/bodyTypePicks.js` finds real listings for each; with the AI off the page shows those first, then everything else that suits by category (`everythingFor`), and never mentions AI.
 - With the AI on, the server (`03-Server-Code/src/lib/bodyPicks.js`, `claude.js`) sends Claude that numbered list and accepts only numbers from it, plus the number of a Fit Guide tip. **Owner's rule: never show anything from outside the site's stores.** So never let the AI return names, links, prices or free text, and never give it web search.
 - Two switches, both needed: `AI_PICKS_OPEN` in `src/data/services.js` and `AI_PICKS_ENABLED` plus `ANTHROPIC_API_KEY` on Heroku (steps in `03-Server-Code/README.md`). The owner's Privacy page doesn't mention an AI service: get the owner's decision on that before turning it on.
 - Never tested against the real AI (no key yet); the tests use a stand-in.
