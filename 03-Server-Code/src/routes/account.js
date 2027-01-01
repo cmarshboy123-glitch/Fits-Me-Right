@@ -2,6 +2,8 @@ import { Router } from 'express'
 import express from 'express'
 import { prisma } from '../lib/prisma.js'
 import { verifyPassword } from '../lib/passwords.js'
+import { AppError } from '../lib/input.js'
+import { mailing, orders } from '../lib/services.js'
 import { requireUser } from '../middleware/requireUser.js'
 
 export const accountRouter = Router()
@@ -47,14 +49,18 @@ accountRouter.put('/lookbook', express.json({ limit: '1mb' }), async (req, res, 
   }
 })
 
-// Deletes the account and everything stored with it (sessions, reset links and the Look Book copy).
+// Deletes the account and everything stored with it (sessions, reset links, the Look Book copy, unpaid order requests
+// and any place on the mailing list). Paid orders are kept without the account, as records of the sale.
 accountRouter.delete('/', async (req, res, next) => {
   try {
     const password = typeof req.body?.password === 'string' ? req.body.password : ''
     if (!(await verifyPassword(password, req.user.passwordHash))) return res.status(401).json({ error: 'Your password isn’t right.', field: 'password' })
+    await orders.releaseUser(req.user.id)
+    await mailing.forget(req.user.email)
     await prisma.user.delete({ where: { id: req.user.id } })
     res.json({ ok: true })
   } catch (error) {
+    if (error instanceof AppError) return res.status(error.status).json({ error: error.message })
     next(error)
   }
 })
