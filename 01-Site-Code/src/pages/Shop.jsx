@@ -29,7 +29,7 @@ const CATEGORY_RANK = { Dresses: 0, Tops: 0, Pants: 0, Jeans: 0, Skirts: 0, Shor
 function bodyTypeMatches(product, selected) {
   if (!selected) return true
   // Pieces cut for another height or size range ("Petite", "Tall", "Plus" in the name) don't belong.
-  if (wrongCut(product.name || '', selected)) return false
+  if (wrongCut(product.name || '', selected, product.vendor)) return false
   return comesInSize(product, selected) && Boolean(product.bodyType?.includes(selected === 'Balanced' ? 'Regular' : selected))
 }
 // Pieces whose name says the body type ("petite", "tall") come first, then the shapes our Fit Guide suggests for it (its
