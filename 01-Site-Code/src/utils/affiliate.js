@@ -46,7 +46,7 @@ export const networks = {
 // Examples (placeholders, not real ids):
 //   { store: 'Faherty', network: 'Impact', hosts: ['fahertybrand.com'], wrap: networks.impact({ trackingLink: 'https://faherty.sjv.io/c/0000000/000000/00000' }) },
 //   { store: 'Kith', network: 'Rakuten', hosts: ['kith.com'], wrap: networks.rakuten({ publisherId: 'YOUR_ID', advertiserId: '00000' }) },
-//   { store: 'Princess Polly', network: 'Awin', hosts: ['us.princesspolly.com'], wrap: networks.awin({ publisherId: '000000', advertiserId: '00000' }) },
+//   { store: 'Cotopaxi', network: 'Awin', hosts: ['cotopaxi.com'], wrap: networks.awin({ publisherId: '000000', advertiserId: '00000' }) },
 export const affiliateRules = []
 
 export const AFFILIATES_ACTIVE = affiliateRules.length > 0

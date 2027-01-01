@@ -4,7 +4,7 @@ import { api } from '../services/authService'
 import { formatPrice } from './currency'
 import { garmentMatch, garmentWanted } from './garment'
 import { searchCatalog } from './searchIntent'
-import { sizeMatches } from './sizes'
+import { sizeKey, sizeMatches } from './sizes'
 
 // "Shop by body type". The clothes on offer are fixed: the Fit Guide's own list for the chosen body type, or one of the
 // shop's categories. This file finds real pieces for each from the catalogue. The AI, when switched on, only chooses
@@ -31,11 +31,19 @@ export const guideFor = (gender, type) => fitGuide[gender]?.find((entry) => entr
 // whether a shirt is slim, so here it is called what it is, and T-shirts, polos and overshirts are left out.
 // Its pinstripe tip is about suits, shirts and trousers, so caps and shorts are left out of that one.
 const NOT_SHIRTS = /\bt-?shirts?\b|\btees?\b|\bpolos?\b|overshirt|sweatshirt|jersey/i
+// "Blazers" means a jacket to tailor, not a fur, a puffer or a dinner jacket. The Plus list is the same four garments in
+// larger sizes; the size is checked on each listing (comesInSize), so it isn't part of the search here.
+const NOT_BLAZERS = /\bfaux fur\b|\bpuffer\b|\bchore\b|\btuxedo\b/i
 export const ideasFor = (guide) => guide.shop.map(([label, search]) => {
+  if (/ in size /i.test(label)) return ideaFor(label.replace(/ in size .*/i, ''), search.replace(/ size \S+/i, ''))
+  return ideaFor(label, search)
+})
+function ideaFor(label, search) {
+  if (/blazers/i.test(label)) return { label, search, skip: (product) => NOT_BLAZERS.test(product.name) }
   if (label === 'Slim shirts') return { label: 'Shirts', search, skip: (product) => NOT_SHIRTS.test(product.name) }
   if (label === 'Pinstripe pieces') return { label, search, skip: (product) => ['Accessories', 'Shorts', 'Shoes', 'Intimates', 'Knitwear'].includes(product.category) || /\bshorts?\b(?! sleeve)/i.test(product.name) }
   return { label, search }
-})
+}
 
 const PICKS = 4
 const SHORTLIST = 16
@@ -44,6 +52,49 @@ const SHORTLIST = 16
 const cutFor = { petite: BODY_SIGNALS.Petite, tall: TALL, plus: PLUS }
 const ownCuts = { Petite: ['petite'], Tall: ['tall'], Plus: ['plus'], 'Big & Tall': ['tall', 'plus'], Short: ['petite'] }
 export const wrongCut = (name, type) => Object.entries(cutFor).some(([cut, pattern]) => pattern.test(name) && !(ownCuts[type] || []).includes(cut))
+
+// Whether a listing comes in larger sizes: 2XL and up, a dress size of 18 and up, or a waist of 34 (women) or 40 (men)
+// and up. Dress sizes, waists and European sizes share numbers, so a waist only counts beside other waist sizes.
+const WAIST_CATEGORIES = ['Pants', 'Jeans', 'Shorts', 'Swimwear', 'Activewear', 'Skirts']
+export function largerSizes(product) {
+  const sizes = [...(product.availableShirtSizes || []), ...(product.availablePantsSizes || [])].map(sizeKey)
+  if (sizes.some((size) => /^(?:[2-6]xl|[1-5]x|(?:1[4-9]|2\d|3\d)w)$/.test(size))) return true
+  const numbers = sizes.map((size) => Number(size.match(/^\d+(?=$|\s*[x×])/)?.[0])).filter(Boolean)
+  if (product.gender === 'Men') return WAIST_CATEGORIES.includes(product.category) && numbers.some((size) => size >= 40 && size <= 60)
+  if (['Shoes', 'Accessories', 'Jewelry'].includes(product.category)) return false
+  const waists = numbers.some((size) => size >= 23 && size <= 33 && size % 2) || sizes.some((size) => /^\d\d\s*[x×]/.test(size))
+  if (waists) return numbers.some((size) => size >= 34 && size <= 50)
+  // A lone "24" could be a waist, so an 18 to 28 counts as a dress size only next to a smaller one.
+  return numbers.some((size) => size <= 16) && numbers.some((size) => size >= 18 && size <= 28)
+}
+
+// Shoes, jewelry, bags and scarves don't come in clothing sizes; a belt sold as S to L does.
+const unsized = (product) => ['Shoes', 'Jewelry'].includes(product.category) || (product.category === 'Accessories' && !(product.availableShirtSizes || []).some((size) => /^(?:x{0,3}[sl]|m)$/.test(sizeKey(size))))
+const listsSizes = (product) => Boolean(product.availableShirtSizes?.length || product.availablePantsSizes?.length)
+
+// Plus and Big & Tall are about size, and stores do list sizes, so a piece must say it comes in one (or say it in its
+// name). Every other body type is about shape, which stores don't list.
+export const SIZED_TYPES = ['Plus', 'Big & Tall']
+export const comesInSize = (product, type) => !SIZED_TYPES.includes(type) || unsized(product) || BODY_SIGNALS[type].test(product.name || '') || largerSizes(product)
+
+// The cuts the Fit Guide says to go easy on ("goEasy" in src/data/fitGuide.js), as the words stores use for them.
+const LEGS = '(?=.*\\b(?:pants?|trousers?|chinos?|jeans?|denim)\\b)'
+const GO_EASY = {
+  Women: {
+    Athletic: /\b(?:padded|strong|puff(?:ed|y)?)[- ]shoulders?\b|\bshoulder pads?\b|\b(?:puff(?:ed|y)?|ruffled?|balloon)[- ]sleeves?\b/i,
+    Petite: /\b(?:ultra|super|extra)[- ]high[- ](?:rise|waist(?:ed)?)\b/i,
+    Tall: new RegExp(`\\bmini\\b(?=.*\\bsk(?:irt|ort)s?\\b)|\\bcapris?\\b|\\bculottes?\\b|\\bcrop(?:ped)?\\b.*\\b(?:blazer|coat)s?\\b|\\b(?:crop(?:ped)?|ankle)\\b${LEGS}`, 'i'),
+  },
+  Men: {
+    Slim: /\bdouble[- ]breasted\b|\bskinny\b/i,
+    Balanced: /\bskinny\b|\bbaggy\b|\boversized\b/i,
+    Athletic: /\bdouble[- ]breasted\b|\bskinny\b|\bextra[- ]slim\b|\bboot ?-?cut\b|\bpeak lapels?\b|\bshoulder pads?\b/i,
+    Broad: /\bdouble[- ]breasted\b|\bturtlenecks?\b|\broll ?-?necks?\b|\bhorizontal\b|\bwindowpane\b|\bskinny\b/i,
+    'Big & Tall': /\bwindowpane\b|\bplaid\b|\bbaggy\b|\boversized\b/i,
+    Short: new RegExp(`\\bbaggy\\b|\\bwide\\b${LEGS}|\\bwide[- ]leg\\b|\\bplatforms?\\b|\\bchunky\\b|\\boversized\\b|\\bovercoats?\\b|\\blong coats?\\b|\\bwindowpane\\b|\\bplaid\\b`, 'i'),
+  },
+}
+export const goEasyOn = (product, gender, type) => Boolean(GO_EASY[gender]?.[type]?.test(product.name || ''))
 
 // Whether a piece is the shape a Fit Guide search asks for: its name has every word, and it is that garment
 // ("Wrap Dress Sandal" is not a wrap dress).
@@ -98,7 +149,11 @@ export function shortlist(products, { search, type, taken }) {
 export function shortlistsFor(catalog, { gender, type, category = '', priceTier = '', size = '' }) {
   const guide = guideFor(gender, type)
   if (!guide) return []
-  const suits = (product) => product.gender === gender && !wrongCut(product.name, type) && (!priceTier || product.priceTier === priceTier) && sizeMatches(product, size)
+  // A size the shopper picked is the one that counts. Otherwise Plus and Big & Tall pieces must come in larger sizes;
+  // men's jackets and suits rarely list any, so for Big & Tall those without a size list fill in after the sure ones.
+  const sure = (product) => Boolean(size) || comesInSize(product, type)
+  const suits = (product) => product.gender === gender && !wrongCut(product.name, type) && !goEasyOn(product, gender, type)
+    && (sure(product) || (type === 'Big & Tall' && !listsSizes(product))) && (!priceTier || product.priceTier === priceTier) && sizeMatches(product, size)
   const own = catalog.filter(suits)
   const ideas = ideasFor(guide).map(({ label, search, skip }) => ({ label, search, found: strictSearch(own, search).filter((product) => !skip?.(product)) }))
   const taken = new Set()
@@ -112,7 +167,10 @@ export function shortlistsFor(catalog, { gender, type, category = '', priceTier 
       })()
     : ideas
   return groups.map(({ label, search, found }) => {
-    const products = shortlist(found, { search: search || '', type, taken })
+    const certain = SIZED_TYPES.includes(type) ? found.filter(sure) : found
+    const first = shortlist(certain, { search: search || '', type, taken })
+    const rest = certain.length < found.length && first.length < PICKS ? shortlist(found.filter((product) => !sure(product)), { search: search || '', type, taken }) : []
+    const products = [...first, ...rest].slice(0, SHORTLIST)
     products.forEach((product) => taken.add(product.id))
     return { label, search, products }
   }).filter((group) => group.products.length)

@@ -8,7 +8,7 @@ export const retailerNames = [
   'Pomelo', 'Love, Bonito', 'Charles & Keith',
   'Nike', 'Adidas', 'Lululemon', 'Puma', 'Under Armour', 'Supreme', 'Stüssy',
   'Reformation', 'Reiss', 'Ugg', 'Birkenstock', 'Steve Madden', 'Vans', 'Converse', 'Dr. Martens', 'Frye', 'Sorel', 'Reebok', 'K-Swiss', 'DC Shoes',
-  'Princess Polly', 'Kith', 'Outdoor Voices', 'Taylor Stitch', 'Faherty', 'Everlane', 'AYR',
+  'Kith', 'Outdoor Voices', 'Taylor Stitch', 'Faherty', 'Everlane', 'AYR',
   'Marine Layer', 'Pangaia', 'Girlfriend Collective', 'Culture Kings', 'Mack Weldon',
   'Aimé Leon Dore', 'Show Me Your Mumu', 'Edikted', 'White Fox', 'Meshki', 'Los Angeles Apparel',
   'Bode', 'Tentree', 'Bonobos', 'Johnnie-O', 'Southern Tide', 'Tommy John', 'Ministry of Supply', 'Rails',
@@ -92,7 +92,6 @@ function buildDestinations(query, slug) {
     Frye: `https://www.thefryecompany.com/search?q=${query}`,
     // Sorel's site turns automated visits away, so its search address couldn't be checked: this opens its home page.
     Sorel: 'https://www.sorel.com/',
-    'Princess Polly': `https://us.princesspolly.com/search?q=${query}`,
     Kith: `https://kith.com/search?q=${query}`,
     'Outdoor Voices': `https://www.outdoorvoices.com/search?q=${query}`,
     'Taylor Stitch': `https://www.taylorstitch.com/search?q=${query}`,
