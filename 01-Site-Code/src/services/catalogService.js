@@ -200,12 +200,18 @@ export async function getRecommendedProducts(selections) {
   const catalog = await getRealProducts()
   const catalogBodyType = selections.bodyType === 'Balanced' ? 'Regular' : selections.bodyType
 
+  // "20W" in the style edit is the 20 that plus-size stores list.
+  const inPantsSize = (listed) => listed === selections.pantsSize || listed === String(selections.pantsSize).replace(/^(\d\d)W$/, '$1')
   const matchesSelectedSize = (product) => {
     const shirtSelected = selections.shirtSize && selections.shirtSize !== 'Not sure'
     const pantsSelected = selections.pantsSize && selections.pantsSize !== 'Not sure'
 
     if (product.category === 'Dresses' && product.availablePantsSizes) {
-      return !pantsSelected || product.availablePantsSizes.includes(selections.pantsSize)
+      return !pantsSelected || product.availablePantsSizes.some(inPantsSize)
+    }
+    // A piece listed only in number sizes (most jeans, and every top at Universal Standard) is checked by number.
+    if (!product.availableShirtSizes?.length && product.availablePantsSizes?.length) {
+      return !pantsSelected || product.availablePantsSizes.some(inPantsSize)
     }
     if (product.availableShirtSizes) {
       return !shirtSelected || product.availableShirtSizes.includes(selections.shirtSize)
@@ -218,7 +224,7 @@ export async function getRecommendedProducts(selections) {
   const guide = guideFor(selections.gender, selections.bodyType)
   const suits = (product) => Boolean(guide?.shop.some(([, search]) => suitsIdea(product, search)))
   const matching = catalog.filter((product) =>
-    !wrongCut(product.name, selections.bodyType) &&
+    !wrongCut(product.name, selections.bodyType, product.vendor) &&
     comesInSize(product, selections.bodyType) &&
     !['Shoes', 'Jewelry', 'Accessories'].includes(product.category) &&
     product.gender === selections.gender &&
