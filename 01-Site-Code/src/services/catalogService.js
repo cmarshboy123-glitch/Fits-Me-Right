@@ -2,7 +2,7 @@ import { slugify } from '../utils/slugify'
 import { brandName } from '../utils/brandName'
 import { registerCatalogWords } from '../utils/searchIntent'
 import { correctCategory, correctGender } from '../utils/garment'
-import { guideFor, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
+import { comesInSize, goEasyOn, guideFor, suitsIdea, wrongCut } from '../utils/bodyTypePicks'
 
 export const API_URL = 'https://fits-me-right-api-6d1474833fcd.herokuapp.com/api/products'
 
@@ -219,6 +219,7 @@ export async function getRecommendedProducts(selections) {
   const suits = (product) => Boolean(guide?.shop.some(([, search]) => suitsIdea(product, search)))
   const matching = catalog.filter((product) =>
     !wrongCut(product.name, selections.bodyType) &&
+    comesInSize(product, selections.bodyType) &&
     !['Shoes', 'Jewelry', 'Accessories'].includes(product.category) &&
     product.gender === selections.gender &&
     product.bodyType.includes(catalogBodyType) &&
@@ -226,7 +227,9 @@ export async function getRecommendedProducts(selections) {
     product.dressCode.includes(selections.dressCode) &&
     matchesSelectedSize(product),
   )
-  return [...matching.filter(suits), ...matching.filter((product) => !suits(product))]
+  // What the Fit Guide says to go easy on comes last.
+  const order = (product) => (goEasyOn(product, selections.gender, selections.bodyType) ? 2 : suits(product) ? 0 : 1)
+  return [0, 1, 2].flatMap((place) => matching.filter((product) => order(product) === place))
 }
 
 // The stores that really have the most items in each price level, so the quiz names stores that exist
