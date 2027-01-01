@@ -73,7 +73,7 @@ export function normalizeSize(size) {
   const raw = norm(size).trim()
   if (!raw) return ''
   if (SIZE_WORDS[raw]) return SIZE_WORDS[raw]
-  return raw.replace(/\s+/g, '').toUpperCase()
+  return raw.replace(/\s+/g, '').replace('×', 'x').toUpperCase()
 }
 
 // "cropped tweed, gold buttons and round neckline" -> [["crop","tweed"],["gold","button"],["round","neckline"]]

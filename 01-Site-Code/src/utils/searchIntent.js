@@ -608,7 +608,7 @@ function inCategory(product, intent) {
   if (intent.garment) return garmentMatch(product, intent.garment) > 0 || shoeByName(product, intent)
   if (intent.category === 'Activewear') return isSportswear(product)
   if (!intent.category || product.category === intent.category) return true
-  if (intent.category === 'Jeans' && ['Bottoms', 'Pants'].includes(product.category) && indexOf(product).joinedAll.includes('jean')) return true
+  if (intent.category === 'Jeans' && ['Bottoms', 'Pants'].includes(product.category) && /\b(?:jeans?|jeggings?)\b/i.test(product.name)) return true
   if (intent.category === 'Pants' && product.category === 'Bottoms') return true
 
   if (!(categoryNeighbors[intent.category] || []).includes(product.category)) return false
