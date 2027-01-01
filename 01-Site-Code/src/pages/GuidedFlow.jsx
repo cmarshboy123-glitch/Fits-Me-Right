@@ -24,7 +24,8 @@ const bodyTypeDetails = {
   Short: 'Shorter torso and limbs',
 }
 const shirtSizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', 'Not sure']
-const womenPants = ['00', '0', '2', '4', '6', '8', '10', '12', '14', '16', '18', '20W', '22W', '24W', 'Not sure']
+const womenShirtSizes = [...shirtSizes.slice(0, -1), '1X', '2X', '3X', '4X', '5X', '6X', 'Not sure']
+const womenPants = ['00', '0', '2', '4', '6', '8', '10', '12', '14', '16', '18', '20W', '22W', '24W', '26W', '28W', 'Not sure']
 const menPants = ['28 × 30', '30 × 30', '32 × 30', '32 × 32', '34 × 32', '36 × 32', '38 × 32', '40 × 32', '42 × 32', '44 × 32', '46 × 32', '48 × 32', 'Not sure']
 const prices = [
   { value: 'budget', title: 'On a Budget', detail: 'Under $60', stores: ['H&M', 'Old Navy', 'Uniqlo', 'ASOS'] },
@@ -137,7 +138,7 @@ export default function GuidedFlow() {
         </div>
       </div>}
 
-      {step === 'shirt-size' && <SizeGrid icon={<Shirt size={28} />} sizes={shirtSizes} selected={selections.shirtSize} onChoose={(value) => choose('shirtSize', value)} />}
+      {step === 'shirt-size' && <SizeGrid icon={<Shirt size={28} />} sizes={selections.gender === 'Men' ? shirtSizes : womenShirtSizes} selected={selections.shirtSize} onChoose={(value) => choose('shirtSize', value)} />}
       {step === 'pants-size' && <SizeGrid icon={<Ruler size={28} />} sizes={pantsSizes} selected={selections.pantsSize} onChoose={(value) => choose('pantsSize', value)} />}
       {step === 'price' && <div className="grid border-l border-t border-black md:grid-cols-3">{prices.map((price, index) => <button key={price.value} onClick={() => choosePriceAndSearch(price.value)} className="group flex min-h-80 flex-col items-start gap-8 border-b border-r border-black p-7 text-left transition-colors hover:bg-neutral-100"><span aria-hidden="true" className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-[.22em]"><span>Price edit</span><span>0{index + 1}</span></span><span className="block"><span className="block font-serif text-3xl">{price.title}</span><span className="mt-2 block text-neutral-600 group-hover:text-black">{price.detail}</span><span className="mt-7 block border-t border-black/25 pt-4 text-[10px] font-black uppercase tracking-[.18em]">Stores you may see</span><span className="mt-2 block text-xs leading-6 text-neutral-600 group-hover:text-black">{tierStores ? ((tierStores[price.value] || []).join(' · ') || 'Stores from across the marketplace') : <span className="inline-block animate-pulse text-neutral-400">Finding stores…</span>}</span><span className="mt-5 block text-[10px] font-black uppercase tracking-[.18em]">Search this edit</span></span><ArrowRight className="mt-auto" /></button>)}</div>}
       {step === 'dress-code' && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{dressCodes.map((value, i) => <button key={value} onClick={() => choose('dressCode', value)} className="flex min-h-28 items-center justify-between rounded-2xl border border-neutral-300 p-5 text-left font-bold transition hover:border-black hover:bg-neutral-100"><span><span className="mr-4 text-xs text-neutral-400">{String(i + 1).padStart(2, '0')}</span>{value}</span><ArrowRight size={18} /></button>)}</div>}
