@@ -4,9 +4,14 @@
 const owners = () => (process.env.OWNER_EMAILS || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)
 
 export const ownerEmails = owners
-export const isOwner = (user) => Boolean(user?.email) && owners().includes(user.email.toLowerCase())
+const listed = (user) => Boolean(user?.email) && owners().includes(user.email.toLowerCase())
+// Signing up doesn't prove an email address is yours, so being on the list isn't enough: the account must also have
+// used a password link we emailed to that address (emailVerifiedAt). Otherwise a stranger could sign up as the owner.
+export const isOwner = (user) => listed(user) && Boolean(user.emailVerifiedAt)
+export const ownerUnproven = (user) => listed(user) && !user.emailVerifiedAt
 
 export function requireOwner(req, res, next) {
+  if (ownerUnproven(req.user)) return res.status(403).json({ error: 'First prove this email address is yours: sign out, choose “Forgotten your password?” and use the link we email you.' })
   if (!isOwner(req.user)) return res.status(403).json({ error: 'Only the site owner can do that.' })
   next()
 }

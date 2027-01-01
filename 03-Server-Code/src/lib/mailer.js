@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 
-// Sends account emails (password reset links). Configure with SMTP_URL, for example
+// Sends every email: password reset links, stylist and order updates, and promotional emails. Configure with SMTP_URL, for example
 // smtps://user:app-password@smtp.gmail.com:465 for a Google Workspace mailbox, or the SMTP address any
 // email provider gives you, and MAIL_FROM (the address the email comes from).
 // Without SMTP_URL: in development the email is printed to this server's console so the flow can be tested;
@@ -9,9 +9,10 @@ const transport = process.env.SMTP_URL ? nodemailer.createTransport(process.env.
 export const emailConfigured = Boolean(transport)
 const isProduction = process.env.NODE_ENV === 'production'
 
-export async function sendMail({ to, subject, text }) {
+// `headers` is only for promotional emails (their unsubscribe button).
+export async function sendMail({ to, subject, text, headers }) {
   if (transport) {
-    await transport.sendMail({ from: process.env.MAIL_FROM || 'Fits Me Right <hello@fitsmeright.com>', to, subject, text })
+    await transport.sendMail({ from: process.env.MAIL_FROM || 'Fits Me Right <hello@fitsmeright.com>', to, subject, text, headers })
     return true
   }
   if (!isProduction) {

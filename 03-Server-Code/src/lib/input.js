@@ -1,4 +1,4 @@
-// Small checks shared by the server's routes. An AppError's message is safe to show to the visitor.
+// Small checks shared by the order and mailing-list code. An AppError's message is safe to show to the visitor.
 export class AppError extends Error {
   constructor(status, message, field) {
     super(message)
