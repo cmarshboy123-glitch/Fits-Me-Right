@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import BodyShape from '../components/BodyShape'
 import ProductCard from '../components/ProductCard'
 import { ProductGridSkeleton } from '../components/ProductGrid'
@@ -7,7 +7,7 @@ import { fitGuide } from '../data/fitGuide'
 import { categoryLabel } from '../data/navigation'
 import { AI_PICKS_OPEN } from '../data/services'
 import { getRealProducts } from '../services/catalogService'
-import { aiPicks, bodyCategories, guideFor, ideasFor, matchedPicks, shortlistsFor } from '../utils/bodyTypePicks'
+import { aiPicks, bodyCategories, guideFor, ideasFor, matchedPicks, shortlistsFor, SIZED_TYPES } from '../utils/bodyTypePicks'
 import { SIZE_OPTIONS } from '../utils/sizes'
 
 const PRICES = [['', 'Any price'], ['budget', 'Under $60'], ['treat', '$60 to $179'], ['splurge', '$180 and up']]
@@ -25,6 +25,9 @@ function Choice({ text, value, onChange, options }) {
   )
 }
 
+// The picks on show, kept while the site is open so that Back from a piece or "See more" brings them straight back.
+let remembered = { key: '', result: null }
+
 export default function BodyTypeShop() {
   const [params, setParams] = useSearchParams()
   const gender = params.get('gender') === 'Men' ? 'Men' : 'Women'
@@ -35,15 +38,23 @@ export default function BodyTypeShop() {
   const priceTier = oneOf('priceTier', PRICES.map(([value]) => value))
   const size = oneOf('size', SIZE_OPTIONS.map(([, value]) => value))
 
-  const [result, setResult] = useState(null) // { groups, ai, note }
+  const choices = [gender, type, category, priceTier, size].join('|')
+  const rememberKey = `${useLocation().key}|${choices}`
+  const [result, setResult] = useState(() => (remembered.key === rememberKey ? remembered.result : null)) // { groups, ai, note }
   const [busy, setBusy] = useState(false)
   const latest = useRef(0)
   const resultsRef = useRef(null)
   const panelRef = useRef(null)
 
   // Any change of choice clears the old picks, so what's shown always belongs to the choices above it.
-  const choices = [gender, type, category, priceTier, size].join('|')
-  useEffect(() => { latest.current += 1; setResult(null); setBusy(false) }, [choices])
+  const resultFor = useRef(choices)
+  useEffect(() => {
+    if (resultFor.current === choices) return
+    resultFor.current = choices
+    latest.current += 1
+    setResult(null)
+    setBusy(false)
+  }, [choices])
   useEffect(() => { getRealProducts().catch(() => {}) }, [])
   useEffect(() => () => { latest.current += 1 }, [])
 
@@ -67,7 +78,12 @@ export default function BodyTypeShop() {
   const choose = async () => {
     latest.current += 1
     const asked = latest.current
-    const show = (next) => { if (latest.current === asked) { setResult(next); setBusy(false) } }
+    const show = (next) => {
+      if (latest.current !== asked) return
+      if (!next.failed) remembered = { key: rememberKey, result: next }
+      setResult(next)
+      setBusy(false)
+    }
     setBusy(true)
     setResult(null)
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ block: 'start' }))
@@ -113,7 +129,7 @@ export default function BodyTypeShop() {
           <div>
             <h2 className="text-2xl">{type}</h2>
             <p className="mt-3 text-sm leading-6 text-neutral-700">{guide.blurb}</p>
-            <p className="mt-3 text-sm leading-6 text-neutral-700">Our Fit Guide suggests: {ideasFor(guide).map((idea) => idea.label.toLowerCase().replace('2xl', '2XL')).join(', ')}.</p>
+            <p className="mt-3 text-sm leading-6 text-neutral-700">Our Fit Guide suggests: {ideasFor(guide).map((idea) => idea.label.toLowerCase()).join(', ')}.{SIZED_TYPES.includes(type) && !size ? ' We look for pieces the store lists in larger sizes.' : ''}</p>
             <Link to={`/fit-guide?gender=${gender}&type=${encodeURIComponent(type)}`} className={`${link} mt-2`}>Read the Fit Guide</Link>
           </div>
           <div>
@@ -147,7 +163,7 @@ export default function BodyTypeShop() {
               <section key={group.label} className="mt-10" aria-label={group.label}>
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="text-xl">{group.label}</h3>
-                  <Link to={`/shop?${new URLSearchParams({ gender, ...(group.search ? { q: group.search } : { category }), ...(priceTier ? { priceTier } : {}), ...(size ? { size } : {}) })}`} className={`${link} shrink-0`}>See more</Link>
+                  <Link to={`/shop?${new URLSearchParams({ gender, bodyType: type, ...(group.search ? { q: group.search } : { category }), ...(priceTier ? { priceTier } : {}), ...(size ? { size } : {}) })}`} className={`${link} shrink-0`}>See more</Link>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-4 lg:grid-cols-4">
                   {group.picks.map(({ product, why }) => (
