@@ -1,3 +1,4 @@
+import { ORDERS_OPEN } from '../data/services'
 import { Building2, ChevronDown, ChevronRight, CircleHelp, FileText, Heart, Mail, Menu, Receipt, Search, Shield, ShoppingBag, Smartphone, UserRound, X } from 'lucide-react'
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -47,7 +48,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white" onMouseLeave={hideSoon}>
-      <p className="bg-neutral-950 px-4 py-2 text-center text-[11px] tracking-[.04em] text-white"><span className="sm:hidden">Every piece opens on the store&rsquo;s own site.</span><span className="hidden sm:inline">We sell nothing ourselves: every piece opens on the store&rsquo;s own site, with the price as of the date shown.</span></p>
+      <p className="bg-neutral-950 px-4 py-2 text-center text-[11px] tracking-[.04em] text-white"><span className="sm:hidden">Every piece opens on the store&rsquo;s own site.</span><span className="hidden sm:inline">{ORDERS_OPEN ? 'Buy on each store’s own site, or ask us to buy it for you.' : 'We sell nothing ourselves: every piece opens on the store’s own site, with the price as of the date shown.'}</span></p>
       <div className="relative border-b border-neutral-200">
         <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-2 sm:px-4 lg:h-[72px] lg:gap-x-6 lg:px-8">
           {/* Left: menus on a computer, menu and search buttons on a phone. */}
