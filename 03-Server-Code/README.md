@@ -72,7 +72,8 @@ emails per address (`src/middleware/rateLimit.js`).
 - `POST /api/auth/reset` `{ token, password }` → new password, every other device signed out, `{ token, user }`
 - `POST /api/auth/change-password` `{ currentPassword, newPassword }` (signed in; signs out other devices)
 - `GET` / `PUT /api/account/lookbook` (signed in): the shopper's looks, purchases and styling advice
-- `DELETE /api/account` `{ password }` (signed in): deletes the account and everything stored with it
+- `DELETE /api/account` `{ password }` (signed in): deletes the account and everything stored with it, and any place
+  on the mailing list (orders already paid for are kept as business records)
 
 Settings (Heroku config vars; see `.env.example`): `SMTP_URL` and `MAIL_FROM` to send reset emails
 (without `SMTP_URL`, production refuses reset requests with a clear message, and development prints the
@@ -100,6 +101,12 @@ No payments. Tables StylistProfile, Consultation and StylistNote (created by the
 Emails (through the same mailer) go to the stylist on a new request or ended consultation, to the shopper on
 accept, decline, end and new notes, to owners on a new application, and to the stylist on approve, pause or
 decline. Set `OWNER_EMAILS` on Heroku before the first stylist applies.
+
+### Orders, payments and promotional emails (`src/routes/orders.js`, `src/routes/mailing.js`)
+
+Built and **switched off**. The owner's steps, the switches and the settings are in [`SELLING.md`](../SELLING.md). The rules are in `src/lib/{orders,mailing,stripe}.js`; `npm test` checks them with a pretend database, Stripe and mailbox. While off, `GET /api/orders/config` and `GET /api/mailing/config` answer `{ "open": false }` and new orders, payments and sign-ups are refused with 503.
+
+An account in `OWNER_EMAILS` only becomes an owner account after it has used one "Forgotten your password?" link, which proves the address is theirs.
 
 ### The Fashion Guru (`src/routes/fashionGuru.js`)
 
