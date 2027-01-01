@@ -93,7 +93,7 @@ const TYPES = [
   ['chinos', 'chinos?(?: pants?| trousers?)?|khakis', 'Pants', ['pants']],
   ['trousers', 'trousers?|slacks|(?:dress|tailored|suiting) pants?', 'Pants', ['pants']],
   ['pants', 'pants?|culottes?|capris?', 'Pants', []],
-  ['shorts', 'shorts|(?:\\w+ )?short', 'Shorts', []],
+  ['shorts', 'shorts|jorts?|(?:\\w+ )?short', 'Shorts', []],
   ['skirt', 'skirts?|skorts?', 'Skirts', []],
   // Tops
   ['pajamas', 'pajama (?:sets?|pants?|shirts?|tops?|shorts?|bottoms?)|pajamas?|pyjamas?|pjs?|nightgowns?|nightshirts?|sleep (?:shirts?|sets?|pants?|shorts?)|robes?', null, []],
@@ -273,6 +273,8 @@ export function correctCategory(product) {
   if (category === 'Shoes' && !/\b(?:jeans?|pants?|shorts|t-?shirt|tank top|sweater|charm|dangle|bag|bracelet|(?:high|mid|low)[ -]rise)\b/i.test(product.name)) return category
   if (!right || right === category) return category
   if (category === 'Swimwear' && type === 'briefs' && !/swim/i.test(product.name)) return right
+  // Sweatpants filed under Jeans are not jeans, unless they are made of denim.
+  if (category === 'Jeans' && type === 'joggers' && !/\b(?:denim|jeans?)\b/i.test(product.name)) return right
   // Suits stay suits when the name says so; a tie or a dress filed there does not.
   if (category === 'Suits' && !/suit(?! yourself)|tux/i.test(product.name)) return right
   if ((KEEP[category] || []).includes(right) && !NOT_KEPT.some(([from, types]) => from.test(category) && types.test(type))) return category
